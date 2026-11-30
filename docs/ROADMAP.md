@@ -3,10 +3,10 @@
 Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej `[x]`.
 
 ## Fáze 0 – Základ (1 večer)
-- [ ] Next.js + TS + Tailwind + shadcn/ui, GitHub repozitář
-- [ ] Supabase projekt, první migrace (tabulky z ARCHITECTURE.md), RLS
-- [ ] Přihlášení ownera (magic link), chráněné routy
-- [ ] Nasazení na Vercel, env proměnné
+- [x] Next.js + TS + Tailwind + shadcn/ui, GitHub repozitář
+- [x] Supabase projekt, první migrace (tabulky z ARCHITECTURE.md), RLS
+- [x] Přihlášení ownera (magic link), chráněné routy
+- [x] Nasazení na Vercel, env proměnné
 - **Hotovo, když:** se Jakub přihlásí na produkční URL a uvidí prázdný dashboard.
 
 ## Fáze 1 – FIT upload a detail tréninku (jádro)
@@ -27,7 +27,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 ## Fáze 3 – Automatický Garmin sync
 - [ ] Jakub vygeneruje Personal API token (connect.garmin.com → nastavení → Personal API token)
 - [ ] Klient podle **oficiální** dokumentace, stahování nových aktivit a FIT souborů
-- [ ] Vercel Cron + tlačítko „Synchronizovat teď“ + `sync_log`
+- [ ] Plánovaný sync (Vercel Hobby cron jen 1× denně → GitHub Actions) + tlačítko „Synchronizovat teď“ + `sync_log`
 - [ ] Backfill historie (pokud ho API umožňuje, jinak hromadný FIT upload)
 - **Hotovo, když:** trénink se po synchronizaci hodinek s telefonem do hodiny sám objeví v dashboardu.
 
