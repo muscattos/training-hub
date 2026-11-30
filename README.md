@@ -1,0 +1,17 @@
+# Training Hub
+
+Personal training dashboard for Garmin data (Fenix 6X Pro + HRM-Pro Plus): FIT import, heart-rate zone analytics,
+training plan calendar and a read-only share link for a coach.
+
+**Stack:** Next.js (App Router, TypeScript) · Tailwind CSS + shadcn/ui · Supabase (Postgres, Auth, Storage, RLS) · Vercel · Vitest
+
+## Development
+
+```bash
+npm install
+cp .env.example .env.local   # fill in Supabase URL + publishable key
+npm run dev                  # http://localhost:3000
+npm test                     # unit tests
+```
+
+Docs: [`docs/SPEC.md`](docs/SPEC.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/ROADMAP.md`](docs/ROADMAP.md).

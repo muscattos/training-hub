@@ -1,0 +1,117 @@
+# Training Hub – architektura
+
+## Stack (vše na free tieru)
+| Vrstva | Volba | Proč |
+|---|---|---|
+| Framework | **Next.js (App Router) + TypeScript** | Jeden jazyk na frontend i backend, snadné nasazení na Vercel |
+| UI | **Tailwind CSS + shadcn/ui** | Rychlý a konzistentní vzhled, dobré na mobilu |
+| DB + auth + soubory | **Supabase** (Postgres, Auth, Storage, RLS) | Hostovaná databáze se správou přímo v prohlížeči a přihlášením zdarma |
+| Hosting + cron | **Vercel** (Hobby) + Vercel Cron | Nasazení z GitHubu, automatická synchronizace s Garminem |
+| FIT parsing | **@garmin/fitsdk** (oficiální Garmin FIT SDK pro JS) | Oficiální dekodér, umí i developer fields |
+| Grafy | **uPlot** pro dlouhé časové řady, **Recharts** pro přehledové grafy | uPlot zvládne desetitisíce bodů plynule |
+| Mapa | **MapLibre GL** nebo **Leaflet** + OpenStreetMap dlaždice | Zdarma, bez API klíče. Mapy.cz API je volitelně možné nasadit později |
+| Kalendář | **FullCalendar** (MIT core) | Měsíční a týdenní pohled, drag & drop |
+| Excel | **SheetJS (xlsx)** | Čte i zapisuje .xlsx a .csv přímo v prohlížeči |
+| Testy | **Vitest** | Unit testy analytiky |
+
+## Tok dat
+```
+Garmin Fenix 6X Pro + HRM-Pro Plus
+        │ sync přes Garmin Connect app
+        ▼
+Garmin Connect ──(Personal API, pull)──► /api/garmin/sync  (Vercel Cron, např. každou hodinu + ručně)
+        │                                         │
+   „Export Original“ FIT                          ▼
+        └──────────► upload v UI ──► /api/activities/import
+                                              │
+                         1. uloží originální FIT → Supabase Storage (fit/<id>.fit)
+                         2. dekóduje FIT (@garmin/fitsdk)
+                         3. normalizuje → activities, laps, streams
+                         4. spočítá analytiku → activity_metrics
+                                              ▼
+                                       Supabase Postgres
+                                              ▼
+                     Next.js stránky (owner = plný přístup, /s/<token> = jen čtení)
+```
+
+## Datový model (Postgres)
+```sql
+athlete_settings (
+  id, valid_from date,               -- verzování zón
+  hr_max int, hr_rest int, lthr int, threshold_pace_s_per_km int,
+  zone_model text,                   -- 'hrmax' | 'hrr' | 'lthr'
+  zones jsonb                        -- [{name:'Z1', min:..., max:...}, ...]
+)
+
+activities (
+  id uuid pk, source text,           -- 'garmin_api' | 'fit_upload'
+  garmin_activity_id bigint unique null,
+  sport text, sub_sport text, name text,
+  start_time timestamptz, timezone text,
+  elapsed_s int, moving_s int, distance_m real,
+  ascent_m real, descent_m real,
+  avg_hr int, max_hr int, avg_speed real, max_speed real,
+  avg_cadence int, calories int,
+  te_aerobic real null, te_anaerobic real null,
+  has_gps bool, has_running_dynamics bool, has_power bool,
+  fit_path text,                     -- cesta k originálu ve Storage
+  streams_path text,                 -- gzip JSON s časovými řadami ve Storage
+  rpe int null, feeling text null, notes text null, tags text[],
+  planned_workout_id uuid null fk,
+  created_at, updated_at
+)
+
+laps (id, activity_id fk, idx int, start_offset_s int, elapsed_s int, distance_m real,
+      avg_hr int, max_hr int, avg_speed real, avg_cadence int, ascent_m real,
+      avg_gct_ms real null, trigger text)
+
+activity_metrics (activity_id pk fk,
+  time_in_zones jsonb, trimp real, hr_tss real,
+  decoupling_pct real null, efficiency_factor real null, cardiac_drift_pct real null,
+  hr_recovery jsonb null, best_efforts jsonb, settings_id fk)   -- s jakými zónami se počítalo
+
+planned_workouts (id uuid pk, date date, sport text, title text, description text,
+  planned_duration_s int null, planned_distance_m real null, target_zone text null,
+  structure jsonb null,              -- [{type:'warmup'|'interval'|'recovery'|'cooldown'|'repeat', ...}]
+  source text,                       -- 'manual' | 'excel'
+  status text)                       -- 'planned' | 'done' | 'partial' | 'skipped'
+
+daily_health (date pk, resting_hr int, hrv_ms real, sleep_s int, body_battery int, stress int)  -- fáze 6
+
+share_links (token text pk, created_at, revoked_at null, privacy_zone_m int default 300)
+
+sync_log (id, started_at, finished_at, status, new_activities int, error text)
+```
+**Časové řady** (tep, rychlost, souřadnice, výška, kadence, GCT, VO, délka kroku…) se **neukládají po řádcích do Postgresu**. Ukládají se jako komprimovaný sloupcový JSON do Storage `streams/<id>.json.gz` ve tvaru `{ t:[], hr:[], lat:[], ... }`. Navíc se ukládá zjednodušená verze pro rychlé načtení.
+
+## Bezpečnost
+- RLS na všech tabulkách: zapisovat může jen přihlášený owner.
+- Sdílený pohled čte data přes **server-side** route handlery, které ověří platnost `share_links.token` a vrátí jen data pro čtení. Do Supabase anonymně nic nečte, service role klíč zůstává na serveru.
+- Ve sdíleném pohledu se GPS trasa ořízne o `privacy_zone_m` na začátku i konci.
+- `GARMIN_*` tokeny a `SUPABASE_SERVICE_ROLE_KEY` jsou jen ve Vercel env a `.env.local`, nikdy v gitu.
+
+## Analytika (lib/analytics, každá funkce s unit testem)
+- **Time in zones:** součet `Δt` záznamů podle zóny, mezery v záznamu (pauzy) se nepočítají.
+- **TRIMP (Banister):** `Σ Δt_min × HRr × 0.64 × e^(1.92 × HRr)`, kde `HRr = (HR − HRrest)/(HRmax − HRrest)`. Pro ženy jiné koeficienty, tady pro muže.
+- **hrTSS:** `(trvání_h × IF²) × 100`, kde IF vychází z poměru vůči LTHR.
+- **CTL/ATL/TSB:** exponenciálně vážené průměry denní zátěže (TRIMP nebo hrTSS), konstanty 42 a 7 dní, TSB = CTL(včera) − ATL(včera).
+- **Aerobní decoupling (Pa:HR):** `(EF_1. polovina − EF_2. polovina) / EF_1. polovina × 100 %`. Počítá se jen u souvislých úseků bez rozcvičení (prvních 10 min se vynechává).
+- **Efficiency factor:** průměrná rychlost (nebo NGP) / průměrný tep.
+- **GAP (tempo upravené na sklon):** korekce podle sklonu (Minettiho model nákladů). Sklon se počítá z vyhlazené výšky.
+- **Zotavení tepu:** HR na konci intervalu − HR po 60 s.
+- **Best efforts:** posuvné okno přes vzdálenost a čas.
+- **Detekce intervalů:** primárně z kol v hodinkách, sekundárně ze změny tempa nebo tepu.
+
+## Struktura repozitáře
+```
+/app            stránky (App Router): (owner)/..., s/[token]/..., api/...
+/components     UI komponenty (charts/, map/, calendar/, activity/)
+/lib
+  /fit          dekódování a normalizace FIT
+  /garmin       klient Personal API (až podle oficiální dokumentace)
+  /analytics    čisté funkce + testy
+  /db           Supabase klient, typy
+/supabase/migrations   SQL migrace
+/fixtures       ukázkové FIT soubory (bez osobních tras, nebo v .gitignore)
+/docs           SPEC, ARCHITECTURE, ROADMAP
+```

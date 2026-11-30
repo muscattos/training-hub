@@ -1,0 +1,52 @@
+# Training Hub – roadmapa
+
+Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej `[x]`.
+
+## Fáze 0 – Základ (1 večer)
+- [ ] Next.js + TS + Tailwind + shadcn/ui, GitHub repozitář
+- [ ] Supabase projekt, první migrace (tabulky z ARCHITECTURE.md), RLS
+- [ ] Přihlášení ownera (magic link), chráněné routy
+- [ ] Nasazení na Vercel, env proměnné
+- **Hotovo, když:** se Jakub přihlásí na produkční URL a uvidí prázdný dashboard.
+
+## Fáze 1 – FIT upload a detail tréninku (jádro)
+- [ ] Upload FIT (drag & drop, víc souborů najednou) → Storage → dekódování → `activities`, `laps`, streams
+- [ ] Deduplikace
+- [ ] Seznam aktivit
+- [ ] Detail: hlavička, mapa (obarvená podle tepu), synchronizované grafy tep/tempo/výška/kadence, tabulka kol
+- [ ] Běžecká dynamika (pokud je v datech), aktivity bez GPS
+- **Hotovo, když:** po nahrání reálného běhu s HRM-Pro Plus i karate tréninku bez GPS se oba zobrazí správně.
+
+## Fáze 2 – Tepové zóny a analytika
+- [ ] Nastavení fyziologie a verzované zóny
+- [ ] Time in zones, TRIMP, hrTSS, decoupling, EF, cardiac drift, zotavení tepu, best efforts, GAP
+- [ ] Unit testy (Vitest) na všechny výpočty
+- [ ] Přepočet všech aktivit po změně zón
+- **Hotovo, když:** hodnoty zhruba sedí s Garmin Connect (čas v zónách ±1 min) a testy procházejí.
+
+## Fáze 3 – Automatický Garmin sync
+- [ ] Jakub vygeneruje Personal API token (connect.garmin.com → nastavení → Personal API token)
+- [ ] Klient podle **oficiální** dokumentace, stahování nových aktivit a FIT souborů
+- [ ] Vercel Cron + tlačítko „Synchronizovat teď“ + `sync_log`
+- [ ] Backfill historie (pokud ho API umožňuje, jinak hromadný FIT upload)
+- **Hotovo, když:** trénink se po synchronizaci hodinek s telefonem do hodiny sám objeví v dashboardu.
+
+## Fáze 4 – Kalendář a plán
+- [ ] FullCalendar: měsíc a týden, odjeté i plánované tréninky
+- [ ] CRUD plánu přímo v kalendáři, drag & drop
+- [ ] Struktura tréninku (kroky, opakování, cílové zóny)
+- [ ] Import z Excelu/CSV s náhledem + šablona ke stažení
+- [ ] Párování plán ↔ realita, stavy splnění, porovnání vedle sebe
+- **Hotovo, když:** strýcův plán z Excelu se importuje a odjeté tréninky se k němu samy spárují.
+
+## Fáze 5 – Přehled a sdílení pro strýce
+- [ ] Přehledová stránka (týden vs. plán, CTL/ATL/TSB, objemy, polarizace, poslední tréninky, trendy)
+- [ ] Sdílecí odkaz `/s/<token>`: jen čtení, privacy zóna, možnost zrušit
+- [ ] Ladění pro mobil
+- **Hotovo, když:** strýc otevře odkaz na telefonu a projde si přehled, kalendář i detail tréninku.
+
+## Fáze 6 – Rozšíření (podle chuti)
+- [ ] Health data (klidový tep, HRV, spánek) do přehledu
+- [ ] Účet pro trenéra: komentáře, úpravy plánu
+- [ ] Export týdenního reportu (PDF), propojení s KNOWLEDGE
+- [ ] Moduly pro silový trénink a karate (RPE, objem, typ jednotky)
