@@ -46,7 +46,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - **Hotovo, když:** strýcův plán z Excelu se importuje a odjeté tréninky se k němu samy spárují.
 
 ## Fáze 5 – Přehled a sdílení pro strýce
-- [ ] Přehledová stránka (týden vs. plán, CTL/ATL/TSB, objemy, polarizace, poslední tréninky, trendy)
+- [x] Přehledová stránka (týden vs. plán, CTL/ATL/TSB, objemy, polarizace, poslední tréninky, trendy)
 - [ ] Sdílecí odkaz `/s/<token>`: jen čtení, privacy zóna, možnost zrušit
 - [ ] Ladění pro mobil
 - **Hotovo, když:** strýc otevře odkaz na telefonu a projde si přehled, kalendář i detail tréninku.

@@ -153,7 +153,7 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - Když nastavení pro daný den chybí, použijí se zóny z hodinek (uložené ve FIT).
 
 ## Analytika v detailu aktivity
-- Počítá se při zobrazení z plných streamů (zatím se neukládá do `activity_metrics`; uložení a přepočet po změně zón je další krok kvůli přehledům CTL/ATL).
+- Počítá se při zobrazení z plných streamů stejnou funkcí, která plní `activity_metrics` (viz Metriky a přehled).
 - TRIMP podle Banistera (výchozí koeficient pro muže 1,92), hrTSS = TRIMP / TRIMP hodiny na LTHR × 100, efficiency factor, aerobní decoupling a cardiac drift z poloviny času (pauzy > 30 s a stání < 0,5 m/s se nepočítají).
 - Nejlepší úseky: 400 m, 1 km, 5 km, 10 km (dvoubodové okno nad kumulativní vzdáleností s interpolací cíle) a nejlepší 5/20 min rychlosti a tepu.
 - Zotavení tepu: pokles tepu 60 s po konci každého kola.
@@ -171,3 +171,6 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 ## Metriky a přehled (fáze 5)
 - `activity_metrics` drží souhrn na aktivitu (čas v zónách Z0–Z5, TRIMP, hrTSS, EF, decoupling, drift, `settings_id`). Počítá se stejnou funkcí jako detail tréninku (`lib/analytics/metrics.ts`): zóny a fyziologie z verze nastavení platné v den tréninku, jinak z hodinek.
 - Nový trénink si metriky spočítá při importu (streams má v paměti). Starší dopočítá cron po 3 kusech za běh, nebo tlačítko v Nastavení („Dopočítat chybějící“, „Přepočítat vše“ po změně zón, dávky po 15).
+- **Přehled** (`/`): `loadOverview` načte aktivity za 91 dní + 42 dní rozběhu s vnořeným `activity_metrics` a plán na aktuální týden, `buildOverview` (čistá funkce, testy) z toho spočítá týden vs. plán, CTL/ATL/TSB, objemy po týdnech podle sportu, rozložení intenzity a trend EF.
+- **CTL/ATL/TSB** (`lib/analytics/fitness.ts`): exponenciální průměr denního hrTSS, CTL 42 dní, ATL 7 dní, TSB = včerejší CTL − ATL. Aktivity bez tepu mají zátěž 0 (přehled ukáže jejich počet).
+- **Intenzita**: čas v Z1–Z2 / Z3 / Z4–Z5 za 28 dní (Z0 se nepočítá). Grafy řad kreslí uPlot, sloupce a pruhy jsou čisté CSS, takže Recharts zatím není potřeba.
