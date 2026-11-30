@@ -17,6 +17,11 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] Běžecká dynamika (pokud je v datech), aktivity bez GPS
 - **Hotovo, když:** po nahrání reálného běhu s HRM-Pro Plus i karate tréninku bez GPS se oba zobrazí správně.
 
+## Fáze 1b – Rucking a ruční typ aktivity
+- [x] Ruční typ aktivity (rucking, karate, …) nad sportem z hodinek
+- [x] Zátěž, tělesná váha, terén a volné vlastnosti u aktivity
+- [x] Odvozené metriky: kg·km, % tělesné váhy, energie podle Pandolfa (unit testy)
+
 ## Fáze 2 – Tepové zóny a analytika
 - [x] Nastavení fyziologie a verzované zóny (+ čas v zónách v detailu, ověřeno proti Garminu ±60 s)
 - [ ] Time in zones, TRIMP, hrTSS, decoupling, EF, cardiac drift, zotavení tepu, best efforts, GAP

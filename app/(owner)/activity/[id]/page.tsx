@@ -11,6 +11,10 @@ import { settingsForDate } from "@/lib/settings/athlete";
 import { listSettings } from "@/lib/settings/queries";
 import { getActivity, loadStreamsFile } from "@/lib/activities/queries";
 import { sportLabel } from "@/lib/activities/sports";
+import { activityLabel, isActivityType, isTerrain, TERRAINS } from "@/lib/activities/activity-type";
+import { ActivityDetailsForm } from "@/components/activity/details-form";
+import { lastBodyMass } from "@/lib/activities/queries";
+import { loadDistance, loadPercent, pandolfEnergyKcal } from "@/lib/analytics/rucking";
 import { formatSpeedKmh, usesPace } from "@/lib/activities/display";
 import { formatDistance, formatDuration, formatLocalDateTime, formatPace } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -41,6 +45,22 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
   const series = preview ? buildChartSeries(preview, a.sport) : [];
   const track = preview && a.has_gps ? trackPoints(preview) : [];
 
+  const bodyMassHint = a.body_mass_kg ? null : await lastBodyMass(supabase);
+
+  // Rucking: load metrics and Pandolf energy estimate when the inputs are known
+  const terrain = isTerrain(a.terrain) ? TERRAINS[a.terrain] : null;
+  const ruck =
+    a.load_kg != null
+      ? {
+          kgKm: a.distance_m ? loadDistance(a.load_kg, a.distance_m) : null,
+          pct: a.body_mass_kg ? loadPercent(a.load_kg, a.body_mass_kg) : null,
+          kcal:
+            a.body_mass_kg && extra
+              ? pandolfEnergyKcal(extra.streams, a.body_mass_kg, a.load_kg, terrain?.factor ?? 1.0)
+              : null,
+        }
+      : null;
+
   const pace = usesPace(a.sport);
   const speed = (v: number | null) => (v ? (pace ? formatPace(v) : formatSpeedKmh(v)) : "–");
 
@@ -66,9 +86,9 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
         <Link href="/activities" className="text-muted-foreground text-sm hover:underline">
           ← Aktivity
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">{a.name ?? sportLabel(a.sport, a.sub_sport)}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{a.name ?? activityLabel(a, sportLabel)}</h1>
         <p className="text-muted-foreground text-sm">
-          {sportLabel(a.sport, a.sub_sport)} · {formatLocalDateTime(a.start_time, a.timezone)}
+          {activityLabel(a, sportLabel)} · {formatLocalDateTime(a.start_time, a.timezone)}
           {extra?.devices.length ? ` · ${extra.devices.join(", ")}` : ""}
           {extra?.isManual ? " · ručně zadaná aktivita" : ""}
         </p>
@@ -82,6 +102,40 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
           </div>
         ))}
       </div>
+
+      {ruck && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Rucking</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-lg border p-3">
+                <div className="text-muted-foreground text-xs">Zátěž</div>
+                <div className="text-lg font-semibold tabular-nums">{a.load_kg!.toLocaleString("cs-CZ")} kg</div>
+              </div>
+              <div className="rounded-lg border p-3">
+                <div className="text-muted-foreground text-xs">% tělesné váhy</div>
+                <div className="text-lg font-semibold tabular-nums">{ruck.pct != null ? `${Math.round(ruck.pct)} %` : "–"}</div>
+              </div>
+              <div className="rounded-lg border p-3">
+                <div className="text-muted-foreground text-xs">Zátěž × vzdálenost</div>
+                <div className="text-lg font-semibold tabular-nums">
+                  {ruck.kgKm != null ? `${Math.round(ruck.kgKm).toLocaleString("cs-CZ")} kg·km` : "–"}
+                </div>
+              </div>
+              <div className="rounded-lg border p-3">
+                <div className="text-muted-foreground text-xs">Energie (Pandolf)</div>
+                <div className="text-lg font-semibold tabular-nums">{ruck.kcal != null ? `${Math.round(ruck.kcal)} kcal` : "–"}</div>
+              </div>
+            </div>
+            <p className="text-muted-foreground text-xs">
+              Terén: {terrain?.label ?? "nevyplněno (počítá se jako asfalt)"}. Pandolfova rovnice odhaduje výdej energie z
+              tělesné váhy, zátěže, rychlosti, sklonu a terénu; z kopce počítá jako po rovině.
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -193,6 +247,25 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
           </CardContent>
         </Card>
       )}
+      <Card>
+        <CardHeader>
+          <CardTitle>Typ a vlastnosti aktivity</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ActivityDetailsForm
+            activityId={a.id}
+            initial={{
+              activity_type: isActivityType(a.activity_type) ? a.activity_type : null,
+              load_kg: a.load_kg,
+              body_mass_kg: a.body_mass_kg,
+              terrain: isTerrain(a.terrain) ? a.terrain : null,
+              extra: a.extra ?? {},
+            }}
+            watchSportLabel={sportLabel(a.sport, a.sub_sport)}
+            suggestedBodyMass={bodyMassHint}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }
