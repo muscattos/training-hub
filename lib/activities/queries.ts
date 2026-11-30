@@ -4,12 +4,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StreamsFile } from "./streams-file";
 
 export const ACTIVITY_LIST_COLUMNS =
-  "id, sport, sub_sport, name, start_time, timezone, elapsed_s, moving_s, distance_m, ascent_m, avg_hr, has_gps" as const;
+  "id, sport, sub_sport, activity_type, load_kg, name, start_time, timezone, elapsed_s, moving_s, distance_m, ascent_m, avg_hr, has_gps" as const;
 
 export type ActivityListRow = {
   id: string;
   sport: string;
   sub_sport: string | null;
+  activity_type: string | null;
+  load_kg: number | null;
   name: string | null;
   start_time: string;
   timezone: string | null;
@@ -47,6 +49,9 @@ export type ActivityDetailRow = ActivityListRow & {
   has_power: boolean;
   streams_path: string | null;
   notes: string | null;
+  body_mass_kg: number | null;
+  terrain: string | null;
+  extra: Record<string, string>;
 };
 
 export type LapRow = {
@@ -85,4 +90,16 @@ export async function loadStreamsFile(supabase: SupabaseClient, path: string | n
   if (error || !data) return null;
   const json = gunzipSync(Buffer.from(await data.arrayBuffer())).toString("utf8");
   return JSON.parse(json) as StreamsFile;
+}
+
+/** Body mass from the most recent activity that has one (prefills the rucking form). */
+export async function lastBodyMass(supabase: SupabaseClient): Promise<number | null> {
+  const { data } = await supabase
+    .from("activities")
+    .select("body_mass_kg")
+    .not("body_mass_kg", "is", null)
+    .order("start_time", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data?.body_mass_kg as number | undefined) ?? null;
 }

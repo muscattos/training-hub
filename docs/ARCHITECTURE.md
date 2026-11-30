@@ -137,3 +137,8 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 /fixtures       ukázkové FIT soubory (bez osobních tras, nebo v .gitignore)
 /docs           SPEC, ARCHITECTURE, ROADMAP
 ```
+
+## Rucking a ruční typ aktivity
+- `activities.activity_type` přepisuje sport z hodinek jen v UI (rucking, karate…). Původní `sport`/`sub_sport` zůstávají kvůli analytice.
+- `load_kg`, `body_mass_kg`, `terrain` (koeficient η podle Pandolfa 1977: asfalt 1,0, cesta 1,1, lehký porost 1,2, hustý porost 1,5, bažina 1,8, písek 2,1) a `extra` (jsonb, volné dvojice název → hodnota).
+- Odvozené hodnoty se počítají při zobrazení, neukládají se: kg·km, % tělesné váhy a energie podle Pandolfovy rovnice integrovaná po vzorcích (sklon z výšky na úseku ≥ 30 m, z kopce jako po rovině).
