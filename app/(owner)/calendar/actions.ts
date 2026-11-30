@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getOwnerCheck } from "@/lib/auth";
 import { isIsoDay } from "@/lib/calendar/dates";
 import { isUuid, parsePlanForm } from "@/lib/plan/form";
+import { pairPlans } from "@/lib/plan/pairing-db";
 import { mapImportRows, type ImportedPlan, type ImportPreview } from "@/lib/plan/import";
 import { parseCsv } from "@/lib/sheet/csv";
 import { readXlsxRows } from "@/lib/sheet/xlsx";
@@ -25,10 +26,20 @@ export async function savePlannedWorkout(_prev: PlanActionState, form: FormData)
   if (!supabase) return { ok: false, errors: ["Jen pro majitele."] };
 
   const { id, ...row } = parsed.value;
-  const { error } = id
-    ? await supabase.from("planned_workouts").update(row).eq("id", id)
-    : await supabase.from("planned_workouts").insert({ ...row, source: "manual" });
-  if (error) return { ok: false, errors: [`Uložení selhalo: ${error.message}`] };
+  if (id) {
+    const { data: before } = await supabase.from("planned_workouts").select("date").eq("id", id).maybeSingle();
+    const { error } = await supabase.from("planned_workouts").update(row).eq("id", id);
+    if (error) return { ok: false, errors: [`Uložení selhalo: ${error.message}`] };
+    if (before && before.date !== row.date) await relinkMovedPlan(supabase, id);
+  } else {
+    const { data, error } = await supabase
+      .from("planned_workouts")
+      .insert({ ...row, source: "manual" })
+      .select("id")
+      .single();
+    if (error) return { ok: false, errors: [`Uložení selhalo: ${error.message}`] };
+    await pairPlans(supabase, [data.id]);
+  }
   revalidatePath("/calendar");
   return { ok: true, errors: [] };
 }
@@ -51,7 +62,14 @@ export async function movePlannedWorkout(id: string, date: string): Promise<Plan
   if (!supabase) return { ok: false, errors: ["Jen pro majitele."] };
   const { error } = await supabase.from("planned_workouts").update({ date }).eq("id", id);
   if (error) return { ok: false, errors: [`Přesun selhal: ${error.message}`] };
+  await relinkMovedPlan(supabase, id);
   return { ok: true, errors: [] };
+}
+
+/** A plan moved to another day: drop its old pairing and look for an activity on the new day. */
+async function relinkMovedPlan(supabase: Awaited<ReturnType<typeof createClient>>, id: string) {
+  await supabase.from("activities").update({ planned_workout_id: null }).eq("planned_workout_id", id);
+  await pairPlans(supabase, [id]);
 }
 
 export type ImportActionState =
@@ -116,8 +134,9 @@ export async function importPlan(_prev: ImportActionState, form: FormData): Prom
     rows.push({ ...p, source: "excel" as const });
   }
   if (rows.length) {
-    const { error } = await supabase.from("planned_workouts").insert(rows);
+    const { data, error } = await supabase.from("planned_workouts").insert(rows).select("id");
     if (error) return { stage: "error", message: `Import selhal: ${error.message}` };
+    await pairPlans(supabase, (data ?? []).map((r) => r.id));
   }
   revalidatePath("/calendar");
   return { stage: "done", inserted: rows.length, skipped: parsed.plans.length - rows.length };

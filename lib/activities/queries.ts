@@ -52,6 +52,7 @@ export type ActivityDetailRow = ActivityListRow & {
   body_mass_kg: number | null;
   terrain: string | null;
   extra: Record<string, string>;
+  planned_workout_id: string | null;
 };
 
 export type LapRow = {
