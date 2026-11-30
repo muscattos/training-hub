@@ -1,0 +1,93 @@
+import { activityLabel } from "@/lib/activities/activity-type";
+import { sportLabel } from "@/lib/activities/sports";
+import { formatDistance, formatDuration } from "@/lib/format";
+import { activityCategory, categoryColor } from "./category";
+import { localDay } from "./dates";
+
+export type PlanStatus = "planned" | "done" | "partial" | "skipped";
+
+export type CalendarActivity = {
+  id: string;
+  sport: string;
+  sub_sport: string | null;
+  activity_type: string | null;
+  name: string | null;
+  start_time: string;
+  timezone: string | null;
+  elapsed_s: number | null;
+  distance_m: number | null;
+  planned_workout_id: string | null;
+};
+
+export type CalendarPlan = {
+  id: string;
+  date: string;
+  sport: string;
+  title: string;
+  description: string | null;
+  planned_duration_s: number | null;
+  planned_distance_m: number | null;
+  target_zone: string | null;
+  status: PlanStatus;
+};
+
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  start: string;
+  allDay: true;
+  editable: boolean;
+  backgroundColor: string;
+  borderColor: string;
+  textColor: string;
+  classNames: string[];
+  extendedProps: { kind: "activity"; activityId: string; plannedId: string | null } | { kind: "plan"; plan: CalendarPlan };
+};
+
+export const STATUS_ICON: Record<PlanStatus, string> = { planned: "", done: "✔ ", partial: "◐ ", skipped: "✖ " };
+
+function activitySummary(a: CalendarActivity): string {
+  const parts: string[] = [];
+  if (a.distance_m && a.distance_m > 0) parts.push(formatDistance(a.distance_m));
+  else if (a.elapsed_s) parts.push(formatDuration(a.elapsed_s));
+  return parts.join(" · ");
+}
+
+export function activityEvent(a: CalendarActivity): CalendarEvent {
+  const color = categoryColor(activityCategory(a));
+  const label = a.name || activityLabel(a, sportLabel);
+  const summary = activitySummary(a);
+  return {
+    id: `a:${a.id}`,
+    title: summary ? `${label} · ${summary}` : label,
+    start: localDay(a.start_time, a.timezone),
+    allDay: true,
+    editable: false,
+    backgroundColor: color,
+    borderColor: color,
+    textColor: "#ffffff",
+    classNames: ["th-activity"],
+    extendedProps: { kind: "activity", activityId: a.id, plannedId: a.planned_workout_id },
+  };
+}
+
+export function planEvent(p: CalendarPlan): CalendarEvent {
+  const color = categoryColor(p.sport);
+  return {
+    id: `p:${p.id}`,
+    title: `${STATUS_ICON[p.status] ?? ""}${p.title}`,
+    start: p.date,
+    allDay: true,
+    editable: true,
+    backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`,
+    borderColor: color,
+    textColor: "inherit",
+    classNames: ["th-plan", `th-plan-${p.status}`],
+    extendedProps: { kind: "plan", plan: p },
+  };
+}
+
+/** Plans first within a day, so the plan sits above what was actually done. */
+export function buildCalendarEvents(activities: CalendarActivity[], plans: CalendarPlan[]): CalendarEvent[] {
+  return [...plans.map(planEvent), ...activities.map(activityEvent)];
+}

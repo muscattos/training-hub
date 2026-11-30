@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { buildCalendarEvents, type CalendarActivity, type CalendarPlan } from "./events";
+
+const act: CalendarActivity = {
+  id: "a1",
+  sport: "running",
+  sub_sport: null,
+  activity_type: null,
+  name: null,
+  start_time: "2026-11-30T23:30:00Z",
+  timezone: "+01:00",
+  elapsed_s: 3600,
+  distance_m: 10200,
+  planned_workout_id: null,
+};
+const plan: CalendarPlan = {
+  id: "p1",
+  date: "2026-12-01",
+  sport: "karate",
+  title: "Kata",
+  description: null,
+  planned_duration_s: 5400,
+  planned_distance_m: null,
+  target_zone: null,
+  status: "done",
+};
+
+describe("buildCalendarEvents", () => {
+  it("places activities on their local day and labels them", () => {
+    const [, a] = buildCalendarEvents([act], [plan]);
+    expect(a.start).toBe("2026-12-01");
+    expect(a.title).toBe("Běh · 10,20 km");
+    expect(a.editable).toBe(false);
+    expect(a.extendedProps).toEqual({ kind: "activity", activityId: "a1", plannedId: null });
+  });
+  it("shows plans as outlined, draggable events with a status icon", () => {
+    const [p] = buildCalendarEvents([], [plan]);
+    expect(p.title).toBe("✔ Kata");
+    expect(p.editable).toBe(true);
+    expect(p.backgroundColor).toContain("color-mix");
+    expect(p.classNames).toContain("th-plan-done");
+  });
+  it("uses the manual activity type for label and colour", () => {
+    const [r] = buildCalendarEvents([{ ...act, activity_type: "rucking", distance_m: null }], []);
+    expect(r.title).toBe("Rucking · 1:00:00");
+  });
+});

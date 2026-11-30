@@ -38,8 +38,8 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - **Hotovo, když:** trénink se po synchronizaci hodinek s telefonem do hodiny sám objeví v dashboardu.
 
 ## Fáze 4 – Kalendář a plán
-- [ ] FullCalendar: měsíc a týden, odjeté i plánované tréninky
-- [ ] CRUD plánu přímo v kalendáři, drag & drop
+- [x] FullCalendar: měsíc, týden a seznam (na mobilu), odjeté i plánované tréninky
+- [x] CRUD plánu přímo v kalendáři, drag & drop
 - [ ] Struktura tréninku (kroky, opakování, cílové zóny)
 - [ ] Import z Excelu/CSV s náhledem + šablona ke stažení
 - [ ] Párování plán ↔ realita, stavy splnění, porovnání vedle sebe

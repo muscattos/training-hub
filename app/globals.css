@@ -83,3 +83,67 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* FullCalendar themed with the app tokens (light and dark). */
+.th-calendar {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--background);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-today-bg-color: color-mix(in oklch, var(--primary) 8%, transparent);
+  --fc-button-bg-color: var(--secondary);
+  --fc-button-text-color: var(--secondary-foreground);
+  --fc-button-border-color: var(--border);
+  --fc-button-hover-bg-color: var(--accent);
+  --fc-button-hover-border-color: var(--border);
+  --fc-button-active-bg-color: var(--primary);
+  --fc-button-active-border-color: var(--primary);
+  --fc-event-border-color: transparent;
+  font-size: 0.875rem;
+}
+.th-calendar .fc .fc-button-primary:not(:disabled).fc-button-active {
+  color: var(--primary-foreground);
+}
+.th-calendar .fc .fc-toolbar-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.th-calendar .fc-daygrid-day-number,
+.th-calendar .fc-col-header-cell-cushion {
+  color: inherit;
+}
+.th-calendar .fc-daygrid-day {
+  cursor: pointer;
+}
+.th-calendar .th-plan {
+  border-width: 1.5px;
+  border-style: dashed;
+  font-weight: 500;
+}
+.th-calendar .th-plan,
+.th-calendar .th-plan .fc-event-main,
+.th-calendar .th-plan .fc-event-title {
+  color: var(--foreground);
+}
+.th-calendar .fc-list-event:hover td {
+  background: var(--muted);
+}
+.th-calendar .fc-list-day-cushion {
+  background: var(--muted);
+}
+.th-calendar .th-plan-done,
+.th-calendar .th-plan-partial {
+  border-style: solid;
+}
+.th-calendar .th-plan-skipped {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.th-calendar .fc-event {
+  cursor: pointer;
+  padding: 1px 3px;
+}
+/* All events are all-day; the "Celý den" column in the list view only adds noise. */
+.th-calendar .fc-list-event-time {
+  display: none;
+}

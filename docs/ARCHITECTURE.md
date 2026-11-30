@@ -10,7 +10,7 @@
 | FIT parsing | **@garmin/fitsdk** (oficiální Garmin FIT SDK pro JS) | Oficiální dekodér, umí i developer fields |
 | Grafy | **uPlot** pro dlouhé časové řady, **Recharts** pro přehledové grafy | uPlot zvládne desetitisíce bodů plynule |
 | Mapa | **MapLibre GL** nebo **Leaflet** + OpenStreetMap dlaždice | Zdarma, bez API klíče. Mapy.cz API je volitelně možné nasadit později |
-| Kalendář | **FullCalendar** (MIT core) | Měsíční a týdenní pohled, drag & drop |
+| Kalendář | **FullCalendar 6** (MIT: core, daygrid, list, interaction) | Měsíční, týdenní a seznamový pohled, drag & drop |
 | Excel | **SheetJS (xlsx)** | Čte i zapisuje .xlsx a .csv přímo v prohlížeči |
 | Testy | **Vitest** | Unit testy analytiky |
 
@@ -158,3 +158,8 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - Nejlepší úseky: 400 m, 1 km, 5 km, 10 km (dvoubodové okno nad kumulativní vzdáleností s interpolací cíle) a nejlepší 5/20 min rychlosti a tepu.
 - Zotavení tepu: pokles tepu 60 s po konci každého kola.
 - GAP: Minettiho křivka energetického výdeje běhu ve svahu (2002), sklon z výšky na úseku ≥ 30 m.
+
+## Kalendář a plán (fáze 4)
+- `/calendar` načítá události z `GET /api/calendar?start&end` (běží jako přihlášený uživatel, RLS). Aktivity se řadí na místní den podle uloženého UTC offsetu (`lib/calendar/dates.ts`).
+- `planned_workouts.sport` používá stejné klíče jako ruční typ aktivity (`ACTIVITY_TYPES`: running, karate, strength…). Aktivita se na tento klíč převede přes `activityCategory()` (ruční typ, jinak sport z hodinek). Na tomhle společném slovníku stojí párování plánu se skutečností.
+- Plán: obrys v barvě sportu (přetahovatelný), odjeté: plná barva (klik otevře detail). Stav plánu: ✔ splněno, ◐ částečně, ✖ vynecháno.
