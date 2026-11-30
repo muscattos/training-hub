@@ -23,3 +23,21 @@ export async function saveActivityDetails(activityId: string, _prev: DetailsStat
   revalidatePath("/");
   return { ok: true, errors: [] };
 }
+
+export type PairState = { ok: boolean; message: string } | null;
+
+/** Manual pairing: link the activity to a plan, or unlink it (empty value). */
+export async function setActivityPlan(activityId: string, _prev: PairState, form: FormData): Promise<PairState> {
+  if (!UUID_RE.test(activityId)) return { ok: false, message: "Neplatné ID aktivity." };
+  const planId = String(form.get("plan_id") ?? "");
+  if (planId && !UUID_RE.test(planId)) return { ok: false, message: "Neplatný plán." };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("activities")
+    .update({ planned_workout_id: planId || null })
+    .eq("id", activityId);
+  if (error) return { ok: false, message: `Uložení selhalo: ${error.message}` };
+  revalidatePath(`/activity/${activityId}`);
+  revalidatePath("/calendar");
+  return { ok: true, message: planId ? "Spárováno s plánem." : "Párování zrušeno." };
+}

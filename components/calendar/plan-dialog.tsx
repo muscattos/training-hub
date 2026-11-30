@@ -60,6 +60,16 @@ export function PlanDialog({ draft, onClose, onSaved }: { draft: PlanDraft | nul
         <form key={plan?.id ?? draft.date} action={action} className="flex flex-col gap-4 p-5">
           <h2 className="text-lg font-semibold">{plan ? "Upravit plánovaný trénink" : "Nový plánovaný trénink"}</h2>
           {plan && <input type="hidden" name="id" value={plan.id} />}
+          {plan?.linked_activity_ids && plan.linked_activity_ids.length > 0 && (
+            <p className="text-sm">
+              Spárováno s odjetým tréninkem:{" "}
+              {plan.linked_activity_ids.map((id, i) => (
+                <a key={id} href={`/activity/${id}`} className="underline">
+                  {i === 0 ? "otevřít detail a porovnání" : `další (${i + 1})`}
+                </a>
+              ))}
+            </p>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">

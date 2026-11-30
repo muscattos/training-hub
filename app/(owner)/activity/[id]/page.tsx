@@ -20,6 +20,9 @@ import { loadDistance, loadPercent, pandolfEnergyKcal } from "@/lib/analytics/ru
 import { formatSpeedKmh, usesPace } from "@/lib/activities/display";
 import { formatDistance, formatDuration, formatLocalDateTime, formatPace } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { PlanCard } from "@/components/activity/plan-card";
+import { getPlan, plansAround } from "@/lib/plan/queries";
+import { planStatus } from "@/lib/plan/pairing";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -70,6 +73,14 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
   const track = preview && a.has_gps ? trackPoints(preview) : [];
 
   const bodyMassHint = a.body_mass_kg ? null : await lastBodyMass(supabase);
+
+  // Plan vs reality
+  const [plan, nearbyPlans] = await Promise.all([
+    a.planned_workout_id ? getPlan(supabase, a.planned_workout_id) : Promise.resolve(null),
+    plansAround(supabase, localDay),
+  ]);
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
+  const status = plan ? planStatus(plan, [a], today) : null;
 
   // Rucking: load metrics and Pandolf energy estimate when the inputs are known
   const terrain = isTerrain(a.terrain) ? TERRAINS[a.terrain] : null;
@@ -160,6 +171,15 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
           </div>
         ))}
       </div>
+
+      <PlanCard
+        activityId={a.id}
+        plan={plan}
+        status={status}
+        nearby={nearbyPlans}
+        actual={{ elapsed_s: a.elapsed_s, distance_m: a.distance_m }}
+        zoneSeconds={zoneSeconds}
+      />
 
       {ruck && (
         <Card>

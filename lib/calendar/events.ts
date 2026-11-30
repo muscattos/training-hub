@@ -31,6 +31,8 @@ export type CalendarPlan = {
   target_zone: string | null;
   structure: WorkoutStructure | null;
   status: PlanStatus;
+  /** Activities paired with this plan (filled by the query). */
+  linked_activity_ids?: string[];
 };
 
 export type CalendarEvent = {

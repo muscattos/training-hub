@@ -5,6 +5,7 @@ import { parseFit, FitParseError } from "@/lib/fit/parse";
 import { garminIdFromFilename } from "./garmin-id";
 import { sportLabel } from "./sports";
 import { fitPath, streamsPath, type StreamsFile } from "./streams-file";
+import { pairNewActivities } from "@/lib/plan/pairing-db";
 
 export type ImportResult =
   | { status: "imported"; activityId: string; fileName: string; title: string }
@@ -125,6 +126,7 @@ export async function importUploadedFit(
     }
   }
 
+  await pairNewActivities(supabase, [activityId]);
   return { status: "imported", activityId, fileName, title };
 }
 

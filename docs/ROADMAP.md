@@ -42,7 +42,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] CRUD plánu přímo v kalendáři, drag & drop
 - [x] Struktura tréninku (kroky, opakování, cílové zóny) – textový zápis `WU 15' Z1-2; 6×(800m Z4 / 2' Z1); CD 10'`
 - [x] Import z Excelu/CSV s náhledem + šablona ke stažení
-- [ ] Párování plán ↔ realita, stavy splnění, porovnání vedle sebe
+- [x] Párování plán ↔ realita, stavy splnění, porovnání vedle sebe
 - **Hotovo, když:** strýcův plán z Excelu se importuje a odjeté tréninky se k němu samy spárují.
 
 ## Fáze 5 – Přehled a sdílení pro strýce
