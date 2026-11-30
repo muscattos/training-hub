@@ -167,3 +167,7 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - `planned_workouts.structure` = `{ text, steps }`, kde `steps` je pole kroků (`warmup`/`steady`/`interval`/`recovery`/`cooldown` s `duration_s`/`distance_m`/`zone`, nebo `repeat` s `count` a vnořenými kroky). Když se zápis nedá rozparsovat, `steps` je `null` a zůstane jen text.
 - **Párování** (`lib/plan/pairing.ts`): aktivita se spáruje s plánem ve stejný místní den a se stejným sportem (nebo příbuzným: běh ↔ trail, rucking ↔ turistika ↔ chůze, kolo ↔ MTB); při shodě vyhraje delší aktivita. Automaticky se páruje jen jednou za položku: při importu aktivity (FIT i Garmin sync) a při vytvoření, importu nebo přesunu plánu. Existující vazby se nepřepisují, takže ruční volba v detailu tréninku (jiný plán / bez plánu) vydrží.
 - **Stav plánu** se nepočítá do DB, odvozuje se při čtení: spárováno a ≥ 80 % plánované vzdálenosti (jinak trvání) → ✔ splněno, méně → ◐ částečně, nic a den už minul → ✖ vynecháno. Uložený stav jiný než `planned` bere jako ruční přepis.
+
+## Metriky a přehled (fáze 5)
+- `activity_metrics` drží souhrn na aktivitu (čas v zónách Z0–Z5, TRIMP, hrTSS, EF, decoupling, drift, `settings_id`). Počítá se stejnou funkcí jako detail tréninku (`lib/analytics/metrics.ts`): zóny a fyziologie z verze nastavení platné v den tréninku, jinak z hodinek.
+- Nový trénink si metriky spočítá při importu (streams má v paměti). Starší dopočítá cron po 3 kusech za běh, nebo tlačítko v Nastavení („Dopočítat chybějící“, „Přepočítat vše“ po změně zón, dávky po 15).

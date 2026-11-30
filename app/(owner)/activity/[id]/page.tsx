@@ -6,9 +6,8 @@ import { ActivityExplorer } from "@/components/activity/activity-explorer";
 import { buildChartSeries, trackPoints } from "@/lib/activities/chart-series";
 import { downsampleStreams } from "@/lib/fit/downsample";
 import { ZoneBars } from "@/components/activity/zone-bars";
-import { timeInZones } from "@/lib/analytics/zones";
 import { bestAverageOver, bestTimeForDistance, hrRecovery } from "@/lib/analytics/efforts";
-import { aerobicDecoupling, banisterTrimp, cardiacDrift, efficiencyFactor, halves, hrTss } from "@/lib/analytics/load";
+import { computeActivityMetrics } from "@/lib/analytics/metrics";
 import { settingsForDate } from "@/lib/settings/athlete";
 import { listSettings } from "@/lib/settings/queries";
 import { getActivity, loadStreamsFile } from "@/lib/activities/queries";
@@ -38,22 +37,13 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
 
   // Zones valid on the day of the activity; fall back to the zones stored by the watch
   const localDay = localDate(a.start_time, a.timezone);
+  const m = computeActivityMetrics({ localDay, avg_speed: a.avg_speed, avg_hr: a.avg_hr, file: extra }, settingsVersions);
   const settings = settingsForDate(settingsVersions, localDay);
   const zoneBounds = settings?.zones.length
     ? settings.zones.map((z) => z.min)
     : extra?.garminTimeInZone?.zoneHighBoundaries.slice(0, 5) ?? null;
-  const zoneSource = settings?.zones.length ? "settings" : zoneBounds ? "watch" : null;
-  // Heart-rate load: physiology from settings, else what the watch stored in the FIT
-  const hrRest = settings?.hr_rest ?? extra?.garminTimeInZone?.restingHr ?? null;
-  const hrMax = settings?.hr_max ?? extra?.garminTimeInZone?.maxHr ?? null;
-  const lthr = settings?.lthr ?? extra?.garminTimeInZone?.thresholdHr ?? null;
-  const hr = extra?.streams.hr;
-  const trimp = hr && hrRest && hrMax ? banisterTrimp(extra!.streams.t, hr, hrRest, hrMax) : null;
-  const tss = trimp != null && lthr && hrRest && hrMax ? hrTss(trimp, lthr, hrRest, hrMax) : null;
-  const split = hr ? halves(extra!.streams.t, hr, extra!.streams.speed) : null;
-  const ef = a.avg_speed && a.avg_hr && extra?.streams.speed ? efficiencyFactor(a.avg_speed, a.avg_hr) : null;
-  const decoupling = split ? aerobicDecoupling(split) : null;
-  const drift = split ? cardiacDrift(split) : null;
+  const zoneSource = m.zone_source;
+  const { trimp, hr_tss: tss, efficiency_factor: ef, decoupling_pct: decoupling, cardiac_drift_pct: drift } = m;
   const fmt1 = (v: number) => v.toLocaleString("cs-CZ", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   const hrMetrics: { label: string; value: string; hint: string }[] = [
     ...(trimp != null ? [{ label: "TRIMP", value: Math.round(trimp).toString(), hint: "Banister, zátěž podle tepu a času" }] : []),
@@ -65,7 +55,7 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
     ...(drift != null ? [{ label: "Cardiac drift", value: `${fmt1(drift)} %`, hint: "nárůst průměrného tepu v 2. polovině" }] : []),
   ];
 
-  const zoneSeconds = zoneBounds && extra?.streams.hr ? timeInZones(extra.streams.t, extra.streams.hr, zoneBounds) : null;
+  const zoneSeconds = m.time_in_zones;
 
   // ~2000 points are plenty for a screen-wide chart and keep the page light
   const preview = extra ? downsampleStreams(extra.streams, 2000) : null;

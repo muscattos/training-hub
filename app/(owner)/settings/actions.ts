@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getOwnerCheck } from "@/lib/auth";
 import { runGarminSync, testGarminConnection, type SyncResult } from "@/lib/garmin/sync";
 import { backfillDateError } from "@/lib/garmin/sync-plan";
+import { recomputeMetrics } from "@/lib/analytics/metrics-db";
 
 export type SaveSettingsState = { ok: boolean; errors: string[] };
 
@@ -74,4 +75,22 @@ function syncMessage(r: SyncResult): GarminActionState {
   if (r.failed.length) parts.push(`chyb: ${r.failed.length} (${r.failed[0]})`);
   if (r.more) parts.push("další čekají, klikni znovu");
   return { ok: r.failed.length === 0 || r.imported > 0, message: `${parts.join(", ")}.` };
+}
+
+export type RecomputeState = { ok: boolean; message: string; since?: string; remaining?: number } | null;
+
+/** Recompute activity metrics in batches. "all" keeps a start timestamp so repeated clicks continue. */
+export async function recomputeMetricsAction(prev: RecomputeState, form: FormData): Promise<RecomputeState> {
+  if ((await getOwnerCheck()).status !== "owner") return { ok: false, message: "Jen pro majitele." };
+  const mode = form.get("mode") === "all" ? "all" : "missing";
+  const since = mode === "all" ? (prev?.since && prev.remaining ? prev.since : new Date().toISOString()) : undefined;
+  const supabase = await createClient();
+  const r = await recomputeMetrics(supabase, { mode, since });
+  revalidatePath("/settings");
+  revalidatePath("/");
+  const message =
+    r.processed === 0 && r.remaining === 0
+      ? "Vše je spočítané."
+      : `Spočítáno ${r.processed}${r.remaining ? `, zbývá ${r.remaining}, klikni znovu` : ", hotovo"}.`;
+  return { ok: true, message, since, remaining: r.remaining };
 }

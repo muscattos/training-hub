@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAuthorizedCron } from "@/lib/cron-auth";
+import { recomputeMetrics } from "@/lib/analytics/metrics-db";
 import { runGarminSync } from "@/lib/garmin/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -17,7 +18,10 @@ export async function POST(request: NextRequest) {
   const apiKey = process.env.GARMIN_API_KEY?.trim();
   if (!apiKey) return NextResponse.json({ error: "GARMIN_API_KEY missing" }, { status: 500 });
 
-  const result = await runGarminSync(createAdminClient(), apiKey);
+  const admin = createAdminClient();
+  const result = await runGarminSync(admin, apiKey);
+  // Fill in metrics for older activities a few at a time (new imports compute their own).
+  await recomputeMetrics(admin, { mode: "missing", limit: 3 }).catch(() => null);
   if (result.status === "error") return NextResponse.json(result, { status: 502 });
   return NextResponse.json(
     result.status === "ok"
