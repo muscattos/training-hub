@@ -120,7 +120,10 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 ## Garmin Personal API (ověřeno v oficiální dokumentaci 2026-11-30)
 - Klíč: connect.garmin.com → Settings → Personal API Token (`/app/settings/personalApiToken`), platnost 30/90/180/365 dní, jen pro osobní použití, pouze pull.
 - Klíč se vymění za 24h access token: `POST https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token` s hlavičkou `Authorization: ApiKey <klíč>`. Refresh tokeny nejsou.
-- **Neověřeno:** endpointy pro aktivity/FIT/health (jsou jen ve Swagger dokumentaci), rate limity, hloubka historie. Před fází 3 je nutné je doplnit z oficiální dokumentace.
+- Seznam aktivit: `GET /activitylist-service/activities/search/activities` (`start`, `limit`, `sortOrder`, `startDate`/`endDate` jako `YYYY-MM-DD` podle místního času startu), vrací pole `SummarizedActivityDTO` (`activityId`, `activityName`, `startTimeLocal`, `startTimeGMT`…).
+- FIT: `GET /download-service/files/activity/{activityId}` vrací ZIP s FIT souborem. Rozbalí ho vlastní malá čtečka `lib/zip` (Node `zlib`, bez nové závislosti).
+- **Neověřeno (potvrdí tlačítko „Otestovat připojení“):** název pole s tokenem v odpovědi (klient zkouší `access_token`, `accessToken`, `token`) a hlavička pro datová volání (`Authorization: Bearer <token>`, FAQ mluví o OAuth2 access tokenech). Rate limity a hloubka historie nejsou zdokumentované.
+- **Sync** (`lib/garmin/sync.ts`): od posledního startu v DB mínus 3 dny (první běh 30 dní) vylistuje aktivity, přeskočí známá `garmin_activity_id`, stáhne FIT a importuje stejnou cestou jako ruční upload. Max. 10 importů na běh, aby se vešel do Vercel funkce (`maxDuration = 60`); další běh pokračuje. Běh se zapisuje do `sync_log`, souběžný běh se odmítne (zámek vyprší po 10 min). Teď se spouští tlačítkem v Nastavení.
 - Dokumentace: https://developer.garmin.com/gc-developer-program/personal/personal-api
 
 ## Struktura repozitáře
@@ -130,7 +133,8 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 /components     UI komponenty (charts/, map/, calendar/, activity/)
 /lib
   /fit          dekódování a normalizace FIT
-  /garmin       klient Personal API (až podle oficiální dokumentace)
+  /garmin       klient Personal API, plán a běh synchronizace
+  /zip          minimální čtečka ZIP (FIT z Garminu)
   /analytics    čisté funkce + testy
   /db           Supabase klient, typy
 /supabase/migrations   SQL migrace

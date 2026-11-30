@@ -30,9 +30,10 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - **Hotovo, když:** hodnoty zhruba sedí s Garmin Connect (čas v zónách ±1 min) a testy procházejí.
 
 ## Fáze 3 – Automatický Garmin sync
-- [ ] Jakub vygeneruje Personal API token (connect.garmin.com → nastavení → Personal API token)
-- [ ] Klient podle **oficiální** dokumentace, stahování nových aktivit a FIT souborů
-- [ ] Plánovaný sync (Vercel Hobby cron jen 1× denně → GitHub Actions) + tlačítko „Synchronizovat teď“ + `sync_log`
+- [x] Jakub vygeneruje Personal API token (connect.garmin.com → nastavení → Personal API token)
+- [x] Klient podle **oficiální** dokumentace, stahování nových aktivit a FIT souborů (auth datových volání ověří první test)
+- [x] Tlačítko „Synchronizovat teď“ + `sync_log`
+- [ ] Plánovaný sync (Vercel Hobby cron jen 1× denně → GitHub Actions)
 - [ ] Backfill historie (pokud ho API umožňuje, jinak hromadný FIT upload)
 - **Hotovo, když:** trénink se po synchronizaci hodinek s telefonem do hodiny sám objeví v dashboardu.
 
