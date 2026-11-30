@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ActivityListRow } from "@/lib/activities/queries";
 import { sportLabel } from "@/lib/activities/sports";
+import { activityLabel } from "@/lib/activities/activity-type";
 import { formatDistance, formatDuration, formatLocalDateTime } from "@/lib/format";
 
 /** Compact table of activities; on phones it collapses to name + key numbers. */
@@ -26,9 +27,12 @@ export function ActivityList({ activities }: { activities: ActivityListRow[] }) 
               </td>
               <td className="px-3 py-2">
                 <Link href={`/activity/${a.id}`} className="font-medium hover:underline">
-                  {a.name ?? sportLabel(a.sport, a.sub_sport)}
+                  {a.name ?? activityLabel(a, sportLabel)}
                 </Link>
-                <div className="text-muted-foreground text-xs">{sportLabel(a.sport, a.sub_sport)}</div>
+                <div className="text-muted-foreground text-xs">
+                  {activityLabel(a, sportLabel)}
+                  {a.load_kg ? ` · ${a.load_kg.toLocaleString("cs-CZ")} kg` : ""}
+                </div>
               </td>
               <td className="px-3 py-2 text-right tabular-nums">
                 {a.elapsed_s != null ? formatDuration(a.elapsed_s) : "–"}
