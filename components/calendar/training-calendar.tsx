@@ -1,0 +1,95 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import FullCalendar from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/daygrid";
+import interactionPlugin from "@fullcalendar/interaction";
+import listPlugin from "@fullcalendar/list";
+import csLocale from "@fullcalendar/core/locales/cs";
+import type { EventClickArg, EventDropArg } from "@fullcalendar/core";
+import type { DateClickArg } from "@fullcalendar/interaction";
+import { movePlannedWorkout } from "@/app/(owner)/calendar/actions";
+import { Button } from "@/components/ui/button";
+import type { CalendarEvent } from "@/lib/calendar/events";
+import { PlanDialog, type PlanDraft } from "./plan-dialog";
+
+const today = () => new Date().toLocaleDateString("sv-SE");
+
+export function TrainingCalendar() {
+  const router = useRouter();
+  const calendar = useRef<FullCalendar>(null);
+  const [draft, setDraft] = useState<PlanDraft | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Phones get the list view; the month grid is too narrow for event titles.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 640px)").matches) calendar.current?.getApi().changeView("listWeek");
+  }, []);
+
+  const refetch = () => calendar.current?.getApi().refetchEvents();
+
+  const onEventClick = (info: EventClickArg) => {
+    info.jsEvent.preventDefault();
+    const props = info.event.extendedProps as CalendarEvent["extendedProps"];
+    if (props.kind === "activity") router.push(`/activity/${props.activityId}`);
+    else setDraft({ date: props.plan.date, plan: props.plan });
+  };
+
+  const onDateClick = (info: DateClickArg) => setDraft({ date: info.dateStr });
+
+  const onEventDrop = async (info: EventDropArg) => {
+    const props = info.event.extendedProps as CalendarEvent["extendedProps"];
+    if (props.kind !== "plan" || !info.event.startStr) return info.revert();
+    const r = await movePlannedWorkout(props.plan.id, info.event.startStr.slice(0, 10));
+    if (!r?.ok) {
+      info.revert();
+      setError(r?.errors.join(" ") ?? "Přesun selhal.");
+    } else {
+      setError(null);
+      refetch();
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-muted-foreground text-sm">
+          Klikni na den pro nový plán. Plánované tréninky (obrys) jdou přetáhnout, odjeté (plná barva) otevřou detail.
+        </p>
+        <Button onClick={() => setDraft({ date: today() })}>Nový plán</Button>
+      </div>
+      {error && <p className="text-destructive text-sm">{error}</p>}
+      <div className="th-calendar">
+        <FullCalendar
+          ref={calendar}
+          plugins={[dayGridPlugin, listPlugin, interactionPlugin]}
+          initialView="dayGridMonth"
+          locale={csLocale}
+          firstDay={1}
+          height="auto"
+          headerToolbar={{ left: "prev,next today", center: "title", right: "dayGridMonth,dayGridWeek,listWeek" }}
+          buttonText={{ today: "Dnes", month: "Měsíc", week: "Týden", list: "Seznam" }}
+          noEventsText="Žádné tréninky"
+          events={{ url: "/api/calendar", failure: () => setError("Kalendář se nepodařilo načíst.") }}
+          eventOrder="title"
+          dayMaxEvents={4}
+          editable
+          eventStartEditable
+          eventDurationEditable={false}
+          dateClick={onDateClick}
+          eventClick={onEventClick}
+          eventDrop={onEventDrop}
+        />
+      </div>
+      <PlanDialog
+        draft={draft}
+        onClose={() => setDraft(null)}
+        onSaved={() => {
+          setDraft(null);
+          refetch();
+        }}
+      />
+    </div>
+  );
+}
