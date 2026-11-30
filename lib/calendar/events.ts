@@ -3,6 +3,7 @@ import { sportLabel } from "@/lib/activities/sports";
 import { formatDistance, formatDuration } from "@/lib/format";
 import { activityCategory, categoryColor } from "./category";
 import { localDay } from "./dates";
+import type { WorkoutStructure } from "@/lib/plan/structure";
 
 export type PlanStatus = "planned" | "done" | "partial" | "skipped";
 
@@ -28,6 +29,7 @@ export type CalendarPlan = {
   planned_duration_s: number | null;
   planned_distance_m: number | null;
   target_zone: string | null;
+  structure: WorkoutStructure | null;
   status: PlanStatus;
 };
 

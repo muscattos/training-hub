@@ -22,6 +22,7 @@ const plan: CalendarPlan = {
   planned_duration_s: 5400,
   planned_distance_m: null,
   target_zone: null,
+  structure: null,
   status: "done",
 };
 

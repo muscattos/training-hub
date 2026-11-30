@@ -35,6 +35,7 @@ describe("parsePlanForm", () => {
       planned_distance_m: 10000,
       target_zone: "Z4",
       description: null,
+      structure: null,
     });
     expect(r.value).not.toHaveProperty("id");
   });

@@ -1,5 +1,6 @@
 import { isActivityType, type ActivityType } from "@/lib/activities/activity-type";
 import { isIsoDay } from "@/lib/calendar/dates";
+import { parseStructure, type WorkoutStructure } from "./structure";
 
 export type PlannedWorkoutInput = {
   date: string;
@@ -9,6 +10,7 @@ export type PlannedWorkoutInput = {
   planned_duration_s: number | null;
   planned_distance_m: number | null;
   target_zone: string | null;
+  structure: WorkoutStructure | null;
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -70,6 +72,7 @@ export function parsePlanForm(form: FormData): { value?: PlannedWorkoutInput & {
       planned_duration_s: duration as number | null,
       planned_distance_m: distance as number | null,
       target_zone: text(form, "target_zone", 40),
+      structure: parseStructure(text(form, "structure", 500)),
     },
   };
 }

@@ -13,6 +13,7 @@ import { movePlannedWorkout } from "@/app/(owner)/calendar/actions";
 import { Button } from "@/components/ui/button";
 import type { CalendarEvent } from "@/lib/calendar/events";
 import { PlanDialog, type PlanDraft } from "./plan-dialog";
+import { PlanImport } from "./plan-import";
 
 const today = () => new Date().toLocaleDateString("sv-SE");
 
@@ -21,6 +22,7 @@ export function TrainingCalendar() {
   const calendar = useRef<FullCalendar>(null);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showImport, setShowImport] = useState(false);
 
   // Phones get the list view; the month grid is too narrow for event titles.
   useEffect(() => {
@@ -57,8 +59,18 @@ export function TrainingCalendar() {
         <p className="text-muted-foreground text-sm">
           Klikni na den pro nový plán. Plánované tréninky (obrys) jdou přetáhnout, odjeté (plná barva) otevřou detail.
         </p>
-        <Button onClick={() => setDraft({ date: today() })}>Nový plán</Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setShowImport((v) => !v)}>
+            Importovat plán
+          </Button>
+          <Button onClick={() => setDraft({ date: today() })}>Nový plán</Button>
+        </div>
       </div>
+      {showImport && (
+        <div className="rounded-lg border p-4">
+          <PlanImport onImported={() => calendar.current?.getApi().refetchEvents()} />
+        </div>
+      )}
       {error && <p className="text-destructive text-sm">{error}</p>}
       <div className="th-calendar">
         <FullCalendar

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ACTIVITY_TYPES } from "@/lib/activities/activity-type";
 import type { CalendarPlan } from "@/lib/calendar/events";
+import { StructureView } from "./structure-view";
 
 const fieldClass = "border-input rounded-md border bg-transparent px-3 text-sm";
 
@@ -107,6 +108,18 @@ export function PlanDialog({ draft, onClose, onSaved }: { draft: PlanDraft | nul
               defaultValue={plan?.description ?? ""}
               className={`${fieldClass} py-2`}
             />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="plan-structure">Struktura</Label>
+            <Input
+              id="plan-structure"
+              name="structure"
+              maxLength={500}
+              defaultValue={plan?.structure?.text ?? ""}
+              placeholder="WU 15' Z1-2; 6×(800m Z4 / 2' Z1); CD 10'"
+            />
+            {plan?.structure?.steps && <StructureView steps={plan.structure.steps} />}
           </div>
 
           {state && !state.ok && <p className="text-destructive text-sm">{state.errors.join(" ")}</p>}
