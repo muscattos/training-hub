@@ -296,7 +296,7 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
             <CardTitle>Kola</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
-            <table className="w-full text-sm tabular-nums">
+            <table className="w-full text-sm whitespace-nowrap tabular-nums">
               <thead className="text-muted-foreground text-left text-xs">
                 <tr>
                   <th className="py-1 pr-3 font-medium">#</th>
@@ -338,7 +338,7 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
             <CardTitle>Série</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
-            <table className="w-full text-sm tabular-nums">
+            <table className="w-full text-sm whitespace-nowrap tabular-nums">
               <thead className="text-muted-foreground text-left text-xs">
                 <tr>
                   <th className="py-1 pr-3 font-medium">#</th>

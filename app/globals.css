@@ -147,3 +147,14 @@
 .th-calendar .fc-list-event-time {
   display: none;
 }
+
+/* uPlot: legend above the chart, so on a phone each label sits with its own chart */
+.uplot {
+  display: flex;
+  flex-direction: column;
+}
+.uplot .u-legend {
+  order: -1;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
