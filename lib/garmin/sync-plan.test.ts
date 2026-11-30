@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSyncRunning, newActivityIds, syncStartDate } from "./sync-plan";
+import { backfillDateError, isSyncRunning, newActivityIds, syncStartDate } from "./sync-plan";
 
 const now = new Date("2026-11-30T20:00:00Z");
 
@@ -24,5 +24,18 @@ describe("isSyncRunning", () => {
     expect(isSyncRunning({ status: "running", started_at: "2026-11-30T19:00:00Z" }, now)).toBe(false);
     expect(isSyncRunning({ status: "ok", started_at: "2026-11-30T19:59:00Z" }, now)).toBe(false);
     expect(isSyncRunning(null, now)).toBe(false);
+  });
+});
+
+describe("backfillDateError", () => {
+  const now = new Date("2026-11-30T12:00:00Z");
+  it("accepts a past calendar date", () => {
+    expect(backfillDateError("2025-01-15", now)).toBeNull();
+  });
+  it("rejects bad format, impossible, too old and future dates", () => {
+    expect(backfillDateError("15.1.2025", now)).toMatch(/RRRR/);
+    expect(backfillDateError("2025-02-30", now)).toMatch(/Neplatné/);
+    expect(backfillDateError("2005-01-01", now)).toMatch(/2010/);
+    expect(backfillDateError("2026-12-05", now)).toMatch(/budoucnosti/);
   });
 });

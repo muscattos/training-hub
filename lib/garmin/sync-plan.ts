@@ -29,3 +29,13 @@ export function isSyncRunning(lastRun: { status: string; started_at: string } | 
   if (!lastRun || lastRun.status !== "running") return false;
   return now.getTime() - new Date(lastRun.started_at).getTime() < staleMinutes * 60 * 1000;
 }
+
+/** Validate the "download history from" date. Returns an error message in Czech, or null when valid. */
+export function backfillDateError(value: string, now: Date): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "Zadej datum ve tvaru RRRR-MM-DD.";
+  const d = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) return "Neplatné datum.";
+  if (value < "2010-01-01") return "Datum musí být od roku 2010.";
+  if (d.getTime() > now.getTime()) return "Datum nesmí být v budoucnosti.";
+  return null;
+}
