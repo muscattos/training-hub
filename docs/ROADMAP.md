@@ -33,7 +33,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] Jakub vygeneruje Personal API token (connect.garmin.com → nastavení → Personal API token)
 - [x] Klient podle **oficiální** dokumentace, stahování nových aktivit a FIT souborů (auth datových volání ověří první test)
 - [x] Tlačítko „Synchronizovat teď“ + `sync_log`
-- [ ] Plánovaný sync (Vercel Hobby cron jen 1× denně → GitHub Actions)
+- [x] Plánovaný sync každou hodinu přes GitHub Actions (`CRON_SECRET` v GitHubu i Vercelu)
 - [ ] Backfill historie (pokud ho API umožňuje, jinak hromadný FIT upload)
 - **Hotovo, když:** trénink se po synchronizaci hodinek s telefonem do hodiny sám objeví v dashboardu.
 

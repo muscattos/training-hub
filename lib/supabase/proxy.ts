@@ -3,7 +3,8 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseEnv } from "./env";
 
 /** Paths reachable without signing in. */
-const PUBLIC_PATHS = ["/login", "/auth/", "/s/"];
+// /api/cron/ routes check their own bearer secret.
+const PUBLIC_PATHS = ["/login", "/auth/", "/s/", "/api/cron/"];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => (p.endsWith("/") ? pathname.startsWith(p) : pathname === p));

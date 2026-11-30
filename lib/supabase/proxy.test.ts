@@ -6,11 +6,13 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/login")).toBe(true);
     expect(isPublicPath("/auth/callback")).toBe(true);
     expect(isPublicPath("/s/abc123")).toBe(true);
+    expect(isPublicPath("/api/cron/garmin-sync")).toBe(true);
   });
   it("protects owner pages", () => {
     expect(isPublicPath("/")).toBe(false);
     expect(isPublicPath("/settings")).toBe(false);
     expect(isPublicPath("/login-evil")).toBe(false);
     expect(isPublicPath("/s")).toBe(false);
+    expect(isPublicPath("/api/other")).toBe(false);
   });
 });
