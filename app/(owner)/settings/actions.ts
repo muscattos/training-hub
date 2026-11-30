@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { parseSettingsForm } from "@/lib/settings/athlete";
 import { createClient } from "@/lib/supabase/server";
 import { getOwnerCheck } from "@/lib/auth";
-import { runGarminSync, testGarminConnection } from "@/lib/garmin/sync";
+import { runGarminSync, testGarminConnection, type SyncResult } from "@/lib/garmin/sync";
+import { backfillDateError } from "@/lib/garmin/sync-plan";
 
 export type SaveSettingsState = { ok: boolean; errors: string[] };
 
@@ -45,7 +46,24 @@ export async function syncGarminNow(): Promise<GarminActionState> {
   if ((await getOwnerCheck()).status !== "owner") return { ok: false, message: "Jen pro majitele." };
   const supabase = await createClient();
 
-  const r = await runGarminSync(supabase, key);
+  return syncMessage(await runGarminSync(supabase, key));
+}
+
+/** Download older history from the given date (at most 10 per click; click again to continue). */
+export async function backfillGarmin(_prev: GarminActionState, form: FormData): Promise<GarminActionState> {
+  const key = garminKey();
+  if (!key) return { ok: false, message: NO_KEY };
+  if ((await getOwnerCheck()).status !== "owner") return { ok: false, message: "Jen pro majitele." };
+  const from = String(form.get("from") ?? "");
+  const err = backfillDateError(from, new Date());
+  if (err) return { ok: false, message: err };
+  const supabase = await createClient();
+  const r = syncMessage(await runGarminSync(supabase, key, { startDate: from }));
+  if (r?.ok && !r.message.includes("klikni znovu")) return { ok: true, message: `${r.message} Historie od ${from} je kompletní.` };
+  return r;
+}
+
+function syncMessage(r: SyncResult): GarminActionState {
   revalidatePath("/settings");
   revalidatePath("/");
   if (r.status === "busy") return { ok: false, message: "Synchronizace už běží, zkus to za chvíli." };

@@ -34,7 +34,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] Klient podle **oficiální** dokumentace, stahování nových aktivit a FIT souborů (auth datových volání ověří první test)
 - [x] Tlačítko „Synchronizovat teď“ + `sync_log`
 - [x] Plánovaný sync každou hodinu přes GitHub Actions (`CRON_SECRET` v GitHubu i Vercelu)
-- [ ] Backfill historie (pokud ho API umožňuje, jinak hromadný FIT upload)
+- [x] Backfill historie: Nastavení → „Stáhnout historii od…“ (API filtruje podle `startDate`, 10 aktivit na kliknutí)
 - **Hotovo, když:** trénink se po synchronizaci hodinek s telefonem do hodiny sám objeví v dashboardu.
 
 ## Fáze 4 – Kalendář a plán

@@ -16,7 +16,15 @@ const PAGE = 50;
  * Runs as the signed-in owner (RLS). At most `maxImports` per run so one run
  * fits into a Vercel function; the next run continues where this one stopped.
  */
-export async function runGarminSync(supabase: SupabaseClient, apiKey: string, maxImports = 10): Promise<SyncResult> {
+export type SyncOptions = {
+  maxImports?: number;
+  /** Backfill: list from this local date (YYYY-MM-DD) instead of "latest activity − 3 days". */
+  startDate?: string;
+  endDate?: string;
+};
+
+export async function runGarminSync(supabase: SupabaseClient, apiKey: string, opts: SyncOptions = {}): Promise<SyncResult> {
+  const maxImports = opts.maxImports ?? 10;
   const now = new Date();
   const { data: last } = await supabase
     .from("sync_log")
@@ -38,13 +46,17 @@ export async function runGarminSync(supabase: SupabaseClient, apiKey: string, ma
 
   try {
     const token = await getAccessToken(apiKey);
-    const { data: latest } = await supabase
-      .from("activities")
-      .select("start_time")
-      .order("start_time", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const startDate = syncStartDate(latest?.start_time ?? null, now);
+    let startDate = opts.startDate;
+    if (!startDate) {
+      const { data: latest } = await supabase
+        .from("activities")
+        .select("start_time")
+        .order("start_time", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      startDate = syncStartDate(latest?.start_time ?? null, now);
+    }
+    const endDate = opts.endDate;
 
     let imported = 0;
     let duplicates = 0;
@@ -52,7 +64,7 @@ export async function runGarminSync(supabase: SupabaseClient, apiKey: string, ma
     let more = false;
 
     for (let start = 0; ; start += PAGE) {
-      const page = await listActivities(token, { startDate, start, limit: PAGE });
+      const page = await listActivities(token, { startDate, endDate, start, limit: PAGE });
       const ids = page.map((a) => a.activityId);
       const { data: known } = ids.length
         ? await supabase.from("activities").select("garmin_activity_id").in("garmin_activity_id", ids)

@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { syncGarminNow, testGarminConnectionAction, type GarminActionState } from "@/app/(owner)/settings/actions";
+import { backfillGarmin, syncGarminNow, testGarminConnectionAction, type GarminActionState } from "@/app/(owner)/settings/actions";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 function Result({ state }: { state: GarminActionState }) {
   if (!state) return null;
@@ -16,7 +18,8 @@ function Result({ state }: { state: GarminActionState }) {
 export function GarminSync({ hasKey }: { hasKey: boolean }) {
   const [testState, testAction, testing] = useActionState(testGarminConnectionAction, null);
   const [syncState, syncAction, syncing] = useActionState(syncGarminNow, null);
-  const busy = testing || syncing;
+  const [backfillState, backfillAction, backfilling] = useActionState(backfillGarmin, null);
+  const busy = testing || syncing || backfilling;
 
   return (
     <div className="flex flex-col gap-3">
@@ -34,6 +37,21 @@ export function GarminSync({ hasKey }: { hasKey: boolean }) {
       </div>
       <Result state={testState} />
       <Result state={syncState} />
+
+      <form action={backfillAction} className="flex flex-col gap-2 border-t pt-4">
+        <Label htmlFor="backfill-from">Stáhnout starší historii od</Label>
+        <p className="text-muted-foreground text-xs">
+          Automatická synchronizace sahá jen pár dní zpět. Tady dotáhneš starší tréninky, 10 na jedno kliknutí. Klikej, dokud
+          nenapíše, že je historie kompletní. Už nahrané tréninky se nezdvojí.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input id="backfill-from" name="from" type="date" required min="2010-01-01" className="w-44" />
+          <Button type="submit" variant="outline" disabled={!hasKey || busy}>
+            {backfilling ? "Stahuji…" : "Stáhnout historii"}
+          </Button>
+        </div>
+        <Result state={backfillState} />
+      </form>
     </div>
   );
 }
