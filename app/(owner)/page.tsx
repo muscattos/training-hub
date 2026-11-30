@@ -1,13 +1,11 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import Link from "next/link";
-import { EmptyState } from "@/components/layout/empty-state";
-import { ActivityList } from "@/components/activity/activity-list";
+import { OverviewView } from "@/components/overview/overview-view";
 import { listActivities } from "@/lib/activities/queries";
+import { loadOverview } from "@/lib/overview/queries";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function OverviewPage() {
   const supabase = await createClient();
-  const recent = await listActivities(supabase, 5);
+  const [recent, data] = await Promise.all([listActivities(supabase, 5), loadOverview(supabase)]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -17,56 +15,7 @@ export default async function OverviewPage() {
           <p className="text-muted-foreground text-sm">Zatím tu nic není. Data přibudou po nahrání prvního tréninku.</p>
         )}
       </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Tento týden vs. plán</CardTitle>
-            <CardDescription>Objem, počet tréninků a splnění plánu</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <EmptyState title="Žádné tréninky tento týden" />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Zátěž</CardTitle>
-            <CardDescription>Fitness / Únava / Forma za 90 dní</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <EmptyState title="Zatím bez dat" />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Rozložení intenzity</CardTitle>
-            <CardDescription>Čas v tepových zónách za 4 týdny</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <EmptyState title="Zatím bez dat" />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Poslední tréninky</CardTitle>
-            <CardDescription>5 nejnovějších aktivit</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {recent.length === 0 ? (
-              <EmptyState title="Žádné aktivity">
-                <Link href="/activities" className="underline">
-                  Nahraj FIT soubor
-                </Link>
-              </EmptyState>
-            ) : (
-              <ActivityList activities={recent} />
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <OverviewView data={data} recent={recent} hrefBase="/activity/" calendarHref="/calendar" />
     </div>
   );
 }

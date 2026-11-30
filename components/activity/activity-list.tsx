@@ -5,7 +5,7 @@ import { activityLabel } from "@/lib/activities/activity-type";
 import { formatDistance, formatDuration, formatLocalDateTime } from "@/lib/format";
 
 /** Compact table of activities; on phones it collapses to name + key numbers. */
-export function ActivityList({ activities }: { activities: ActivityListRow[] }) {
+export function ActivityList({ activities, hrefBase = "/activity/" }: { activities: ActivityListRow[]; hrefBase?: string }) {
   return (
     <div className="overflow-hidden rounded-lg border">
       <table className="w-full text-sm">
@@ -26,7 +26,7 @@ export function ActivityList({ activities }: { activities: ActivityListRow[] }) 
                 {formatLocalDateTime(a.start_time, a.timezone)}
               </td>
               <td className="px-3 py-2">
-                <Link href={`/activity/${a.id}`} className="font-medium hover:underline">
+                <Link href={`${hrefBase}${a.id}`} className="font-medium hover:underline">
                   {a.name ?? activityLabel(a, sportLabel)}
                 </Link>
                 <div className="text-muted-foreground text-xs">
