@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef } from "react";
 import type { CircleMarker, Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-export type TrackPoint = { idx: number; lat: number; lon: number; hr: number | null };
+/** `breakBefore`: do not connect to the previous point (e.g. a gap left by the privacy zone). */
+export type TrackPoint = { idx: number; lat: number; lon: number; hr: number | null; breakBefore?: boolean };
 
 /** Blue (easy) → red (hard), relative to this activity's heart-rate range. Zone colours come in Phase 2. */
 const HR_COLORS = ["#2563eb", "#0891b2", "#16a34a", "#ca8a04", "#ea580c", "#dc2626"];
@@ -56,6 +57,11 @@ export function TrackMap({ points, hoverIdx }: { points: TrackPoint[]; hoverIdx:
       };
       for (const p of points) {
         const c = colorFor(p.hr, min, max);
+        if (p.breakBefore) {
+          flush();
+          current = [];
+          currentColor = c;
+        }
         current.push([p.lat, p.lon]);
         if (c !== currentColor) {
           flush();

@@ -47,7 +47,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 
 ## Fáze 5 – Přehled a sdílení pro strýce
 - [x] Přehledová stránka (týden vs. plán, CTL/ATL/TSB, objemy, polarizace, poslední tréninky, trendy)
-- [ ] Sdílecí odkaz `/s/<token>`: jen čtení, privacy zóna, možnost zrušit
+- [x] Sdílecí odkaz `/s/<token>`: jen čtení, privacy zóna, možnost zrušit
 - [ ] Ladění pro mobil
 - **Hotovo, když:** strýc otevře odkaz na telefonu a projde si přehled, kalendář i detail tréninku.
 

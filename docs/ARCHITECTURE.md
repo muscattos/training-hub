@@ -96,8 +96,9 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - Registrace v Supabase Auth jsou vypnuté. Ownera Jakub vytvoří ručně (Authentication → Users) a migrace ho zapíše do `app_owner`.
 - Přihlášení: magic link (PKCE, `/auth/callback`). `proxy.ts` (v Next.js 16 náhrada `middleware.ts`) obnovuje session a nepřihlášené posílá na `/login`. Veřejné jsou jen `/login`, `/auth/*` a `/s/*`.
 - RLS na všech tabulkách: zapisovat může jen přihlášený owner.
-- Sdílený pohled čte data přes **server-side** route handlery, které ověří platnost `share_links.token` a vrátí jen data pro čtení. Do Supabase anonymně nic nečte, service role klíč zůstává na serveru.
-- Ve sdíleném pohledu se GPS trasa ořízne o `privacy_zone_m` na začátku i konci.
+- Sdílený pohled (`/s/<token>`, `/s/<token>/calendar`, `/s/<token>/activity/<id>`) běží jen na serveru: `requireShare` (`lib/share/resolve.ts`) ověří formát tokenu a v `share_links` jeho platnost (neexistující nebo zrušený → 404) a pak čte tajným klíčem (service role). Stránky volají jen čtecí funkce a nevykreslují žádný formulář ani server action; prohlížeč do Supabase nic nečte. Kalendář bere data z `/s/<token>/calendar/feed`. Stránky mají `noindex` a `Referrer-Policy: no-referrer`, aby token neunikl.
+- **Privacy zóna** (`lib/share/privacy.ts`): ve sdíleném pohledu se skryjí všechny GPS body blíž než `privacy_zone_m` (výchozí 300 m) k prvnímu nebo poslednímu bodu trasy, tedy i průběh kolem domu uprostřed okruhu. Body se nahradí `null` (grafy zůstanou zarovnané) a mapa přes skrytý úsek nekreslí čáru. Surová data s polohou do prohlížeče nejdou, jen oříznutá trasa.
+- Odkazy spravuje majitel v Nastavení → Sdílení: vytvořit (token 32 náhodných bajtů, base64url), kopírovat, zrušit (`revoked_at`, platí hned).
 - `GARMIN_*` tokeny a `SUPABASE_SERVICE_ROLE_KEY` jsou jen ve Vercel env a `.env.local`, nikdy v gitu.
 
 ## Analytika (lib/analytics, každá funkce s unit testem)

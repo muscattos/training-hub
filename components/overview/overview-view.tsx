@@ -129,7 +129,7 @@ export function OverviewView({
               )}
             </>
           ) : (
-            <EmptyState title="Zatím bez dat">Zátěž se počítá z tepu. Doplň tepové údaje v Nastavení.</EmptyState>
+            <EmptyState title="Zatím bez dat">Zátěž se počítá z tepu, zatím tu žádná není.</EmptyState>
           )}
         </CardContent>
       </Card>

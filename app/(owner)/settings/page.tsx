@@ -2,6 +2,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { PhysiologyForm } from "@/components/settings/physiology-form";
 import { GarminSync } from "@/components/settings/garmin-sync";
 import { MetricsRecompute } from "@/components/settings/metrics-recompute";
+import { ShareLinks, type ShareLinkRow } from "@/components/settings/share-links";
+import { headers } from "next/headers";
 import { listSettings } from "@/lib/settings/queries";
 import { createClient } from "@/lib/supabase/server";
 import { formatLocalDateTime } from "@/lib/format";
@@ -33,6 +35,12 @@ export default async function SettingsPage() {
     supabase.from("activity_metrics").select("activity_id", { count: "exact", head: true }),
   ]);
   const missingMetrics = Math.max(0, (activityCount ?? 0) - (metricsCount ?? 0));
+  const { data: shareLinks } = await supabase
+    .from("share_links")
+    .select("token, created_at, revoked_at, privacy_zone_m")
+    .order("created_at", { ascending: false });
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -55,6 +63,16 @@ export default async function SettingsPage() {
               model: current?.zone_model ?? "hrr",
             }}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Sdílení</CardTitle>
+          <CardDescription>Odkaz jen pro čtení pro trenéra, bez přihlášení.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ShareLinks links={(shareLinks ?? []) as ShareLinkRow[]} origin={origin} />
         </CardContent>
       </Card>
 

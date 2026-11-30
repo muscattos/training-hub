@@ -7,6 +7,8 @@ import { getOwnerCheck } from "@/lib/auth";
 import { runGarminSync, testGarminConnection, type SyncResult } from "@/lib/garmin/sync";
 import { backfillDateError } from "@/lib/garmin/sync-plan";
 import { recomputeMetrics } from "@/lib/analytics/metrics-db";
+import { generateShareToken } from "@/lib/share/generate";
+import { isShareTokenFormat, parsePrivacyZone } from "@/lib/share/token";
 
 export type SaveSettingsState = { ok: boolean; errors: string[] };
 
@@ -93,4 +95,33 @@ export async function recomputeMetricsAction(prev: RecomputeState, form: FormDat
       ? "Vše je spočítané."
       : `Spočítáno ${r.processed}${r.remaining ? `, zbývá ${r.remaining}, klikni znovu` : ", hotovo"}.`;
   return { ok: true, message, since, remaining: r.remaining };
+}
+
+export type ShareState = { ok: boolean; message: string } | null;
+
+/** Create a new read-only share link. */
+export async function createShareLink(_prev: ShareState, form: FormData): Promise<ShareState> {
+  if ((await getOwnerCheck()).status !== "owner") return { ok: false, message: "Jen pro majitele." };
+  const zone = parsePrivacyZone(form.get("privacy_zone_m"));
+  if (zone == null) return { ok: false, message: "Privacy zóna musí být celé číslo 0–5000 m." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("share_links").insert({ token: generateShareToken(), privacy_zone_m: zone });
+  if (error) return { ok: false, message: `Odkaz se nepodařilo vytvořit: ${error.message}` };
+  revalidatePath("/settings");
+  return { ok: true, message: "Odkaz vytvořen." };
+}
+
+/** Revoke a share link. It stops working immediately and cannot be reactivated. */
+export async function revokeShareLink(token: string): Promise<ShareState> {
+  if ((await getOwnerCheck()).status !== "owner") return { ok: false, message: "Jen pro majitele." };
+  if (!isShareTokenFormat(token)) return { ok: false, message: "Neplatný odkaz." };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("share_links")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("token", token)
+    .is("revoked_at", null);
+  if (error) return { ok: false, message: `Zrušení selhalo: ${error.message}` };
+  revalidatePath("/settings");
+  return { ok: true, message: "Odkaz zrušen." };
 }

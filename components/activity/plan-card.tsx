@@ -27,6 +27,8 @@ export function PlanCard({
   nearby,
   actual,
   zoneSeconds,
+  calendarHref = "/calendar",
+  readOnly = false,
 }: {
   activityId: string;
   plan: CalendarPlan | null;
@@ -34,9 +36,12 @@ export function PlanCard({
   nearby: CalendarPlan[];
   actual: { elapsed_s: number | null; distance_m: number | null };
   zoneSeconds: number[] | null;
+  calendarHref?: string;
+  /** Shared view: no manual pairing. */
+  readOnly?: boolean;
 }) {
   const options: PlanOption[] = nearby.map((p) => ({ id: p.id, label: `${dayText(p.date)} · ${categoryLabel(p.sport)} · ${p.title}` }));
-  if (!plan && options.length === 0) return null;
+  if (!plan && (readOnly || options.length === 0)) return null;
   const inZone = plan ? secondsInTarget(plan.target_zone, zoneSeconds) : null;
   const rows = plan
     ? [
@@ -116,8 +121,8 @@ export function PlanCard({
           <p className="text-muted-foreground text-sm">Trénink není spárovaný s žádným plánem.</p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <PlanPicker activityId={activityId} current={plan?.id ?? null} options={options} />
-          <Link href="/calendar" className="text-muted-foreground text-sm hover:underline">
+          {readOnly ? <span /> : <PlanPicker activityId={activityId} current={plan?.id ?? null} options={options} />}
+          <Link href={calendarHref} className="text-muted-foreground text-sm hover:underline">
             Otevřít kalendář →
           </Link>
         </div>
