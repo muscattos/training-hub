@@ -1,5 +1,7 @@
 import type { Streams } from "@/lib/fit/types";
 import { usesPace } from "./display";
+import { gapSeries } from "@/lib/analytics/efforts";
+import { gradeSeries } from "@/lib/analytics/rucking";
 
 export type ChartSeries = {
   key: string;
@@ -55,6 +57,21 @@ export function buildChartSeries(streams: Streams, sport: string): ChartSeries[]
             format: "dec1",
           },
     );
+  }
+  // Grade-adjusted pace for foot sports on hilly ground
+  if (pace && sport === "running" && has(streams.speed) && has(streams.alt) && has(streams.dist)) {
+    const gap = gapSeries(streams.speed!, gradeSeries(streams.dist!, streams.alt!));
+    const gapPace = gap.map((v) => (v !== null && v >= MIN_PACE_SPEED ? 1000 / v : null));
+    out.push({
+      key: "gap",
+      label: "GAP (tempo upravené na sklon)",
+      unit: "/km",
+      color: "#4f46e5",
+      values: gapPace,
+      invert: true,
+      range: robustRange(gapPace, 30),
+      format: "pace",
+    });
   }
   if (has(streams.alt)) {
     out.push({ key: "alt", label: "Nadmořská výška", unit: "m", color: "#16a34a", values: streams.alt!, format: "int" });

@@ -7,6 +7,7 @@ import { buildChartSeries, trackPoints } from "@/lib/activities/chart-series";
 import { downsampleStreams } from "@/lib/fit/downsample";
 import { ZoneBars } from "@/components/activity/zone-bars";
 import { timeInZones } from "@/lib/analytics/zones";
+import { bestAverageOver, bestTimeForDistance, hrRecovery } from "@/lib/analytics/efforts";
 import { aerobicDecoupling, banisterTrimp, cardiacDrift, efficiencyFactor, halves, hrTss } from "@/lib/analytics/load";
 import { settingsForDate } from "@/lib/settings/athlete";
 import { listSettings } from "@/lib/settings/queries";
@@ -102,6 +103,40 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
   ];
 
   const hasGct = laps.some((l) => l.avg_gct_ms);
+
+  // HR drop 60 s after each lap ends (useful after intervals)
+  const recoveries = laps.map((l) =>
+    extra && l.start_offset_s != null && l.elapsed_s != null
+      ? hrRecovery(extra.streams.t, extra.streams.hr, l.start_offset_s + l.elapsed_s)
+      : null,
+  );
+  const hasRecovery = recoveries.some((r) => r != null);
+
+  // Best efforts
+  const st = extra?.streams;
+  const efforts: { label: string; value: string }[] = [];
+  if (st && pace) {
+    for (const [m, label] of [
+      [400, "400 m"],
+      [1000, "1 km"],
+      [5000, "5 km"],
+      [10000, "10 km"],
+    ] as const) {
+      const b = bestTimeForDistance(st.t, st.dist, m);
+      if (b) efforts.push({ label, value: `${formatDuration(b.seconds)} (${formatPace(m / b.seconds)})` });
+    }
+  }
+  if (st) {
+    for (const [sec, label] of [
+      [300, "5 min"],
+      [1200, "20 min"],
+    ] as const) {
+      const sp = bestAverageOver(st.t, st.speed, sec);
+      const h = bestAverageOver(st.t, st.hr, sec);
+      if (sp && sp > 0.5) efforts.push({ label: `Nejrychlejších ${label}`, value: speed(sp) });
+      if (h) efforts.push({ label: `Nejvyšší tep za ${label}`, value: `${Math.round(h)} bpm` });
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -210,6 +245,24 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
         </Card>
       )}
 
+      {efforts.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Nejlepší úseky</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {efforts.map((e) => (
+                <div key={e.label} className="rounded-lg border p-3">
+                  <div className="text-muted-foreground text-xs">{e.label}</div>
+                  <div className="font-semibold tabular-nums">{e.value}</div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {laps.length > 1 && (
         <Card>
           <CardHeader>
@@ -226,11 +279,12 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
                   <th className="py-1 pr-3 text-right font-medium">Ø / max TF</th>
                   <th className="py-1 pr-3 text-right font-medium">Kadence</th>
                   <th className="py-1 pr-3 text-right font-medium">Stoupání</th>
-                  {hasGct && <th className="py-1 text-right font-medium">GCT</th>}
+                  {hasGct && <th className="py-1 pr-3 text-right font-medium">GCT</th>}
+                  {hasRecovery && <th className="py-1 text-right font-medium">Zotavení 60 s</th>}
                 </tr>
               </thead>
               <tbody>
-                {laps.map((l) => (
+                {laps.map((l, i) => (
                   <tr key={l.idx} className="border-t">
                     <td className="py-1 pr-3">{l.idx + 1}</td>
                     <td className="py-1 pr-3 text-right">{l.elapsed_s != null ? formatDuration(l.elapsed_s) : "–"}</td>
@@ -239,7 +293,10 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
                     <td className="py-1 pr-3 text-right">{l.avg_hr ? `${l.avg_hr} / ${l.max_hr ?? "–"}` : "–"}</td>
                     <td className="py-1 pr-3 text-right">{l.avg_cadence ?? "–"}</td>
                     <td className="py-1 pr-3 text-right">{l.ascent_m != null ? `${Math.round(l.ascent_m)} m` : "–"}</td>
-                    {hasGct && <td className="py-1 text-right">{l.avg_gct_ms ? `${Math.round(l.avg_gct_ms)} ms` : "–"}</td>}
+                    {hasGct && <td className="py-1 pr-3 text-right">{l.avg_gct_ms ? `${Math.round(l.avg_gct_ms)} ms` : "–"}</td>}
+                    {hasRecovery && (
+                      <td className="py-1 text-right">{recoveries[i] != null ? `−${recoveries[i]} bpm` : "–"}</td>
+                    )}
                   </tr>
                 ))}
               </tbody>

@@ -47,3 +47,16 @@ describe("robustRange", () => {
     expect(robustRange([null], 30)).toBeUndefined();
   });
 });
+
+describe("GAP series", () => {
+  it("is added for runs with altitude and distance", () => {
+    const t = Array.from({ length: 20 }, (_, i) => i * 5);
+    const s = buildChartSeries(
+      { t, speed: t.map(() => 3), dist: t.map((x) => x * 3), alt: t.map((x) => x * 0.3) },
+      "running",
+    );
+    const gap = s.find((x) => x.key === "gap")!;
+    // 10 % uphill at 3 m/s is worth a faster flat pace than 333 s/km
+    expect(gap.values[10]!).toBeLessThan(1000 / 3);
+  });
+});
