@@ -137,3 +137,9 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 /fixtures       ukázkové FIT soubory (bez osobních tras, nebo v .gitignore)
 /docs           SPEC, ARCHITECTURE, ROADMAP
 ```
+
+## Tepové zóny
+- `athlete_settings` je verzovaná podle `valid_from`. Při uložení se do `zones` uloží snímek dolních hranic Z1–Z5 v bpm, takže pozdější změna modelu nepřepíše historii.
+- Modely: %HRmax (50/60/70/80/90 %), %HRR Karvonen (stejná procenta z rezervy), %LTHR podle Friela (85/90/95/100 %). Pod Z1 je „Z0“.
+- Tep na hranici patří do vyšší zóny a interval mezi dvěma vzorky se dělí napůl mezi jejich zóny; mezery nad 30 s jsou pauza. Takhle počítaný čas v zónách sedí s hodnotami, které Garmin ukládá do FIT, do ±60 s na zónu (test na reálných souborech).
+- Když nastavení pro daný den chybí, použijí se zóny z hodinek (uložené ve FIT).
