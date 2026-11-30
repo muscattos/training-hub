@@ -50,7 +50,8 @@ export function describeShape(body: unknown): string {
 export async function getAccessToken(apiKey: string, f: Fetch = fetch): Promise<string> {
   const res = await f(GARMIN_BASE_URL + TOKEN_PATH, {
     method: "POST",
-    headers: { Authorization: `ApiKey ${apiKey}`, Accept: "application/json" },
+    // Official client (github.com/garmin/connect-personal-api-python) sends Accept */*; the body is a plain-text JWT.
+    headers: { Authorization: `ApiKey ${apiKey}`, Accept: "*/*" },
     cache: "no-store",
   });
   const text = await res.text();
@@ -84,8 +85,8 @@ export function activityListUrl(opts: { startDate?: string; endDate?: string; st
   return `${GARMIN_BASE_URL}${LIST_PATH}?${q.toString()}`;
 }
 
-async function authedGet(url: string, token: string, f: Fetch): Promise<Response> {
-  const res = await f(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+async function authedGet(url: string, token: string, f: Fetch, accept = "application/json"): Promise<Response> {
+  const res = await f(url, { headers: { Authorization: `Bearer ${token}`, Accept: accept }, cache: "no-store" });
   if (!res.ok) throw new GarminApiError(`Garmin API vrátilo HTTP ${res.status}.`, res.status);
   return res;
 }
@@ -119,6 +120,6 @@ export function fitFromDownload(bytes: Uint8Array): Uint8Array {
 }
 
 export async function downloadActivityFit(token: string, activityId: number, f: Fetch = fetch): Promise<Uint8Array> {
-  const res = await authedGet(`${GARMIN_BASE_URL}${DOWNLOAD_PATH}${activityId}`, token, f);
+  const res = await authedGet(`${GARMIN_BASE_URL}${DOWNLOAD_PATH}${activityId}`, token, f, "application/zip, application/x-zip-compressed, application/octet-stream");
   return fitFromDownload(new Uint8Array(await res.arrayBuffer()));
 }

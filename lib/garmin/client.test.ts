@@ -27,7 +27,12 @@ describe("getAccessToken", () => {
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token");
     expect(init.method).toBe("POST");
-    expect((init.headers as Record<string, string>).Authorization).toBe("ApiKey KEY");
+    expect(init.headers).toEqual({ Authorization: "ApiKey KEY", Accept: "*/*" });
+  });
+  it("accepts the plain-text JWT the token endpoint returns", async () => {
+    const jwt = "eyJhbGciOiJSUzI1NiJ9.eyJleHAiOjE3OTY2MDAwMDB9.c2lnbmF0dXJl";
+    const f = async () => res(`${jwt}\n`);
+    await expect(getAccessToken("KEY", f as unknown as typeof fetch)).resolves.toBe(jwt);
   });
   it("explains an unexpected response without leaking values", async () => {
     const f = async () => res(JSON.stringify({ jwt: "secret" }));
