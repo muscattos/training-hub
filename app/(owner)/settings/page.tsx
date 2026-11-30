@@ -1,8 +1,14 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PhysiologyForm } from "@/components/settings/physiology-form";
+import { GarminSync } from "@/components/settings/garmin-sync";
 import { listSettings } from "@/lib/settings/queries";
 import { createClient } from "@/lib/supabase/server";
 import { formatLocalDateTime } from "@/lib/format";
+
+// Garmin sync can download and parse several FIT files in one request.
+export const maxDuration = 60;
+
+const SYNC_STATUS = { running: "běží", ok: "OK", error: "chyba" } as const;
 
 const MODEL_SHORT = { hrmax: "%HRmax", hrr: "%HRR", lthr: "%LTHR" } as const;
 
@@ -15,6 +21,12 @@ export default async function SettingsPage() {
   const supabase = await createClient();
   const versions = await listSettings(supabase);
   const current = versions[0];
+  const hasGarminKey = Boolean(process.env.GARMIN_API_KEY?.trim());
+  const { data: syncRuns } = await supabase
+    .from("sync_log")
+    .select("id, started_at, status, new_activities, error")
+    .order("started_at", { ascending: false })
+    .limit(5);
 
   return (
     <div className="flex flex-col gap-6">
@@ -37,6 +49,44 @@ export default async function SettingsPage() {
               model: current?.zone_model ?? "hrr",
             }}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Garmin</CardTitle>
+          <CardDescription>
+            {hasGarminKey
+              ? "Klíč Garmin Personal API je nastavený na serveru. Synchronizace stáhne nové aktivity (max. 10 na jedno kliknutí)."
+              : "Klíč Garmin Personal API zatím není nastavený. Přidej GARMIN_API_KEY do Vercel env a znovu nasaď."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <GarminSync hasKey={hasGarminKey} />
+          {syncRuns && syncRuns.length > 0 && (
+            <table className="w-full text-sm tabular-nums">
+              <thead className="text-muted-foreground text-left text-xs">
+                <tr>
+                  <th className="py-1 pr-3 font-medium">Spuštěno</th>
+                  <th className="py-1 pr-3 font-medium">Stav</th>
+                  <th className="py-1 pr-3 text-right font-medium">Nové</th>
+                  <th className="py-1 font-medium">Chyba</th>
+                </tr>
+              </thead>
+              <tbody>
+                {syncRuns.map((r) => (
+                  <tr key={r.id} className="border-t align-top">
+                    <td className="py-1 pr-3 whitespace-nowrap">{formatLocalDateTime(r.started_at, null)}</td>
+                    <td className="py-1 pr-3">{SYNC_STATUS[r.status as keyof typeof SYNC_STATUS] ?? r.status}</td>
+                    <td className="py-1 pr-3 text-right">{r.new_activities}</td>
+                    <td className="text-muted-foreground max-w-md truncate py-1" title={r.error ?? undefined}>
+                      {r.error ?? ""}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </CardContent>
       </Card>
 

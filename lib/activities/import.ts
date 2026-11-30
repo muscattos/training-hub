@@ -21,6 +21,7 @@ export async function importUploadedFit(
   supabase: SupabaseClient,
   activityId: string,
   fileName: string,
+  opts: { source?: "fit_upload" | "garmin_api"; garminId?: number } = {},
 ): Promise<ImportResult> {
   if (!UUID_RE.test(activityId)) return { status: "error", fileName, message: "Neplatné ID." };
 
@@ -39,7 +40,7 @@ export async function importUploadedFit(
     return { status: "error", fileName, message };
   }
 
-  const garminId = garminIdFromFilename(fileName);
+  const garminId = opts.garminId ?? garminIdFromFilename(fileName);
   const title = `${parsed.profileName ?? sportLabel(parsed.sport, parsed.subSport)}`;
 
   // Deduplicate: same Garmin activity id, or the same start time.
@@ -71,7 +72,7 @@ export async function importUploadedFit(
 
   const { error: insError } = await supabase.from("activities").insert({
     id: activityId,
-    source: "fit_upload",
+    source: opts.source ?? "fit_upload",
     garmin_activity_id: garminId,
     sport: parsed.sport,
     sub_sport: parsed.subSport,
@@ -125,4 +126,18 @@ export async function importUploadedFit(
   }
 
   return { status: "imported", activityId, fileName, title };
+}
+
+/** Store FIT bytes (e.g. downloaded from Garmin) in Storage and import them like an upload. */
+export async function importFitBytes(
+  supabase: SupabaseClient,
+  bytes: Uint8Array,
+  opts: { fileName: string; source: "fit_upload" | "garmin_api"; garminId?: number },
+): Promise<ImportResult> {
+  const activityId = crypto.randomUUID();
+  const { error } = await supabase.storage
+    .from("fit")
+    .upload(fitPath(activityId), bytes, { contentType: "application/octet-stream", upsert: false });
+  if (error) return { status: "error", fileName: opts.fileName, message: `FIT se nepodařilo uložit: ${error.message}` };
+  return importUploadedFit(supabase, activityId, opts.fileName, { source: opts.source, garminId: opts.garminId });
 }
