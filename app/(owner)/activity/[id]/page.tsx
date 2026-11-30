@@ -7,6 +7,7 @@ import { buildChartSeries, trackPoints } from "@/lib/activities/chart-series";
 import { downsampleStreams } from "@/lib/fit/downsample";
 import { ZoneBars } from "@/components/activity/zone-bars";
 import { timeInZones } from "@/lib/analytics/zones";
+import { aerobicDecoupling, banisterTrimp, cardiacDrift, efficiencyFactor, halves, hrTss } from "@/lib/analytics/load";
 import { settingsForDate } from "@/lib/settings/athlete";
 import { listSettings } from "@/lib/settings/queries";
 import { getActivity, loadStreamsFile } from "@/lib/activities/queries";
@@ -34,6 +35,28 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
     ? settings.zones.map((z) => z.min)
     : extra?.garminTimeInZone?.zoneHighBoundaries.slice(0, 5) ?? null;
   const zoneSource = settings?.zones.length ? "settings" : zoneBounds ? "watch" : null;
+  // Heart-rate load: physiology from settings, else what the watch stored in the FIT
+  const hrRest = settings?.hr_rest ?? extra?.garminTimeInZone?.restingHr ?? null;
+  const hrMax = settings?.hr_max ?? extra?.garminTimeInZone?.maxHr ?? null;
+  const lthr = settings?.lthr ?? extra?.garminTimeInZone?.thresholdHr ?? null;
+  const hr = extra?.streams.hr;
+  const trimp = hr && hrRest && hrMax ? banisterTrimp(extra!.streams.t, hr, hrRest, hrMax) : null;
+  const tss = trimp != null && lthr && hrRest && hrMax ? hrTss(trimp, lthr, hrRest, hrMax) : null;
+  const split = hr ? halves(extra!.streams.t, hr, extra!.streams.speed) : null;
+  const ef = a.avg_speed && a.avg_hr && extra?.streams.speed ? efficiencyFactor(a.avg_speed, a.avg_hr) : null;
+  const decoupling = split ? aerobicDecoupling(split) : null;
+  const drift = split ? cardiacDrift(split) : null;
+  const fmt1 = (v: number) => v.toLocaleString("cs-CZ", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const hrMetrics: { label: string; value: string; hint: string }[] = [
+    ...(trimp != null ? [{ label: "TRIMP", value: Math.round(trimp).toString(), hint: "Banister, zátěž podle tepu a času" }] : []),
+    ...(tss != null ? [{ label: "hrTSS", value: Math.round(tss).toString(), hint: "100 = hodina na prahu (LTHR)" }] : []),
+    ...(ef != null ? [{ label: "Efficiency factor", value: fmt1(ef), hint: "m/min na úder, vyšší = lepší" }] : []),
+    ...(decoupling != null
+      ? [{ label: "Aerobní decoupling", value: `${fmt1(decoupling)} %`, hint: "pokles rychlost/tep v 2. polovině, pod 5 % = dobrá vytrvalost" }]
+      : []),
+    ...(drift != null ? [{ label: "Cardiac drift", value: `${fmt1(drift)} %`, hint: "nárůst průměrného tepu v 2. polovině" }] : []),
+  ];
+
   const zoneSeconds = zoneBounds && extra?.streams.hr ? timeInZones(extra.streams.t, extra.streams.hr, zoneBounds) : null;
 
   // ~2000 points are plenty for a screen-wide chart and keep the page light
@@ -101,10 +124,21 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
       {zoneSeconds && zoneBounds && (
         <Card>
           <CardHeader>
-            <CardTitle>Čas v tepových zónách</CardTitle>
+            <CardTitle>Tepové zóny a zátěž</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <ZoneBars seconds={zoneSeconds} lowerBounds={zoneBounds} />
+            {hrMetrics.length > 0 && (
+              <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3 lg:grid-cols-5">
+                {hrMetrics.map((m) => (
+                  <div key={m.label} className="rounded-lg border p-3" title={m.hint}>
+                    <div className="text-muted-foreground text-xs">{m.label}</div>
+                    <div className="text-lg font-semibold tabular-nums">{m.value}</div>
+                    <div className="text-muted-foreground text-[11px] leading-tight">{m.hint}</div>
+                  </div>
+                ))}
+              </div>
+            )}
             <p className="text-muted-foreground text-xs">
               {zoneSource === "settings" ? (
                 <>Zóny z nastavení platného od {settings!.valid_from}.</>
