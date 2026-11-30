@@ -5,6 +5,10 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { ActivityExplorer } from "@/components/activity/activity-explorer";
 import { buildChartSeries, trackPoints } from "@/lib/activities/chart-series";
 import { downsampleStreams } from "@/lib/fit/downsample";
+import { ZoneBars } from "@/components/activity/zone-bars";
+import { timeInZones } from "@/lib/analytics/zones";
+import { settingsForDate } from "@/lib/settings/athlete";
+import { listSettings } from "@/lib/settings/queries";
 import { getActivity, loadStreamsFile } from "@/lib/activities/queries";
 import { sportLabel } from "@/lib/activities/sports";
 import { formatSpeedKmh, usesPace } from "@/lib/activities/display";
@@ -21,7 +25,16 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
   const result = await getActivity(supabase, id);
   if (!result) notFound();
   const { activity: a, laps } = result;
-  const extra = await loadStreamsFile(supabase, a.streams_path);
+  const [extra, settingsVersions] = await Promise.all([loadStreamsFile(supabase, a.streams_path), listSettings(supabase)]);
+
+  // Zones valid on the day of the activity; fall back to the zones stored by the watch
+  const localDay = localDate(a.start_time, a.timezone);
+  const settings = settingsForDate(settingsVersions, localDay);
+  const zoneBounds = settings?.zones.length
+    ? settings.zones.map((z) => z.min)
+    : extra?.garminTimeInZone?.zoneHighBoundaries.slice(0, 5) ?? null;
+  const zoneSource = settings?.zones.length ? "settings" : zoneBounds ? "watch" : null;
+  const zoneSeconds = zoneBounds && extra?.streams.hr ? timeInZones(extra.streams.t, extra.streams.hr, zoneBounds) : null;
 
   // ~2000 points are plenty for a screen-wide chart and keep the page light
   const preview = extra ? downsampleStreams(extra.streams, 2000) : null;
@@ -84,6 +97,30 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
           )}
         </CardContent>
       </Card>
+
+      {zoneSeconds && zoneBounds && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Čas v tepových zónách</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <ZoneBars seconds={zoneSeconds} lowerBounds={zoneBounds} />
+            <p className="text-muted-foreground text-xs">
+              {zoneSource === "settings" ? (
+                <>Zóny z nastavení platného od {settings!.valid_from}.</>
+              ) : (
+                <>
+                  Zóny z hodinek. Vlastní zóny nastavíš v{" "}
+                  <Link href="/settings" className="underline">
+                    Nastavení
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {laps.length > 1 && (
         <Card>
@@ -158,4 +195,11 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
       )}
     </div>
   );
+}
+
+/** YYYY-MM-DD of the activity start in the athlete's local time. */
+function localDate(isoUtc: string, offset: string | null): string {
+  const m = offset?.match(/^([+-])(\d{2}):(\d{2})$/);
+  const minutes = m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 60;
+  return new Date(new Date(isoUtc).getTime() + minutes * 60_000).toISOString().slice(0, 10);
 }

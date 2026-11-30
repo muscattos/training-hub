@@ -18,7 +18,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - **Hotovo, když:** po nahrání reálného běhu s HRM-Pro Plus i karate tréninku bez GPS se oba zobrazí správně.
 
 ## Fáze 2 – Tepové zóny a analytika
-- [ ] Nastavení fyziologie a verzované zóny
+- [x] Nastavení fyziologie a verzované zóny (+ čas v zónách v detailu, ověřeno proti Garminu ±60 s)
 - [ ] Time in zones, TRIMP, hrTSS, decoupling, EF, cardiac drift, zotavení tepu, best efforts, GAP
 - [ ] Unit testy (Vitest) na všechny výpočty
 - [ ] Přepočet všech aktivit po změně zón
