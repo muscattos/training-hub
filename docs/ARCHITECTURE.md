@@ -88,6 +88,8 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 ```
 **Časové řady** (tep, rychlost, souřadnice, výška, kadence, GCT, VO, délka kroku…) se **neukládají po řádcích do Postgresu**. Ukládají se jako komprimovaný sloupcový JSON do Storage `streams/<id>.json.gz` ve tvaru `{ t:[], hr:[], lat:[], ... }`. Zjednodušená verze pro grafy (max. ~2000 bodů) se počítá na serveru při vykreslení stránky, takže ve Storage je jen jeden soubor na aktivitu (šetří 1 GB free tieru). Stejný soubor nese i data bez vlastního sloupce: série z posilovny, Garmin čas v zónách a seznam zařízení.
 
+**Detail aktivity:** server zmenší streams na ~2000 bodů a pošle je klientské komponentě: Leaflet + OSM dlaždice (trasa obarvená podle tepu, zatím relativně k rozsahu tepu v tréninku, zónové barvy přijdou ve Fázi 2) a uPlot grafy se sdíleným kurzorem, který posouvá značku na mapě. Grafy se zobrazí jen pro data, která v souboru jsou.
+
 **Nahrávání FIT:** prohlížeč nahraje soubor rovnou do Storage `fit/<uuid>.fit` (Vercel funkce berou max. ~4,5 MB na požadavek), pak server action `importFit` soubor stáhne, dekóduje (`@garmin/fitsdk`), zkontroluje duplicitu (Garmin ID z názvu souboru, jinak stejný čas startu) a zapíše `activities`, `laps` a streams. Duplicitní nebo nečitelný soubor se ze Storage hned smaže.
 
 ## Bezpečnost

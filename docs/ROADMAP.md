@@ -13,8 +13,8 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] Upload FIT (drag & drop, víc souborů najednou) → Storage → dekódování → `activities`, `laps`, streams
 - [x] Deduplikace
 - [x] Seznam aktivit
-- [ ] Detail: hlavička, mapa (obarvená podle tepu), synchronizované grafy tep/tempo/výška/kadence, tabulka kol
-- [ ] Běžecká dynamika (pokud je v datech), aktivity bez GPS
+- [x] Detail: hlavička, mapa (obarvená podle tepu), synchronizované grafy tep/tempo/výška/kadence, tabulka kol
+- [x] Běžecká dynamika (pokud je v datech), aktivity bez GPS
 - **Hotovo, když:** po nahrání reálného běhu s HRM-Pro Plus i karate tréninku bez GPS se oba zobrazí správně.
 
 ## Fáze 2 – Tepové zóny a analytika

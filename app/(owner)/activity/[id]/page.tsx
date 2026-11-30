@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/layout/empty-state";
+import { ActivityExplorer } from "@/components/activity/activity-explorer";
+import { buildChartSeries, trackPoints } from "@/lib/activities/chart-series";
+import { downsampleStreams } from "@/lib/fit/downsample";
 import { getActivity, loadStreamsFile } from "@/lib/activities/queries";
 import { sportLabel } from "@/lib/activities/sports";
 import { formatSpeedKmh, usesPace } from "@/lib/activities/display";
@@ -19,6 +22,11 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
   if (!result) notFound();
   const { activity: a, laps } = result;
   const extra = await loadStreamsFile(supabase, a.streams_path);
+
+  // ~2000 points are plenty for a screen-wide chart and keep the page light
+  const preview = extra ? downsampleStreams(extra.streams, 2000) : null;
+  const series = preview ? buildChartSeries(preview, a.sport) : [];
+  const track = preview && a.has_gps ? trackPoints(preview) : [];
 
   const pace = usesPace(a.sport);
   const speed = (v: number | null) => (v ? (pace ? formatPace(v) : formatSpeedKmh(v)) : "–");
@@ -64,10 +72,16 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
 
       <Card>
         <CardHeader>
-          <CardTitle>{a.has_gps ? "Mapa a grafy" : "Grafy"}</CardTitle>
+          <CardTitle>{track.length > 1 ? "Trasa a grafy" : "Grafy"}</CardTitle>
         </CardHeader>
         <CardContent>
-          <EmptyState title="Připravujeme">Mapa trasy a grafy (TF, tempo, výška, kadence) přibudou v dalším kroku.</EmptyState>
+          {preview && (series.length > 0 || track.length > 1) ? (
+            <ActivityExplorer t={preview.t} series={series} track={track} />
+          ) : (
+            <EmptyState title="Bez časových řad">
+              {extra?.isManual ? "Ručně zadaná aktivita nemá záznam z hodinek." : "Soubor neobsahuje data pro grafy."}
+            </EmptyState>
+          )}
         </CardContent>
       </Card>
 
