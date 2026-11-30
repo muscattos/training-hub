@@ -24,7 +24,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 
 ## Fáze 2 – Tepové zóny a analytika
 - [x] Nastavení fyziologie a verzované zóny (+ čas v zónách v detailu, ověřeno proti Garminu ±60 s)
-- [ ] Time in zones, TRIMP, hrTSS, decoupling, EF, cardiac drift, zotavení tepu, best efforts, GAP
+- [ ] Time in zones ✓, TRIMP ✓, hrTSS ✓, decoupling ✓, EF ✓, cardiac drift ✓, zotavení tepu, best efforts, GAP
 - [ ] Unit testy (Vitest) na všechny výpočty
 - [ ] Přepočet všech aktivit po změně zón
 - **Hotovo, když:** hodnoty zhruba sedí s Garmin Connect (čas v zónách ±1 min) a testy procházejí.
