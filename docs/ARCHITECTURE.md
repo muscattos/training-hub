@@ -147,3 +147,10 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - Modely: %HRmax (50/60/70/80/90 %), %HRR Karvonen (stejná procenta z rezervy), %LTHR podle Friela (85/90/95/100 %). Pod Z1 je „Z0“.
 - Tep na hranici patří do vyšší zóny a interval mezi dvěma vzorky se dělí napůl mezi jejich zóny; mezery nad 30 s jsou pauza. Takhle počítaný čas v zónách sedí s hodnotami, které Garmin ukládá do FIT, do ±60 s na zónu (test na reálných souborech).
 - Když nastavení pro daný den chybí, použijí se zóny z hodinek (uložené ve FIT).
+
+## Analytika v detailu aktivity
+- Počítá se při zobrazení z plných streamů (zatím se neukládá do `activity_metrics`; uložení a přepočet po změně zón je další krok kvůli přehledům CTL/ATL).
+- TRIMP podle Banistera (výchozí koeficient pro muže 1,92), hrTSS = TRIMP / TRIMP hodiny na LTHR × 100, efficiency factor, aerobní decoupling a cardiac drift z poloviny času (pauzy > 30 s a stání < 0,5 m/s se nepočítají).
+- Nejlepší úseky: 400 m, 1 km, 5 km, 10 km (dvoubodové okno nad kumulativní vzdáleností s interpolací cíle) a nejlepší 5/20 min rychlosti a tepu.
+- Zotavení tepu: pokles tepu 60 s po konci každého kola.
+- GAP: Minettiho křivka energetického výdeje běhu ve svahu (2002), sklon z výšky na úseku ≥ 30 m.
