@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PhysiologyForm } from "@/components/settings/physiology-form";
 import { GarminSync } from "@/components/settings/garmin-sync";
+import { MetricsRecompute } from "@/components/settings/metrics-recompute";
 import { listSettings } from "@/lib/settings/queries";
 import { createClient } from "@/lib/supabase/server";
 import { formatLocalDateTime } from "@/lib/format";
@@ -27,6 +28,11 @@ export default async function SettingsPage() {
     .select("id, started_at, status, new_activities, error")
     .order("started_at", { ascending: false })
     .limit(5);
+  const [{ count: activityCount }, { count: metricsCount }] = await Promise.all([
+    supabase.from("activities").select("id", { count: "exact", head: true }),
+    supabase.from("activity_metrics").select("activity_id", { count: "exact", head: true }),
+  ]);
+  const missingMetrics = Math.max(0, (activityCount ?? 0) - (metricsCount ?? 0));
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,6 +55,16 @@ export default async function SettingsPage() {
               model: current?.zone_model ?? "hrr",
             }}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Zátěž a metriky</CardTitle>
+          <CardDescription>TRIMP, hrTSS a čas v zónách pro přehled (fitness, únava, forma).</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <MetricsRecompute missing={missingMetrics} />
         </CardContent>
       </Card>
 

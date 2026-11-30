@@ -6,6 +6,7 @@ import { garminIdFromFilename } from "./garmin-id";
 import { sportLabel } from "./sports";
 import { fitPath, streamsPath, type StreamsFile } from "./streams-file";
 import { pairNewActivities } from "@/lib/plan/pairing-db";
+import { storeActivityMetrics } from "@/lib/analytics/metrics-db";
 
 export type ImportResult =
   | { status: "imported"; activityId: string; fileName: string; title: string }
@@ -126,7 +127,10 @@ export async function importUploadedFit(
     }
   }
 
-  await pairNewActivities(supabase, [activityId]);
+  await Promise.all([
+    pairNewActivities(supabase, [activityId]),
+    storeActivityMetrics(supabase, activityId, { streams: parsed.streams, garminTimeInZone: parsed.garminTimeInZone }),
+  ]);
   return { status: "imported", activityId, fileName, title };
 }
 
