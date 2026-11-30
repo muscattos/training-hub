@@ -19,7 +19,7 @@
 Garmin Fenix 6X Pro + HRM-Pro Plus
         │ sync přes Garmin Connect app
         ▼
-Garmin Connect ──(Personal API, pull)──► /api/garmin/sync  (Vercel Cron, např. každou hodinu + ručně)
+Garmin Connect ──(Personal API, pull)──► /api/cron/garmin-sync  (GitHub Actions každou hodinu + tlačítko v Nastavení)
         │                                         │
    „Export Original“ FIT                          ▼
         └──────────► upload v UI ──► /api/activities/import
@@ -113,7 +113,7 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - **Detekce intervalů:** primárně z kol v hodinkách, sekundárně ze změny tempa nebo tepu.
 
 ## Limity free tieru (ověřeno 2026-11-30)
-- **Vercel Hobby Cron** běží nejvýš 1× denně. Hodinový Garmin sync proto potřebuje jiný spouštěč (návrh: GitHub Actions `schedule`, které zavolá `/api/garmin/sync` s tajným tokenem). Rozhodne se ve fázi 3.
+- **Vercel Hobby Cron** běží nejvýš 1× denně. Hodinový Garmin sync proto spouští GitHub Actions (`.github/workflows/garmin-sync.yml`, v :17 každou hodinu), které zavolá `POST /api/cron/garmin-sync` s `Authorization: Bearer <CRON_SECRET>`. Pro veřejný repozitář je to zdarma. GitHub naplánované workflow vypne po 60 dnech bez commitu, pak stačí v záložce Actions kliknout „Enable workflow“.
 - **Vercel Functions** přijmou max. ~4,5 MB v těle požadavku. FIT soubory se proto nahrávají z prohlížeče přímo do Supabase Storage (podepsaná upload URL) a server je pak jen zpracuje.
 - **Supabase Free**: 500 MB databáze, 1 GB Storage, projekt se po týdnu nečinnosti uspí. Odhad 0,3–0,5 MB souborů na hodinový běh, ověří se na reálném FIT ve fázi 1.
 
@@ -123,7 +123,7 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - Seznam aktivit: `GET /activitylist-service/activities/search/activities` (`start`, `limit`, `sortOrder`, `startDate`/`endDate` jako `YYYY-MM-DD` podle místního času startu), vrací pole `SummarizedActivityDTO` (`activityId`, `activityName`, `startTimeLocal`, `startTimeGMT`…).
 - FIT: `GET /download-service/files/activity/{activityId}` vrací ZIP s FIT souborem. Rozbalí ho vlastní malá čtečka `lib/zip` (Node `zlib`, bez nové závislosti).
 - Hlavičky podle oficiálního klienta Garminu (github.com/garmin/connect-personal-api-python): token `Accept: */*` a odpověď je holý JWT text; datová volání `Authorization: Bearer <JWT>` a `Accept: application/json`, stažení FIT `Accept: application/zip, application/x-zip-compressed, application/octet-stream`. Jiný `Accept` u tokenu vrací HTTP 406. Rate limity a hloubka historie nejsou zdokumentované.
-- **Sync** (`lib/garmin/sync.ts`): od posledního startu v DB mínus 3 dny (první běh 30 dní) vylistuje aktivity, přeskočí známá `garmin_activity_id`, stáhne FIT a importuje stejnou cestou jako ruční upload. Max. 10 importů na běh, aby se vešel do Vercel funkce (`maxDuration = 60`); další běh pokračuje. Běh se zapisuje do `sync_log`, souběžný běh se odmítne (zámek vyprší po 10 min). Teď se spouští tlačítkem v Nastavení.
+- **Sync** (`lib/garmin/sync.ts`): od posledního startu v DB mínus 3 dny (první běh 30 dní) vylistuje aktivity, přeskočí známá `garmin_activity_id`, stáhne FIT a importuje stejnou cestou jako ruční upload. Max. 10 importů na běh, aby se vešel do Vercel funkce (`maxDuration = 60`); další běh pokračuje. Běh se zapisuje do `sync_log`, souběžný běh se odmítne (zámek vyprší po 10 min). Spouští se tlačítkem v Nastavení (jako přihlášený majitel, RLS) a každou hodinu z GitHub Actions. Cron route nemá session, proto používá tajný klíč Supabase (`service_role`, obchází RLS); jedinou bránou je `CRON_SECRET` (min. 16 znaků, porovnání v konstantním čase).
 - Dokumentace: https://developer.garmin.com/gc-developer-program/personal/personal-api
 
 ## Struktura repozitáře
