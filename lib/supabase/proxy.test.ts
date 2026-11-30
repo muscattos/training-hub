@@ -1,0 +1,16 @@
+import { describe, expect, it } from "vitest";
+import { isPublicPath } from "./proxy";
+
+describe("isPublicPath", () => {
+  it("allows login, auth callbacks and share links", () => {
+    expect(isPublicPath("/login")).toBe(true);
+    expect(isPublicPath("/auth/callback")).toBe(true);
+    expect(isPublicPath("/s/abc123")).toBe(true);
+  });
+  it("protects owner pages", () => {
+    expect(isPublicPath("/")).toBe(false);
+    expect(isPublicPath("/settings")).toBe(false);
+    expect(isPublicPath("/login-evil")).toBe(false);
+    expect(isPublicPath("/s")).toBe(false);
+  });
+});

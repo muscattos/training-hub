@@ -35,6 +35,10 @@ Garmin Connect ──(Personal API, pull)──► /api/garmin/sync  (Vercel Cro
 ```
 
 ## Datový model (Postgres)
+Skutečné schéma je v `supabase/migrations/`. Navíc oproti návrhu níže:
+- `app_owner (user_id uuid pk → auth.users)` + funkce `is_owner()`: jediný vlastník, všechna RLS pravidla volají `is_owner()`. Trenér (fáze 6) dostane vlastní tabulku rolí.
+- `created_at`/`updated_at` s triggerem, CHECK omezení na výčtové sloupce, `laps (activity_id, idx)` unikátní.
+
 ```sql
 athlete_settings (
   id, valid_from date,               -- verzování zón
@@ -85,6 +89,8 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 **Časové řady** (tep, rychlost, souřadnice, výška, kadence, GCT, VO, délka kroku…) se **neukládají po řádcích do Postgresu**. Ukládají se jako komprimovaný sloupcový JSON do Storage `streams/<id>.json.gz` ve tvaru `{ t:[], hr:[], lat:[], ... }`. Navíc se ukládá zjednodušená verze pro rychlé načtení.
 
 ## Bezpečnost
+- Registrace v Supabase Auth jsou vypnuté. Ownera Jakub vytvoří ručně (Authentication → Users) a migrace ho zapíše do `app_owner`.
+- Přihlášení: magic link (PKCE, `/auth/callback`). `proxy.ts` (v Next.js 16 náhrada `middleware.ts`) obnovuje session a nepřihlášené posílá na `/login`. Veřejné jsou jen `/login`, `/auth/*` a `/s/*`.
 - RLS na všech tabulkách: zapisovat může jen přihlášený owner.
 - Sdílený pohled čte data přes **server-side** route handlery, které ověří platnost `share_links.token` a vrátí jen data pro čtení. Do Supabase anonymně nic nečte, service role klíč zůstává na serveru.
 - Ve sdíleném pohledu se GPS trasa ořízne o `privacy_zone_m` na začátku i konci.
@@ -102,9 +108,21 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - **Best efforts:** posuvné okno přes vzdálenost a čas.
 - **Detekce intervalů:** primárně z kol v hodinkách, sekundárně ze změny tempa nebo tepu.
 
+## Limity free tieru (ověřeno 2026-11-30)
+- **Vercel Hobby Cron** běží nejvýš 1× denně. Hodinový Garmin sync proto potřebuje jiný spouštěč (návrh: GitHub Actions `schedule`, které zavolá `/api/garmin/sync` s tajným tokenem). Rozhodne se ve fázi 3.
+- **Vercel Functions** přijmou max. ~4,5 MB v těle požadavku. FIT soubory se proto nahrávají z prohlížeče přímo do Supabase Storage (podepsaná upload URL) a server je pak jen zpracuje.
+- **Supabase Free**: 500 MB databáze, 1 GB Storage, projekt se po týdnu nečinnosti uspí. Odhad 0,3–0,5 MB souborů na hodinový běh, ověří se na reálném FIT ve fázi 1.
+
+## Garmin Personal API (ověřeno v oficiální dokumentaci 2026-11-30)
+- Klíč: connect.garmin.com → Settings → Personal API Token (`/app/settings/personalApiToken`), platnost 30/90/180/365 dní, jen pro osobní použití, pouze pull.
+- Klíč se vymění za 24h access token: `POST https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token` s hlavičkou `Authorization: ApiKey <klíč>`. Refresh tokeny nejsou.
+- **Neověřeno:** endpointy pro aktivity/FIT/health (jsou jen ve Swagger dokumentaci), rate limity, hloubka historie. Před fází 3 je nutné je doplnit z oficiální dokumentace.
+- Dokumentace: https://developer.garmin.com/gc-developer-program/personal/personal-api
+
 ## Struktura repozitáře
 ```
-/app            stránky (App Router): (owner)/..., s/[token]/..., api/...
+/app            stránky (App Router): (owner)/..., login, auth/..., s/[token]/..., api/...
+/proxy.ts       ochrana rout a obnova session (Next.js 16 „proxy“, dříve middleware)
 /components     UI komponenty (charts/, map/, calendar/, activity/)
 /lib
   /fit          dekódování a normalizace FIT
