@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDistance, formatDuration, formatPace } from "./format";
+import { formatDistance, formatDuration, formatLocalDateTime, formatPace } from "./format";
 
 describe("formatDuration", () => {
   it("formats under an hour as m:ss", () => {
@@ -28,5 +28,17 @@ describe("formatPace", () => {
 describe("formatDistance", () => {
   it("uses Czech decimal comma", () => {
     expect(formatDistance(10520).replace(/\s/g, " ")).toBe("10,52 km");
+  });
+});
+
+describe("formatLocalDateTime", () => {
+  it("applies the FIT utc offset", () => {
+    expect(formatLocalDateTime("2023-02-23T16:55:40Z", "+01:00")).toBe("23. 2. 2023 17:55");
+  });
+  it("falls back to Europe/Prague (summer time)", () => {
+    expect(formatLocalDateTime("2024-07-01T06:00:00Z", null)).toBe("1. 7. 2024 08:00");
+  });
+  it("can omit time", () => {
+    expect(formatLocalDateTime("2023-02-23T16:55:40Z", "+01:00", { withTime: false })).toBe("23. 2. 2023");
   });
 });

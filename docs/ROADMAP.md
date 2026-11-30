@@ -10,9 +10,9 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - **Hotovo, když:** se Jakub přihlásí na produkční URL a uvidí prázdný dashboard.
 
 ## Fáze 1 – FIT upload a detail tréninku (jádro)
-- [ ] Upload FIT (drag & drop, víc souborů najednou) → Storage → dekódování → `activities`, `laps`, streams
-- [ ] Deduplikace
-- [ ] Seznam aktivit
+- [x] Upload FIT (drag & drop, víc souborů najednou) → Storage → dekódování → `activities`, `laps`, streams
+- [x] Deduplikace
+- [x] Seznam aktivit
 - [ ] Detail: hlavička, mapa (obarvená podle tepu), synchronizované grafy tep/tempo/výška/kadence, tabulka kol
 - [ ] Běžecká dynamika (pokud je v datech), aktivity bez GPS
 - **Hotovo, když:** po nahrání reálného běhu s HRM-Pro Plus i karate tréninku bez GPS se oba zobrazí správně.

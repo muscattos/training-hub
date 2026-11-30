@@ -30,3 +30,30 @@ export function formatDistance(meters: number): string {
     maximumFractionDigits: 2,
   })} km`;
 }
+
+/**
+ * Format an activity start in the athlete's local time at that moment.
+ * `utcOffset` is "+01:00"-style (from the FIT file); falls back to Europe/Prague.
+ */
+export function formatLocalDateTime(
+  isoUtc: string,
+  utcOffset: string | null,
+  opts: { withTime?: boolean } = {},
+): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) return "–";
+  const withTime = opts.withTime ?? true;
+  const base: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+  };
+  const match = utcOffset?.match(/^([+-])(\d{2}):(\d{2})$/);
+  if (match) {
+    const minutes = (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]));
+    const shifted = new Date(date.getTime() + minutes * 60_000);
+    return shifted.toLocaleString("cs-CZ", { ...base, timeZone: "UTC" });
+  }
+  return date.toLocaleString("cs-CZ", { ...base, timeZone: "Europe/Prague" });
+}
