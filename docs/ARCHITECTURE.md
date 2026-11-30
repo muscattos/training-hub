@@ -11,7 +11,7 @@
 | Grafy | **uPlot** pro dlouhé časové řady, **Recharts** pro přehledové grafy | uPlot zvládne desetitisíce bodů plynule |
 | Mapa | **MapLibre GL** nebo **Leaflet** + OpenStreetMap dlaždice | Zdarma, bez API klíče. Mapy.cz API je volitelně možné nasadit později |
 | Kalendář | **FullCalendar 6** (MIT: core, daygrid, list, interaction) | Měsíční, týdenní a seznamový pohled, drag & drop |
-| Excel | **SheetJS (xlsx)** | Čte i zapisuje .xlsx a .csv přímo v prohlížeči |
+| Excel | vlastní čtečka/zapisovač `lib/sheet` (zip + XML, Node `zlib`) | SheetJS je na npm jen ve staré verzi se známými zranitelnostmi a jeho CDN je z vývojového prostředí nedostupné; šablona a čtení jednoho listu jsou malé, proto bez závislosti. Ověřeno na souborech z openpyxl a xlsxwriter. |
 | Testy | **Vitest** | Unit testy analytiky |
 
 ## Tok dat
@@ -163,3 +163,5 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - `/calendar` načítá události z `GET /api/calendar?start&end` (běží jako přihlášený uživatel, RLS). Aktivity se řadí na místní den podle uloženého UTC offsetu (`lib/calendar/dates.ts`).
 - `planned_workouts.sport` používá stejné klíče jako ruční typ aktivity (`ACTIVITY_TYPES`: running, karate, strength…). Aktivita se na tento klíč převede přes `activityCategory()` (ruční typ, jinak sport z hodinek). Na tomhle společném slovníku stojí párování plánu se skutečností.
 - Plán: obrys v barvě sportu (přetahovatelný), odjeté: plná barva (klik otevře detail). Stav plánu: ✔ splněno, ◐ částečně, ✖ vynecháno.
+- Import plánu: server action `importPlan` přečte .xlsx (list „Plan“, jinak první) nebo .csv (`;` i `,`), `mapImportRows` ověří řádky (datum ISO, `7.12.2026` i Excel číslo; český název sportu; minuty i `1:30`) a vrátí náhled s chybami podle čísla řádku. Potvrzení pošle stejný soubor znovu a vloží jen nové řádky; stejné datum + název se přeskočí, takže opakovaný import nic nezdvojí.
+- `planned_workouts.structure` = `{ text, steps }`, kde `steps` je pole kroků (`warmup`/`steady`/`interval`/`recovery`/`cooldown` s `duration_s`/`distance_m`/`zone`, nebo `repeat` s `count` a vnořenými kroky). Když se zápis nedá rozparsovat, `steps` je `null` a zůstane jen text.
