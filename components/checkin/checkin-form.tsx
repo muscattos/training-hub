@@ -20,6 +20,7 @@ import {
   type Pain,
   type ScaleKey,
 } from "@/lib/checkin/score";
+import { watchPrefill, type WatchDay } from "@/lib/checkin/watch";
 import { cn } from "@/lib/utils";
 import { BodyFigure } from "./body-map";
 import type { View } from "./body-paths";
@@ -56,17 +57,22 @@ export function CheckinForm({
   initial,
   rhrBaseline,
   hints,
+  watch = null,
 }: {
   date: string;
   initial: CheckinValues | null;
   rhrBaseline: number | null;
   /** Last known values, shown as placeholders */
   hints: { weight_kg: number | null; resting_hr: number | null };
+  /** Health data from the watch for this day; pre-fills a new check-in. */
+  watch?: WatchDay | null;
 }) {
   const router = useRouter();
   const start = initial ?? NEUTRAL;
+  // Only a new check-in is pre-filled; a saved one shows what was saved.
+  const fromWatch = initial ? null : watchPrefill(watch);
   const [scales, setScales] = useState<Record<ScaleKey, number>>({
-    sleep_quality: start.sleep_quality,
+    sleep_quality: fromWatch?.sleep_quality ?? start.sleep_quality,
     fatigue: start.fatigue,
     soreness: start.soreness,
     stress: start.stress,
@@ -76,9 +82,9 @@ export function CheckinForm({
   const [pains, setPains] = useState<Map<string, Pain>>(() => new Map(start.pains.map((p) => [p.region, p])));
   const [active, setActive] = useState<string | null>(null);
   const [view, setView] = useState<View>("front");
-  const [sleepHours, setSleepHours] = useState(numText(start.sleep_hours));
-  const [rhr, setRhr] = useState(numText(start.resting_hr));
-  const [weight, setWeight] = useState(numText(start.weight_kg));
+  const [sleepHours, setSleepHours] = useState(fromWatch?.sleep_hours || numText(start.sleep_hours));
+  const [rhr, setRhr] = useState(fromWatch?.resting_hr || numText(start.resting_hr));
+  const [weight, setWeight] = useState(fromWatch?.weight_kg || numText(start.weight_kg));
   const [note, setNote] = useState(start.note ?? "");
   const [moreOpen, setMoreOpen] = useState(Boolean(start.sleep_hours ?? start.resting_hr ?? start.weight_kg ?? start.note));
   const [state, action, pending] = useActionState<CheckinActionState, FormData>(saveCheckin, null);
@@ -242,7 +248,17 @@ export function CheckinForm({
         >
           <span>
             <span className="font-semibold">Další údaje</span>
-            <span className="text-muted-foreground block text-xs">Hodiny spánku, klidový tep, váha, poznámka (nepovinné)</span>
+            <span className="text-muted-foreground block text-xs">
+              {fromWatch && (fromWatch.sleep_hours || fromWatch.resting_hr || fromWatch.weight_kg)
+                ? `Z hodinek: ${[
+                    fromWatch.sleep_hours && `spánek ${fromWatch.sleep_hours} h`,
+                    fromWatch.resting_hr && `tep ${fromWatch.resting_hr}`,
+                    fromWatch.weight_kg && `${fromWatch.weight_kg} kg`,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}. Můžeš přepsat.`
+                : "Hodiny spánku, klidový tep, váha, poznámka (nepovinné)"}
+            </span>
           </span>
           <ChevronDown className={cn("text-muted-foreground size-5 transition-transform", moreOpen && "rotate-180")} />
         </button>

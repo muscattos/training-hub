@@ -2,10 +2,12 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { importFitBytes } from "@/lib/activities/import";
 import { downloadActivityFit, getAccessToken, listActivities, GarminApiError } from "./client";
+import { addDays } from "@/lib/calendar/dates";
+import { syncDailyHealth, type HealthSyncResult } from "./health-db";
 import { isSyncRunning, newActivityIds, syncStartDate } from "./sync-plan";
 
 export type SyncResult =
-  | { status: "ok"; imported: number; duplicates: number; failed: string[]; more: boolean }
+  | { status: "ok"; imported: number; duplicates: number; failed: string[]; more: boolean; health: HealthSyncResult }
   | { status: "busy" }
   | { status: "error"; message: string };
 
@@ -92,8 +94,15 @@ export async function runGarminSync(supabase: SupabaseClient, apiKey: string, op
       if (more || page.length < PAGE) break;
     }
 
+    // Health data (sleep, resting HR, HRV, Body Battery…) for yesterday and today; never fails the activity sync.
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
+    const health = await syncDailyHealth(supabase, token, addDays(today, -1), today).catch(
+      (e): HealthSyncResult => ({ ok: false, message: e instanceof Error ? e.message : "neznámá chyba" }),
+    );
+    if (!health.ok) console.error("[garmin-health-sync]", health.message);
+
     await finish(failed.length > 0 && imported === 0 ? "error" : "ok", imported, failed.join("\n") || undefined);
-    return { status: "ok", imported, duplicates, failed, more };
+    return { status: "ok", imported, duplicates, failed, more, health };
   } catch (e) {
     const message = e instanceof GarminApiError || e instanceof Error ? e.message : "Neznámá chyba.";
     await finish("error", 0, message);
