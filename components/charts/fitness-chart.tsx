@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
+import { useThemeVersion } from "@/lib/use-theme-version";
 
 export type FitnessPoint = { day: string; ctl: number; atl: number; tsb: number };
 
@@ -13,6 +14,7 @@ const dateAxis = (u: uPlot, vals: number[]) => vals.map(czDate);
 /** Fitness (CTL), fatigue (ATL) and form (TSB) over time. */
 export function FitnessChart({ data }: { data: FitnessPoint[] }) {
   const el = useRef<HTMLDivElement>(null);
+  const theme = useThemeVersion();
   useEffect(() => {
     const container = el.current;
     if (!container || data.length === 0) return;
@@ -46,13 +48,14 @@ export function FitnessChart({ data }: { data: FitnessPoint[] }) {
       ro.disconnect();
       plot.destroy();
     };
-  }, [data]);
+  }, [data, theme]);
   return <div ref={el} className="text-muted-foreground w-full" />;
 }
 
 /** Efficiency factor of runs (higher = faster at the same heart rate). */
 export function EfChart({ data }: { data: { day: string; ef: number }[] }) {
   const el = useRef<HTMLDivElement>(null);
+  const theme = useThemeVersion();
   useEffect(() => {
     const container = el.current;
     if (!container || data.length === 0) return;
@@ -80,6 +83,6 @@ export function EfChart({ data }: { data: { day: string; ef: number }[] }) {
       ro.disconnect();
       plot.destroy();
     };
-  }, [data]);
+  }, [data, theme]);
   return <div ref={el} className="text-muted-foreground w-full" />;
 }

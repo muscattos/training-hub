@@ -56,3 +56,8 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [ ] Účet pro trenéra: komentáře, úpravy plánu
 - [ ] Export týdenního reportu (PDF), propojení s KNOWLEDGE
 - [ ] Moduly pro silový trénink a karate (RPE, objem, typ jednotky)
+
+## Fáze 7 – Vizuál a interaktivita
+- [x] Tmavé sportovní téma (výchozí) s přepínačem světlé/tmavé, navigace s ikonami, spodní lišta na mobilu, dlaždice s ikonami
+- [ ] Detail tréninku: klik na kolo zvýrazní úsek, výběr v grafu ukáže průměry úseku, klik na mapu posune kurzor, mapa podle tepových zón, vypínání grafů
+- [ ] Přehled a aktivity: tooltipy a proklik u objemu, přepínač období zátěže, filtry a řazení aktivit

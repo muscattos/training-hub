@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Battery, Gauge, TrendingUp } from "lucide-react";
+import { StatTile } from "@/components/ui/stat-tile";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/layout/empty-state";
 import { ActivityList } from "@/components/activity/activity-list";
@@ -107,19 +109,10 @@ export function OverviewView({
         <CardContent className="flex flex-col gap-3">
           {hasLoad && last ? (
             <>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-lg border p-2">
-                  <div className="text-muted-foreground text-xs">Fitness</div>
-                  <div className="text-lg font-semibold tabular-nums">{Math.round(last.ctl)}</div>
-                </div>
-                <div className="rounded-lg border p-2">
-                  <div className="text-muted-foreground text-xs">Únava</div>
-                  <div className="text-lg font-semibold tabular-nums">{Math.round(last.atl)}</div>
-                </div>
-                <div className="rounded-lg border p-2">
-                  <div className="text-muted-foreground text-xs">Forma</div>
-                  <div className="text-lg font-semibold tabular-nums">{Math.round(last.tsb)}</div>
-                </div>
+              <div className="grid grid-cols-3 gap-2">
+                <StatTile label="Fitness" value={String(Math.round(last.ctl))} icon={TrendingUp} accent="#3b82f6" size="lg" />
+                <StatTile label="Únava" value={String(Math.round(last.atl))} icon={Battery} accent="#ef4444" size="lg" />
+                <StatTile label="Forma" value={String(Math.round(last.tsb))} icon={Gauge} accent="#22c55e" size="lg" />
               </div>
               <FitnessChart data={fitness} />
               {data.missingLoad > 0 && (
@@ -145,7 +138,11 @@ export function OverviewView({
               <div key={v.week} className="flex h-full flex-1 flex-col justify-end" title={`${dayShort(v.week)}: ${hours(v.total)}`}>
                 {categories.map((c) =>
                   v.byCategory[c] ? (
-                    <div key={c} style={{ height: `${(v.byCategory[c] / maxWeek) * 100}%`, background: categoryColor(c) }} />
+                    <div
+                      key={c}
+                      className="first:rounded-t-sm"
+                      style={{ height: `${(v.byCategory[c] / maxWeek) * 100}%`, background: categoryColor(c) }}
+                    />
                   ) : null,
                 )}
               </div>
@@ -173,7 +170,7 @@ export function OverviewView({
         <CardContent className="flex flex-col gap-3">
           {intensity.total > 0 ? (
             <>
-              <div className="flex h-6 overflow-hidden rounded-md">
+              <div className="flex h-6 overflow-hidden rounded-full">
                 <div style={{ width: cssPct(intensity.low), background: "#16a34a" }} />
                 <div style={{ width: cssPct(intensity.moderate), background: "#ca8a04" }} />
                 <div style={{ width: cssPct(intensity.high), background: "#dc2626" }} />

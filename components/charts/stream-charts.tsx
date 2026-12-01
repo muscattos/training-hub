@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
+import { useThemeVersion } from "@/lib/use-theme-version";
 import type { ChartSeries } from "@/lib/activities/chart-series";
 
 const SYNC_KEY = "activity-streams";
@@ -33,6 +34,7 @@ function Chart({
   onHover: (idx: number | null) => void;
 }) {
   const el = useRef<HTMLDivElement>(null);
+  const theme = useThemeVersion();
   const onHoverRef = useRef(onHover);
   useEffect(() => {
     onHoverRef.current = onHover;
@@ -97,7 +99,7 @@ function Chart({
       resize.disconnect();
       plot.destroy();
     };
-  }, [t, series]);
+  }, [t, series, theme]);
 
   return <div ref={el} className="text-muted-foreground w-full text-xs" />;
 }
