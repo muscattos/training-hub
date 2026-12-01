@@ -8,6 +8,11 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/s/abc123")).toBe(true);
     expect(isPublicPath("/api/cron/garmin-sync")).toBe(true);
   });
+  it("allows the PWA manifest and app icons", () => {
+    expect(isPublicPath("/manifest.webmanifest")).toBe(true);
+    expect(isPublicPath("/icon/192")).toBe(true);
+    expect(isPublicPath("/apple-icon")).toBe(true);
+  });
   it("protects owner pages", () => {
     expect(isPublicPath("/")).toBe(false);
     expect(isPublicPath("/settings")).toBe(false);

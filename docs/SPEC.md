@@ -3,7 +3,7 @@
 ## 1. Uživatelé a oprávnění
 | Role | Kdo | Co může |
 |---|---|---|
-| **Owner** | Jakub (přihlášení přes Supabase Auth, magic link na e-mail) | Vše: nahrávat, upravovat, mazat, plánovat, importovat, spravovat sdílení |
+| **Owner** | Jakub (přihlášení přes Supabase Auth, e-mail + heslo, záložně magic link) | Vše: nahrávat, upravovat, mazat, plánovat, importovat, spravovat sdílení |
 | **Viewer** | Strýc a kdokoli s odkazem | Číst: přehled, kalendář, detail tréninku. Jediný zápis: **přidat komentář** k tréninku (podepíše se jako „Trenér“). Bez přihlášení, přes tajný odkaz `/s/<token>` |
 | *Coach (fáze 6)* | Strýc s vlastním účtem | Navíc úpravy plánu |
 

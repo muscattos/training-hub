@@ -3,6 +3,7 @@ import { PhysiologyForm } from "@/components/settings/physiology-form";
 import { GarminSync } from "@/components/settings/garmin-sync";
 import { MetricsRecompute } from "@/components/settings/metrics-recompute";
 import { ShareLinks, type ShareLinkRow } from "@/components/settings/share-links";
+import { PasswordForm } from "@/components/settings/password-form";
 import { headers } from "next/headers";
 import { listSettings } from "@/lib/settings/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -39,6 +40,8 @@ export default async function SettingsPage() {
     .from("share_links")
     .select("token, created_at, revoked_at, privacy_zone_m")
     .order("created_at", { ascending: false });
+  const { data: auth } = await supabase.auth.getClaims();
+  const email = typeof auth?.claims?.email === "string" ? auth.claims.email : null;
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 
@@ -63,6 +66,19 @@ export default async function SettingsPage() {
               model: current?.zone_model ?? "hrr",
             }}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Přihlášení</CardTitle>
+          <CardDescription>
+            S heslem se přihlásíš bez čekání na e-mail. Prohlížeč (nebo správce hesel v telefonu) ho vyplní za tebe.
+            Odkaz na e-mail zůstává jako záloha.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PasswordForm email={email} />
         </CardContent>
       </Card>
 

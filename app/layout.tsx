@@ -15,6 +15,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Training Hub",
   description: "Tréninkový deník a analýza dat z Garminu",
+  // iPhone "Add to Home Screen": open full-screen with the app's name.
+  appleWebApp: { capable: true, title: "Training Hub", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

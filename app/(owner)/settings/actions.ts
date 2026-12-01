@@ -9,6 +9,7 @@ import { backfillDateError } from "@/lib/garmin/sync-plan";
 import { recomputeMetrics } from "@/lib/analytics/metrics-db";
 import { generateShareToken } from "@/lib/share/generate";
 import { isShareTokenFormat, parsePrivacyZone } from "@/lib/share/token";
+import { newPasswordError, passwordUpdateErrorMessage } from "@/lib/login/password";
 
 export type SaveSettingsState = { ok: boolean; errors: string[] };
 
@@ -124,4 +125,22 @@ export async function revokeShareLink(token: string): Promise<ShareState> {
   if (error) return { ok: false, message: `Zrušení selhalo: ${error.message}` };
   revalidatePath("/settings");
   return { ok: true, message: "Odkaz zrušen." };
+}
+
+export type PasswordState = { ok: boolean; message: string } | null;
+
+/** Set or change the owner's password, so signing in no longer needs an e-mail. */
+export async function setPasswordAction(_prev: PasswordState, form: FormData): Promise<PasswordState> {
+  const owner = await getOwnerCheck();
+  if (owner.status !== "owner") return { ok: false, message: "Heslo může nastavit jen vlastník." };
+
+  const password = String(form.get("password") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+  const invalid = newPasswordError(password, confirm);
+  if (invalid) return { ok: false, message: invalid };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { ok: false, message: passwordUpdateErrorMessage(error) };
+  return { ok: true, message: "Heslo je uložené. Příště se přihlásíš e-mailem a heslem." };
 }

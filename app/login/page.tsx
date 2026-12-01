@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-xl">Přihlášení</CardTitle>
-          <CardDescription>Přihlášení bez hesla: pošleme ti odkaz na e-mail.</CardDescription>
+          <CardDescription>Prohlížeč si heslo zapamatuje, takže příště stačí jedno ťuknutí.</CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm callbackError={Boolean(error)} />

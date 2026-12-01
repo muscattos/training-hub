@@ -1,9 +1,26 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { passwordSignInErrorMessage } from "@/lib/login/password";
 
 export type LoginState = { status: "idle" | "sent" | "error"; message?: string; email?: string };
+
+/** Sign in with e-mail + password. On success the session cookie is set and we go home. */
+export async function signInWithPassword(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!email || !email.includes("@") || !password) {
+    return { status: "error", message: "Vyplň e-mail i heslo.", email };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { status: "error", message: passwordSignInErrorMessage(error), email };
+
+  redirect("/");
+}
 
 export async function sendMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim();
