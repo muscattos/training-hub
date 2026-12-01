@@ -65,4 +65,4 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 ## Fáze 7 – Vizuál a interaktivita
 - [x] Tmavé sportovní téma (výchozí) s přepínačem světlé/tmavé, navigace s ikonami, spodní lišta na mobilu, dlaždice s ikonami
 - [x] Detail tréninku: klik na kolo zvýrazní úsek, výběr v grafu ukáže průměry úseku, klik na mapu posune kurzor, mapa podle tepových zón, vypínání grafů
-- [ ] Přehled a aktivity: tooltipy a proklik u objemu, přepínač období zátěže, filtry a řazení aktivit
+- [x] Přehled a aktivity: rozpad a proklik týdne u objemu (do kalendáře), přepínač období zátěže 30/90/180 dní, hledání, filtry a řazení aktivit

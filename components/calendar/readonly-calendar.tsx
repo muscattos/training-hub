@@ -16,7 +16,16 @@ import { formatDistance, formatDuration } from "@/lib/format";
 import { StructureView } from "./structure-view";
 
 /** Calendar for the shared link: no drag & drop, no editing, plan opens read-only. */
-export function ReadonlyCalendar({ feedUrl, activityBase }: { feedUrl: string; activityBase: string }) {
+export function ReadonlyCalendar({
+  feedUrl,
+  activityBase,
+  initialDate,
+}: {
+  feedUrl: string;
+  activityBase: string;
+  /** YYYY-MM-DD: open that week in the list view. */
+  initialDate?: string;
+}) {
   const router = useRouter();
   const calendar = useRef<FullCalendar>(null);
   const [plan, setPlan] = useState<CalendarPlan | null>(null);
@@ -47,7 +56,8 @@ export function ReadonlyCalendar({ feedUrl, activityBase }: { feedUrl: string; a
         <FullCalendar
           ref={calendar}
           plugins={[dayGridPlugin, listPlugin]}
-          initialView="dayGridMonth"
+          initialView={initialDate ? "listWeek" : "dayGridMonth"}
+          initialDate={initialDate}
           locale={csLocale}
           firstDay={1}
           height="auto"

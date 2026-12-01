@@ -18,7 +18,8 @@ import { PlanImport } from "./plan-import";
 
 const today = () => new Date().toLocaleDateString("sv-SE");
 
-export function TrainingCalendar() {
+/** `initialDate` (YYYY-MM-DD) opens that week, e.g. from a click in the overview. */
+export function TrainingCalendar({ initialDate }: { initialDate?: string }) {
   const router = useRouter();
   const calendar = useRef<FullCalendar>(null);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
@@ -84,7 +85,8 @@ export function TrainingCalendar() {
         <FullCalendar
           ref={calendar}
           plugins={[dayGridPlugin, listPlugin, interactionPlugin]}
-          initialView="dayGridMonth"
+          initialView={initialDate ? "dayGridWeek" : "dayGridMonth"}
+          initialDate={initialDate}
           locale={csLocale}
           firstDay={1}
           height="auto"

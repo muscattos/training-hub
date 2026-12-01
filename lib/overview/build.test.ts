@@ -46,8 +46,8 @@ describe("buildOverview", () => {
     expect(o.week.actual.count).toBe(2);
     expect(o.week.plans.map((p) => p.status)).toEqual(["done", "skipped", "planned"]);
   });
-  it("builds 91 days of fitness with load on activity days", () => {
-    expect(o.fitness).toHaveLength(91);
+  it("builds 181 days of fitness with load on activity days", () => {
+    expect(o.fitness).toHaveLength(181);
     expect(o.fitness.find((d) => d.day === "2026-11-30")?.load).toBe(60);
     expect(o.missingLoad).toBe(1);
   });

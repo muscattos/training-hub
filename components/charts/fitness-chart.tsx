@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Segmented } from "@/components/ui/segmented";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { useThemeVersion } from "@/lib/use-theme-version";
@@ -85,4 +86,23 @@ export function EfChart({ data }: { data: { day: string; ef: number }[] }) {
     };
   }, [data, theme]);
   return <div ref={el} className="text-muted-foreground w-full" />;
+}
+
+const PERIODS = [30, 90, 180] as const;
+
+/** Fitness chart with a 30 / 90 / 180 day switch. */
+export function FitnessPanel({ data }: { data: FitnessPoint[] }) {
+  const [days, setDays] = useState<(typeof PERIODS)[number]>(90);
+  const shown = useMemo(() => data.slice(-(days + 1)), [data, days]);
+  return (
+    <div className="flex flex-col gap-2">
+      <Segmented
+        value={days}
+        options={PERIODS.map((p) => ({ value: p, label: `${p} dní` }))}
+        onChange={setDays}
+        label="Období grafu zátěže"
+      />
+      <FitnessChart data={shown} />
+    </div>
+  );
 }
