@@ -15,10 +15,10 @@ export function pragueToday(): string {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
 }
 
-/** Load ~6 months of activities with their metrics plus this week's plans. Works with any client (owner or service role). */
+/** Load ~9 months of activities with their metrics plus this week's plans. Works with any client (owner or service role). */
 export async function loadOverview(supabase: SupabaseClient, today = pragueToday()): Promise<Overview> {
-  // 42-day CTL needs history before the 90 days shown; 180 days is plenty.
-  const since = addDays(today, -180);
+  // 42-day CTL needs history before the 180 days shown; 90 extra days are plenty.
+  const since = addDays(today, -270);
   const ws = weekStart(today);
   const [acts, plans] = await Promise.all([
     supabase

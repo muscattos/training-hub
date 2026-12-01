@@ -38,6 +38,9 @@ export type WeekSummary = {
   plans: { id: string; date: string; title: string; sport: string; status: PlanStatus }[];
 };
 
+/** Days of CTL/ATL/TSB returned; the 42-day CTL needs history before that (see loadOverview). */
+export const FITNESS_DAYS = 180;
+
 export type Overview = {
   today: string;
   week: WeekSummary;
@@ -80,9 +83,11 @@ export function buildOverview(activities: OverviewActivity[], plans: OverviewPla
 
   const load = new Map<string, number>();
   for (const d of days) if (d.a.hr_tss) load.set(d.day, (load.get(d.day) ?? 0) + d.a.hr_tss);
-  const from = days.length ? days.map((d) => d.day).sort()[0] : addDays(today, -90);
-  const series = fitnessSeries(load, from < addDays(today, -90) ? from : addDays(today, -90), today);
-  const fitness = series.filter((s) => s.day >= addDays(today, -90));
+  // 180 days for the period switcher (30/90/180) on the overview
+  const shown = addDays(today, -FITNESS_DAYS);
+  const from = days.length ? days.map((d) => d.day).sort()[0] : shown;
+  const series = fitnessSeries(load, from < shown ? from : shown, today);
+  const fitness = series.filter((s) => s.day >= shown);
 
   const volumes = weeklyVolumes(
     days.map((d) => ({ day: d.day, category: d.cat, seconds: d.a.elapsed_s ?? 0 })),

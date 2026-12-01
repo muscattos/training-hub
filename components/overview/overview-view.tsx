@@ -4,9 +4,10 @@ import { StatTile } from "@/components/ui/stat-tile";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/layout/empty-state";
 import { ActivityList } from "@/components/activity/activity-list";
-import { EfChart, FitnessChart } from "@/components/charts/fitness-chart";
+import { VolumeChart } from "@/components/overview/volume-chart";
+import { EfChart, FitnessPanel } from "@/components/charts/fitness-chart";
 import type { ActivityListRow } from "@/lib/activities/queries";
-import { categoryColor, categoryLabel } from "@/lib/calendar/category";
+import { categoryColor } from "@/lib/calendar/category";
 import { STATUS_ICON } from "@/lib/calendar/events";
 import { formatDistance } from "@/lib/format";
 import type { Overview } from "@/lib/overview/build";
@@ -45,8 +46,6 @@ export function OverviewView({
   const { week, fitness, volumes, intensity, efTrend } = data;
   const last = fitness[fitness.length - 1];
   const hasLoad = fitness.some((d) => d.load > 0);
-  const maxWeek = Math.max(1, ...volumes.map((v) => v.total));
-  const categories = [...new Set(volumes.flatMap((v) => Object.keys(v.byCategory)))];
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
@@ -112,7 +111,7 @@ export function OverviewView({
       <Card>
         <CardHeader>
           <CardTitle>Zátěž</CardTitle>
-          <CardDescription>Fitness, únava a forma za 90 dní (z hrTSS)</CardDescription>
+          <CardDescription>Fitness, únava a forma z hrTSS</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {hasLoad && last ? (
@@ -122,7 +121,7 @@ export function OverviewView({
                 <StatTile label="Únava" value={String(Math.round(last.atl))} icon={Battery} accent="#ef4444" size="lg" />
                 <StatTile label="Forma" value={String(Math.round(last.tsb))} icon={Gauge} accent="#22c55e" size="lg" />
               </div>
-              <FitnessChart data={fitness} />
+              <FitnessPanel data={fitness} />
               {data.missingLoad > 0 && (
                 <p className="text-muted-foreground text-xs">
                   {data.missingLoad} tréninků za 90 dní nemá spočítanou zátěž (chybí tep nebo metriky), počítají se jako 0.
@@ -141,32 +140,7 @@ export function OverviewView({
           <CardDescription>Hodiny za posledních 12 týdnů podle sportu</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <div className="flex h-40 items-end gap-1">
-            {volumes.map((v) => (
-              <div key={v.week} className="flex h-full flex-1 flex-col justify-end" title={`${dayShort(v.week)}: ${hours(v.total)}`}>
-                {categories.map((c) =>
-                  v.byCategory[c] ? (
-                    <div
-                      key={c}
-                      className="first:rounded-t-sm"
-                      style={{ height: `${(v.byCategory[c] / maxWeek) * 100}%`, background: categoryColor(c) }}
-                    />
-                  ) : null,
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="text-muted-foreground flex justify-between text-xs">
-            <span>{dayShort(volumes[0].week)}</span>
-            <span>tento týden: {hours(volumes[volumes.length - 1].total)}</span>
-          </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-            {categories.map((c) => (
-              <span key={c}>
-                <span style={{ color: categoryColor(c) }}>■</span> {categoryLabel(c)}
-              </span>
-            ))}
-          </div>
+          <VolumeChart volumes={volumes} calendarHref={calendarHref} />
         </CardContent>
       </Card>
 
