@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import {
   backfillGarmin,
-  probeGarminHealth,
+  backfillGarminHealth,
   syncGarminNow,
   testGarminConnectionAction,
   type GarminActionState,
@@ -25,8 +25,8 @@ export function GarminSync({ hasKey }: { hasKey: boolean }) {
   const [testState, testAction, testing] = useActionState(testGarminConnectionAction, null);
   const [syncState, syncAction, syncing] = useActionState(syncGarminNow, null);
   const [backfillState, backfillAction, backfilling] = useActionState(backfillGarmin, null);
-  const [healthState, healthAction, probing] = useActionState(probeGarminHealth, null);
-  const busy = testing || syncing || backfilling || probing;
+  const [healthState, healthAction, fetchingHealth] = useActionState(backfillGarminHealth, null);
+  const busy = testing || syncing || backfilling || fetchingHealth;
 
   return (
     <div className="flex flex-col gap-3">
@@ -61,25 +61,17 @@ export function GarminSync({ hasKey }: { hasKey: boolean }) {
       </form>
 
       <form action={healthAction} className="flex flex-col gap-2 border-t pt-4">
-        <Label>Zdravotní data z hodinek (spánek, klidový tep, HRV, Body Battery, váha)</Label>
+        <Label>Zdravotní data z hodinek</Label>
         <p className="text-muted-foreground text-xs">
-          První krok k automatickému vyplnění check-inu: načte dnešní data z Garminu a ukáže, jaká pole posílá. Nic se
-          neukládá.
+          Spánek (délka, fáze, skóre), klidový tep, HRV, Body Battery, stres a váha. Synchronizace je bere každou hodinu za
+          včerejšek a dnešek a předvyplní z nich check-in. Tady stáhneš posledních 28 dní najednou.
         </p>
         <div>
           <Button type="submit" variant="outline" disabled={!hasKey || busy}>
-            {probing ? "Načítám…" : "Načíst zdravotní data"}
+            {fetchingHealth ? "Stahuji…" : "Stáhnout 28 dní"}
           </Button>
         </div>
         <Result state={healthState} />
-        {healthState?.results?.map((r) => (
-          <details key={r.key} className="rounded-lg border px-3 py-2 text-xs">
-            <summary className="cursor-pointer">
-              {r.label} <span className="text-muted-foreground">· {r.status === 200 ? "OK" : `HTTP ${r.status}`}</span>
-            </summary>
-            <pre className="text-muted-foreground mt-2 max-h-80 overflow-auto whitespace-pre">{r.shape.join("\n")}</pre>
-          </details>
-        ))}
       </form>
     </div>
   );
