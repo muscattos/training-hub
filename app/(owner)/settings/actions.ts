@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getOwnerCheck } from "@/lib/auth";
 import { runGarminSync, testGarminConnection, type SyncResult } from "@/lib/garmin/sync";
 import { backfillDateError } from "@/lib/garmin/sync-plan";
+import { getAccessToken } from "@/lib/garmin/client";
+import { probeHealth, type ProbeResult } from "@/lib/garmin/health";
+import { pragueToday } from "@/lib/overview/queries";
 import { recomputeMetrics } from "@/lib/analytics/metrics-db";
 import { generateShareToken } from "@/lib/share/generate";
 import { isShareTokenFormat, parsePrivacyZone } from "@/lib/share/token";
@@ -40,6 +43,30 @@ export async function testGarminConnectionAction(): Promise<GarminActionState> {
   if (!key) return { ok: false, message: NO_KEY };
   if ((await getOwnerCheck()).status !== "owner") return { ok: false, message: "Jen pro majitele." };
   return testGarminConnection(key);
+}
+
+export type HealthProbeState = { ok: boolean; message: string; date?: string; results?: ProbeResult[] } | null;
+
+/**
+ * Step 1 of reading health data from the watch: call the sleep, heart rate, HRV, Body Battery,
+ * stress and weight endpoints for today and show what they return (field names and types only).
+ * The same structure goes to the server log, so the mapping can be written from real responses
+ * instead of guessed field names. Nothing is saved.
+ */
+export async function probeGarminHealth(): Promise<HealthProbeState> {
+  const key = garminKey();
+  if (!key) return { ok: false, message: NO_KEY };
+  if ((await getOwnerCheck()).status !== "owner") return { ok: false, message: "Jen pro majitele." };
+  const date = pragueToday();
+  try {
+    const token = await getAccessToken(key);
+    const results = await probeHealth(token, date);
+    for (const r of results) console.log("[garmin-health-shape]", JSON.stringify({ date, key: r.key, status: r.status, shape: r.shape }));
+    const ok = results.filter((r) => r.status === 200).length;
+    return { ok: ok > 0, message: `Odpovědělo ${ok} z ${results.length} zdrojů (${date}).`, date, results };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Chyba při volání Garminu." };
+  }
 }
 
 /** Pull new activities from Garmin now (at most 10 per click). */
