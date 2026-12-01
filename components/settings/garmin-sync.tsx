@@ -1,7 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
-import { backfillGarmin, syncGarminNow, testGarminConnectionAction, type GarminActionState } from "@/app/(owner)/settings/actions";
+import {
+  backfillGarmin,
+  probeGarminHealth,
+  syncGarminNow,
+  testGarminConnectionAction,
+  type GarminActionState,
+} from "@/app/(owner)/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +25,8 @@ export function GarminSync({ hasKey }: { hasKey: boolean }) {
   const [testState, testAction, testing] = useActionState(testGarminConnectionAction, null);
   const [syncState, syncAction, syncing] = useActionState(syncGarminNow, null);
   const [backfillState, backfillAction, backfilling] = useActionState(backfillGarmin, null);
-  const busy = testing || syncing || backfilling;
+  const [healthState, healthAction, probing] = useActionState(probeGarminHealth, null);
+  const busy = testing || syncing || backfilling || probing;
 
   return (
     <div className="flex flex-col gap-3">
@@ -51,6 +58,28 @@ export function GarminSync({ hasKey }: { hasKey: boolean }) {
           </Button>
         </div>
         <Result state={backfillState} />
+      </form>
+
+      <form action={healthAction} className="flex flex-col gap-2 border-t pt-4">
+        <Label>Zdravotní data z hodinek (spánek, klidový tep, HRV, Body Battery, váha)</Label>
+        <p className="text-muted-foreground text-xs">
+          První krok k automatickému vyplnění check-inu: načte dnešní data z Garminu a ukáže, jaká pole posílá. Nic se
+          neukládá.
+        </p>
+        <div>
+          <Button type="submit" variant="outline" disabled={!hasKey || busy}>
+            {probing ? "Načítám…" : "Načíst zdravotní data"}
+          </Button>
+        </div>
+        <Result state={healthState} />
+        {healthState?.results?.map((r) => (
+          <details key={r.key} className="rounded-lg border px-3 py-2 text-xs">
+            <summary className="cursor-pointer">
+              {r.label} <span className="text-muted-foreground">· {r.status === 200 ? "OK" : `HTTP ${r.status}`}</span>
+            </summary>
+            <pre className="text-muted-foreground mt-2 max-h-80 overflow-auto whitespace-pre">{r.shape.join("\n")}</pre>
+          </details>
+        ))}
       </form>
     </div>
   );
