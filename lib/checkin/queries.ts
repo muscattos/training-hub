@@ -10,6 +10,7 @@ import {
   type Checkin,
   type ReadinessDay,
   type Trend,
+  type WatchSignals,
 } from "./score";
 
 const COLUMNS =
@@ -50,9 +51,26 @@ export async function loadReadiness(
   from: string,
   to: string,
 ): Promise<{ ready: true; series: ReadinessDay[] } | { ready: false; error: string }> {
-  const r = await loadCheckins(supabase, addDays(from, -BASELINE_DAYS), to);
+  const start = addDays(from, -BASELINE_DAYS);
+  const [r, watch] = await Promise.all([loadCheckins(supabase, start, to), loadWatchSignals(supabase, start, to)]);
   if (!r.ready) return r;
-  return { ready: true, series: readinessSeries(r.checkins).filter((d) => d.date >= from) };
+  return { ready: true, series: readinessSeries(r.checkins, watch).filter((d) => d.date >= from) };
+}
+
+/** Watch signals per day from daily_health. Never throws: without them the score just uses the check-in. */
+export async function loadWatchSignals(supabase: SupabaseClient, from: string, to: string): Promise<Map<string, WatchSignals>> {
+  const out = new Map<string, WatchSignals>();
+  const { data, error } = await supabase
+    .from("daily_health")
+    .select("date, resting_hr, hrv_ms, hrv_weekly_ms, body_battery")
+    .gte("date", from)
+    .lte("date", to);
+  if (error) return out;
+  for (const row of (data ?? []) as (WatchSignals & { date: string })[]) {
+    const { date, ...w } = row;
+    out.set(date, w);
+  }
+  return out;
 }
 
 type LoadRow = {

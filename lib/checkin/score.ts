@@ -70,6 +70,36 @@ export function restingHrPenalty(rhr: number | null, baseline: number | null): n
   return 0;
 }
 
+/** Night signals from the watch (daily_health). Any of them may be missing. */
+export type WatchSignals = {
+  resting_hr?: number | null;
+  hrv_ms?: number | null;
+  hrv_weekly_ms?: number | null;
+  body_battery?: number | null;
+};
+
+/**
+ * Last night's HRV below the athlete's 7-day average points to incomplete recovery
+ * (HRV-guided training, Plews et al. 2013). Uses Garmin's own weekly average.
+ */
+export function hrvPenalty(hrv: number | null | undefined, weekly: number | null | undefined): number {
+  if (!hrv || !weekly) return 0;
+  const ratio = hrv / weekly;
+  if (ratio < 0.7) return 10;
+  if (ratio < 0.8) return 6;
+  if (ratio < 0.9) return 3;
+  return 0;
+}
+
+/** Body Battery at its daily peak (≈ after the night): a poorly recharged morning costs a few points. */
+export function bodyBatteryPenalty(bb: number | null | undefined): number {
+  if (bb == null) return 0;
+  if (bb < 25) return 8;
+  if (bb < 40) return 5;
+  if (bb < 55) return 2;
+  return 0;
+}
+
 export type ScorePart = { label: string; points: number };
 export type Readiness = { score: number; wellness: number; parts: ScorePart[] };
 
@@ -77,18 +107,23 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 
 /**
  * Readiness 0–100: weighted wellness from the six answers, minus points for pain,
- * short sleep and elevated resting HR. Every part is returned so the UI can explain the number.
+ * short sleep, elevated resting HR and (from the watch) low HRV and Body Battery.
+ * Every part is returned so the UI can explain the number.
  */
-export function computeReadiness(c: CheckinValues, rhrBaseline: number | null = null): Readiness {
+export function computeReadiness(c: CheckinValues, rhrBaseline: number | null = null, watch: WatchSignals | null = null): Readiness {
   const wellness = 100 * SCALES.reduce((s, q) => s + q.weight * goodness(c[q.key], q.higherIsBetter), 0);
   const parts: ScorePart[] = [{ label: "Pocity", points: round1(wellness) }];
   const pain = painPenalty(c.pains);
   if (pain) parts.push({ label: "Bolest", points: -round1(pain) });
   const sleep = sleepHoursPenalty(c.sleep_hours);
   if (sleep) parts.push({ label: "Krátký spánek", points: -sleep });
-  const rhr = restingHrPenalty(c.resting_hr, rhrBaseline);
+  const rhr = restingHrPenalty(c.resting_hr ?? watch?.resting_hr ?? null, rhrBaseline);
   if (rhr) parts.push({ label: "Zvýšený klidový tep", points: -rhr });
-  const score = Math.round(Math.min(100, Math.max(0, wellness - pain - sleep - rhr)));
+  const hrv = hrvPenalty(watch?.hrv_ms, watch?.hrv_weekly_ms);
+  if (hrv) parts.push({ label: "HRV pod průměrem", points: -hrv });
+  const bb = bodyBatteryPenalty(watch?.body_battery);
+  if (bb) parts.push({ label: "Nízká Body Battery", points: -bb });
+  const score = Math.round(Math.min(100, Math.max(0, wellness - pain - sleep - rhr - hrv - bb)));
   return { score, wellness: round1(wellness), parts };
 }
 
@@ -126,6 +161,7 @@ export type ReadinessDay = {
   rhrBaseline: number | null;
   readiness: Readiness;
   checkin: Checkin;
+  watch: WatchSignals | null;
 };
 
 /**
@@ -133,15 +169,19 @@ export type ReadinessDay = {
  * baselines use only the 28 days *before* that day, so a bad morning does not
  * lower the bar it is compared with.
  */
-export function readinessSeries(checkins: Checkin[]): ReadinessDay[] {
+export function readinessSeries(checkins: Checkin[], watch: Map<string, WatchSignals> = new Map()): ReadinessDay[] {
   const sorted = [...checkins].sort((a, b) => a.date.localeCompare(b.date));
+  // Resting HR per day: the athlete's own entry wins, the watch fills gaps (also days without a check-in).
+  const rhrByDay = new Map<string, number>();
+  for (const [d, w] of watch) if (w.resting_hr) rhrByDay.set(d, w.resting_hr);
+  for (const c of sorted) if (c.resting_hr != null) rhrByDay.set(c.date, c.resting_hr);
   const out: ReadinessDay[] = [];
   for (const c of sorted) {
     const from = addDays(c.date, -BASELINE_DAYS);
-    const prior = sorted.filter((p) => p.date >= from && p.date < c.date);
-    const rhrs = prior.map((p) => p.resting_hr).filter((v): v is number => v != null);
+    const rhrs = [...rhrByDay].filter(([d]) => d >= from && d < c.date).map(([, v]) => v);
     const rhrBaseline = rhrs.length >= MIN_RHR_BASELINE ? mean(rhrs) : null;
-    const readiness = computeReadiness(c, rhrBaseline);
+    const w = watch.get(c.date) ?? null;
+    const readiness = computeReadiness(c, rhrBaseline, w);
     const priorScores = out.filter((d) => d.date >= from).map((d) => d.score);
     out.push({
       date: c.date,
@@ -151,12 +191,13 @@ export function readinessSeries(checkins: Checkin[]): ReadinessDay[] {
       rhrBaseline: rhrBaseline == null ? null : round1(rhrBaseline),
       readiness,
       checkin: c,
+      watch: w,
     });
   }
   return out;
 }
 
-export type Alert = { kind: "drop" | "streak" | "low" | "pain" | "rhr" | "sleep"; severity: "warn" | "info"; text: string };
+export type Alert = { kind: "drop" | "streak" | "low" | "pain" | "rhr" | "sleep" | "hrv" | "battery"; severity: "warn" | "info"; text: string };
 
 /** Drop vs. own average that is worth a "consider an easier day" note. */
 export const DROP_POINTS = 12;
@@ -204,12 +245,24 @@ export function readinessAlerts(series: ReadinessDay[], date: string): Alert[] {
     }
   }
 
-  if (c.resting_hr != null && day.rhrBaseline != null && c.resting_hr - day.rhrBaseline >= 7) {
+  const rhr = c.resting_hr ?? day.watch?.resting_hr ?? null;
+  if (rhr != null && day.rhrBaseline != null && rhr - day.rhrBaseline >= 7) {
     alerts.push({
       kind: "rhr",
       severity: "warn",
-      text: `Klidový tep ${c.resting_hr} je o ${Math.round(c.resting_hr - day.rhrBaseline)} tepů nad průměrem. Může jít o únavu nebo nástup nemoci.`,
+      text: `Klidový tep ${rhr} je o ${Math.round(rhr - day.rhrBaseline)} tepů nad průměrem. Může jít o únavu nebo nástup nemoci.`,
     });
+  }
+  const w = day.watch;
+  if (w?.hrv_ms && w.hrv_weekly_ms && w.hrv_ms / w.hrv_weekly_ms < 0.8) {
+    alerts.push({
+      kind: "hrv",
+      severity: "warn",
+      text: `HRV ${Math.round(w.hrv_ms)} ms je o ${Math.round((1 - w.hrv_ms / w.hrv_weekly_ms) * 100)} % pod týdenním průměrem (${Math.round(w.hrv_weekly_ms)} ms). Tělo se ještě nezotavilo.`,
+    });
+  }
+  if (w?.body_battery != null && w.body_battery < 25) {
+    alerts.push({ kind: "battery", severity: "info", text: `Body Battery se přes noc nabila jen na ${w.body_battery}.` });
   }
   if (c.sleep_hours != null && c.sleep_hours < 6) {
     alerts.push({ kind: "sleep", severity: "info", text: `Jen ${formatHours(c.sleep_hours)} spánku.` });

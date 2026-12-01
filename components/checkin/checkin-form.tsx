@@ -111,8 +111,9 @@ export function CheckinForm({
         pains: [...pains.values()],
       },
       rhrBaseline,
+      watch,
     );
-  }, [scales, pains, sleepHours, rhr, rhrBaseline]);
+  }, [scales, pains, sleepHours, rhr, rhrBaseline, watch]);
   const level = readinessLevel(preview.score);
 
   const selectRegion = (key: string) => {

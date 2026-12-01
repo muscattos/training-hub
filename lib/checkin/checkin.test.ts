@@ -10,6 +10,8 @@ import {
   readinessLevel,
   readinessSeries,
   restingHrPenalty,
+  hrvPenalty,
+  bodyBatteryPenalty,
   sleepHoursPenalty,
   weekTrend,
   type Checkin,
@@ -278,5 +280,42 @@ describe("checkinTooltip", () => {
     const { checkinTooltip } = await import("./score");
     const [d] = readinessSeries([{ ...best, date: "2026-12-10", pains: [{ region: "calf_r", tissue: "muscle", intensity: 4 }] }]);
     expect(checkinTooltip(d)).toBe("Připravenost 92 · Připravený · Pravé lýtko 4/10");
+  });
+});
+
+describe("watch signals", () => {
+  it("HRV below the weekly average costs points in steps", () => {
+    expect(hrvPenalty(55, 58)).toBe(0);
+    expect(hrvPenalty(50, 58)).toBe(3); // 0.86
+    expect(hrvPenalty(44, 58)).toBe(6); // 0.76
+    expect(hrvPenalty(35, 58)).toBe(10); // 0.60
+    expect(hrvPenalty(null, 58)).toBe(0);
+    expect(hrvPenalty(40, null)).toBe(0);
+  });
+
+  it("low Body Battery costs points", () => {
+    expect([80, 55, 54, 39, 24, null].map(bodyBatteryPenalty)).toEqual([0, 0, 2, 5, 8, 0]);
+  });
+
+  it("enter the score as separate parts", () => {
+    const r = computeReadiness(best, null, { hrv_ms: 40, hrv_weekly_ms: 58, body_battery: 30 });
+    expect(r.parts.map((p) => p.label)).toEqual(["Pocity", "HRV pod průměrem", "Nízká Body Battery"]);
+    expect(r.score).toBe(100 - 10 - 5);
+  });
+
+  it("watch resting HR fills gaps in the check-in and in the baseline", () => {
+    const watch = new Map<string, { resting_hr: number }>(Array.from({ length: 5 }, (_, i) => [addDays("2026-12-05", i), { resting_hr: 48 }]));
+    watch.set("2026-12-10", { resting_hr: 58 });
+    const s = readinessSeries([{ ...best, date: "2026-12-10" }], watch);
+    expect(s[0].rhrBaseline).toBe(48);
+    expect(s[0].readiness.parts.some((p) => p.label === "Zvýšený klidový tep")).toBe(true);
+    expect(readinessAlerts(s, "2026-12-10").some((a) => a.kind === "rhr")).toBe(true);
+  });
+
+  it("warns when HRV is 20 % under the weekly average", () => {
+    const s = readinessSeries([{ ...best, date: "2026-12-10" }], new Map([["2026-12-10", { hrv_ms: 45, hrv_weekly_ms: 60, body_battery: 20 }]]));
+    const kinds = readinessAlerts(s, "2026-12-10").map((a) => a.kind);
+    expect(kinds).toContain("hrv");
+    expect(kinds).toContain("battery");
   });
 });
