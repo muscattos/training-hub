@@ -80,9 +80,12 @@ planned_workouts (id uuid pk, date date, sport text, title text, description tex
   source text,                       -- 'manual' | 'excel'
   status text)                       -- 'planned' | 'done' | 'partial' | 'skipped'
 
-daily_health (date pk, resting_hr int, hrv_ms real, sleep_s int, body_battery int, stress int)  -- fáze 6
+daily_health (date pk, resting_hr, hrv_ms, hrv_weekly_ms, hrv_status, sleep_s, sleep_score, sleep_deep/light/rem/awake_s, sleep_start, sleep_end, respiration_avg, body_battery, body_battery_charged, stress, weight_kg, updated_at)  -- data z hodinek, jeden řádek na den
 
 share_links (token text pk, created_at, revoked_at null, privacy_zone_m int default 300)
+
+activity_comments (id, activity_id fk → activities on delete cascade, author 'owner' | 'coach',
+  body text 1–2000 znaků, share_token fk → share_links null, created_at)
 
 sync_log (id, started_at, finished_at, status, new_activities int, error text)
 ```
@@ -96,7 +99,7 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - Registrace v Supabase Auth jsou vypnuté. Ownera Jakub vytvoří ručně (Authentication → Users) a migrace ho zapíše do `app_owner`.
 - Přihlášení: magic link (PKCE, `/auth/callback`). `proxy.ts` (v Next.js 16 náhrada `middleware.ts`) obnovuje session a nepřihlášené posílá na `/login`. Veřejné jsou jen `/login`, `/auth/*` a `/s/*`.
 - RLS na všech tabulkách: zapisovat může jen přihlášený owner.
-- Sdílený pohled (`/s/<token>`, `/s/<token>/calendar`, `/s/<token>/activity/<id>`) běží jen na serveru: `requireShare` (`lib/share/resolve.ts`) ověří formát tokenu a v `share_links` jeho platnost (neexistující nebo zrušený → 404) a pak čte tajným klíčem (service role). Stránky volají jen čtecí funkce a nevykreslují žádný formulář ani server action; prohlížeč do Supabase nic nečte. Kalendář bere data z `/s/<token>/calendar/feed`. Stránky mají `noindex` a `Referrer-Policy: no-referrer`, aby token neunikl.
+- Sdílený pohled (`/s/<token>`, `/s/<token>/calendar`, `/s/<token>/activity/<id>`) běží jen na serveru: `requireShare` (`lib/share/resolve.ts`) ověří formát tokenu a v `share_links` jeho platnost (neexistující nebo zrušený → 404) a pak čte tajným klíčem (service role). Stránky volají jen čtecí funkce; jedinou výjimkou je server action `addCoachComment` (`app/s/[token]/activity/[id]/actions.ts`), která při každém volání znovu ověří token, napevno zapíše `author = 'coach'`, uloží, ze kterého odkazu komentář přišel, a pustí max. 30 komentářů na odkaz za hodinu. Upravit ani smazat nic nejde. Prohlížeč do Supabase nic nečte. Kalendář bere data z `/s/<token>/calendar/feed`. Stránky mají `noindex` a `Referrer-Policy: no-referrer`, aby token neunikl.
 - **Privacy zóna** (`lib/share/privacy.ts`): ve sdíleném pohledu se skryjí všechny GPS body blíž než `privacy_zone_m` (výchozí 300 m) k prvnímu nebo poslednímu bodu trasy, tedy i průběh kolem domu uprostřed okruhu. Body se nahradí `null` (grafy zůstanou zarovnané) a mapa přes skrytý úsek nekreslí čáru. Surová data s polohou do prohlížeče nejdou, jen oříznutá trasa.
 - Odkazy spravuje majitel v Nastavení → Sdílení: vytvořit (token 32 náhodných bajtů, base64url), kopírovat, zrušit (`revoked_at`, platí hned).
 - `GARMIN_*` tokeny a `SUPABASE_SERVICE_ROLE_KEY` jsou jen ve Vercel env a `.env.local`, nikdy v gitu.
@@ -175,3 +178,21 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - **Přehled** (`/`): `loadOverview` načte aktivity za 91 dní + 42 dní rozběhu s vnořeným `activity_metrics` a plán na aktuální týden, `buildOverview` (čistá funkce, testy) z toho spočítá týden vs. plán, CTL/ATL/TSB, objemy po týdnech podle sportu, rozložení intenzity a trend EF.
 - **CTL/ATL/TSB** (`lib/analytics/fitness.ts`): exponenciální průměr denního hrTSS, CTL 42 dní, ATL 7 dní, TSB = včerejší CTL − ATL. Aktivity bez tepu mají zátěž 0 (přehled ukáže jejich počet).
 - **Intenzita**: čas v Z1–Z2 / Z3 / Z4–Z5 za 28 dní (Z0 se nepočítá). Grafy řad kreslí uPlot, sloupce a pruhy jsou čisté CSS, takže Recharts zatím není potřeba.
+
+## Ranní check-in
+- Tabulka `daily_checkins` (jeden řádek na den, `date` je PK): šest odpovědí 1–5 tak, jak je Jakub zadal (spánek, nálada, motivace: 5 = nejlíp; únava, svalová bolest, stres: 5 = nejhůř), volitelně `sleep_hours`, `resting_hr`, `weight_kg`, `note` a `pains jsonb` = `[{ region, tissue, intensity, note? }]`. RLS jako ostatní tabulky; sdílený pohled čte přes service role a nic nezapisuje. Migrace `20261201010000_daily_checkins.sql`.
+- Části těla (`lib/checkin/body.ts`): klíč `knee_r`, `achilles_l`, `head`…, české názvy se skloňují podle rodu („Pravé koleno“, „Levá Achillova šlacha“). Tvary postavy jsou ručně kreslené SVG cesty (`components/checkin/body-paths.ts`), párové části se kreslí jednou a zrcadlí kolem osy. Zepředu je vlevo na obrázku pravá strana sportovce, zezadu levá (popisky P/L).
+- **Skóre se neukládá**, počítá se při zobrazení (`lib/checkin/score.ts`, unit testy), takže úprava vzorce platí pro celou historii:
+  - pocity = vážený průměr šesti odpovědí převedených na 0–1 (spánek a únava 22 %, svalová bolest 18 %, stres 14 %, nálada a motivace 12 %) × 100, inspirace Hooperův index;
+  - minus bolest: nejhorší místo `intenzita × 2 × koeficient tkáně` (sval 1, šlacha a kloub 1,4, kost 1,6; max. 20) + 1,5 za každé další místo (max. 4);
+  - minus krátký spánek (< 7 h −2, < 6 h −5, < 5 h −8) a klidový tep nad vlastním průměrem z předchozích 28 dní (+4 −3, +7 −6, +10 −10; průměr až od 3 hodnot).
+- Osobní průměr skóre = předchozích 28 dní (až od 5 check-inů), den se nikdy neporovnává sám se sebou. Upozornění: skóre ≥ 12 bodů pod průměrem, 3 dny po sobě ≥ 7 pod průměrem, červená bez průměru, bolest šlachy/kloubu/kosti ≥ 5/10 nebo jakákoli ≥ 7/10, klidový tep ≥ +7, spánek < 6 h.
+- Kalendář: check-in jde do stejného feedu jako background event (`display: "background"`), CSS ho zmenší na tečku se skóre. Seznamový pohled background eventy nekreslí, proto `useCheckinDots` doplní tečku do hlavičky dne. Hook schválně nepoužívá React state: překreslení kalendáře by znovu načetlo feed. Zdroj událostí je proto i `useMemo`.
+- Graf „Připravenost a zátěž“ je čisté SVG (body = skóre, sloupce = denní hrTSS z `activity_metrics`), bez nové závislosti.
+
+## Zdravotní data z Garminu
+- Cesty endpointů jsou z oficiálního klienta Garminu (github.com/garmin/connect-personal-api-python, `client.py`): `sleep-service/sleep/dailySleep?date`, `sleep-service/sleep/dailySleepSummariesByDate`, `usersummary-service/v2/dailysummaries`, `wellness-service/wellness/dailyHeartRate?date`, `hrv-service/hrv/{date}` a `hrv-service/hrv/daily/{od}/{do}`, `wellness-service/wellness/bodyBattery/reports/daily`, `usersummary-service/stats/stress/daily/{od}/{do}`, `weight-service/weight/range/{od}/{do}?includeAll=true`.
+- Formát odpovědí oficiálně popsaný není. Názvy polí se proto vzaly ze skutečných odpovědí (jednorázová sonda, log `[garmin-health-shape]`, 2026-12-01). Mapování je v `lib/garmin/health.ts` (`parseHealthRange`, unit testy): spánek ze `dailySleepSummariesByDate` (délka, fáze, skóre `sleepScores.overall.value`, začátek a konec, dech), HRV z `hrv/daily` (`lastNightAvg`, `weeklyAvg`, `status`), klidový tep, Body Battery (`maxValue`, `chargedValue`) a průměrný stres z `dailysummaries`, váha z `previousDateWeight` (gramy). Garmin dává za „bez dat“ záporná čísla nebo nulu, to se ukládá jako null.
+- Spánek patří ke dni, kdy skončil (Garminův `calendarDate`), tedy k ránu check-inu.
+- Ukládání (`lib/garmin/health-db.ts`): upsert podle data, po týdnech (4 volání na týden). Hodinový cron po aktivitách stáhne včerejšek a dnešek; chyba zdravotních dat sync aktivit nezastaví. Nastavení → „Stáhnout 28 dní“ dotáhne historii. Když ještě neběžela migrace s novými sloupci, uloží se aspoň základní sloupce.
+- Check-in: nový check-in se předvyplní spánkem (h:mm), klidovým tepem, váhou a odpovědí „Spánek“ podle skóre spánku (90+ = 5, 80+ = 4, 60+ = 3, 40+ = 2). Uložený check-in se nepřepisuje. Nad formulářem je karta „Z hodinek“ (`components/checkin/watch-strip.tsx`). HRV zatím do skóre připravenosti nevstupuje.

@@ -18,6 +18,7 @@ export type CalendarActivity = {
   elapsed_s: number | null;
   distance_m: number | null;
   planned_workout_id: string | null;
+  comment_count?: number;
 };
 
 export type CalendarPlan = {
@@ -45,8 +46,15 @@ export type CalendarEvent = {
   borderColor: string;
   textColor: string;
   classNames: string[];
-  extendedProps: { kind: "activity"; activityId: string; plannedId: string | null } | { kind: "plan"; plan: CalendarPlan };
+  display?: "background";
+  extendedProps:
+    | { kind: "activity"; activityId: string; plannedId: string | null }
+    | { kind: "plan"; plan: CalendarPlan }
+    | { kind: "checkin"; score: number; level: CheckinDot["level"]; tooltip: string };
 };
+
+/** Readiness of one day, shown as a coloured dot with the score. */
+export type CheckinDot = { date: string; score: number; level: "green" | "amber" | "red"; tooltip: string };
 
 export const STATUS_ICON: Record<PlanStatus, string> = { planned: "", done: "✔ ", partial: "◐ ", skipped: "✖ " };
 
@@ -61,9 +69,10 @@ export function activityEvent(a: CalendarActivity): CalendarEvent {
   const color = categoryColor(activityCategory(a));
   const label = a.name || activityLabel(a, sportLabel);
   const summary = activitySummary(a);
+  const comments = a.comment_count ? ` · 💬 ${a.comment_count}` : "";
   return {
     id: `a:${a.id}`,
-    title: summary ? `${label} · ${summary}` : label,
+    title: `${summary ? `${label} · ${summary}` : label}${comments}`,
     start: localDay(a.start_time, a.timezone),
     allDay: true,
     editable: false,
@@ -91,7 +100,27 @@ export function planEvent(p: CalendarPlan): CalendarEvent {
   };
 }
 
+export function checkinEvent(c: CheckinDot): CalendarEvent {
+  return {
+    id: `c:${c.date}`,
+    title: String(c.score),
+    start: c.date,
+    allDay: true,
+    editable: false,
+    display: "background",
+    backgroundColor: "transparent",
+    borderColor: "transparent",
+    textColor: "inherit",
+    classNames: ["th-checkin", `th-checkin-${c.level}`],
+    extendedProps: { kind: "checkin", score: c.score, level: c.level, tooltip: c.tooltip },
+  };
+}
+
 /** Plans first within a day, so the plan sits above what was actually done. */
-export function buildCalendarEvents(activities: CalendarActivity[], plans: CalendarPlan[]): CalendarEvent[] {
-  return [...plans.map(planEvent), ...activities.map(activityEvent)];
+export function buildCalendarEvents(
+  activities: CalendarActivity[],
+  plans: CalendarPlan[],
+  checkins: CheckinDot[] = [],
+): CalendarEvent[] {
+  return [...plans.map(planEvent), ...activities.map(activityEvent), ...checkins.map(checkinEvent)];
 }

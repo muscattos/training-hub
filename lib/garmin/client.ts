@@ -85,7 +85,7 @@ export function activityListUrl(opts: { startDate?: string; endDate?: string; st
   return `${GARMIN_BASE_URL}${LIST_PATH}?${q.toString()}`;
 }
 
-async function authedGet(url: string, token: string, f: Fetch, accept = "application/json"): Promise<Response> {
+export async function authedGet(url: string, token: string, f: Fetch, accept = "application/json"): Promise<Response> {
   const res = await f(url, { headers: { Authorization: `Bearer ${token}`, Accept: accept }, cache: "no-store" });
   if (!res.ok) throw new GarminApiError(`Garmin API vrátilo HTTP ${res.status}.`, res.status);
   return res;

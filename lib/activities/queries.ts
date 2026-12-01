@@ -2,6 +2,7 @@ import "server-only";
 import { gunzipSync } from "node:zlib";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StreamsFile } from "./streams-file";
+import { commentCounts } from "@/lib/comments/queries";
 
 export const ACTIVITY_LIST_COLUMNS =
   "id, sport, sub_sport, activity_type, load_kg, name, start_time, timezone, elapsed_s, moving_s, distance_m, ascent_m, avg_hr, has_gps" as const;
@@ -21,6 +22,8 @@ export type ActivityListRow = {
   ascent_m: number | null;
   avg_hr: number | null;
   has_gps: boolean;
+  /** Filled by listActivities. */
+  comment_count?: number;
 };
 
 /** Newest activities first. RLS limits this to the owner. */
@@ -31,7 +34,9 @@ export async function listActivities(supabase: SupabaseClient, limit = 100): Pro
     .order("start_time", { ascending: false })
     .limit(limit);
   if (error) throw new Error(`Failed to load activities: ${error.message}`);
-  return (data ?? []) as ActivityListRow[];
+  const rows = (data ?? []) as ActivityListRow[];
+  const counts = await commentCounts(supabase, rows.map((r) => r.id));
+  return rows.map((r) => ({ ...r, comment_count: counts.get(r.id) ?? 0 }));
 }
 
 export type ActivityDetailRow = ActivityListRow & {

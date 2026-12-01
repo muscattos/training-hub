@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   if (result.status === "error") return NextResponse.json(result, { status: 502 });
   return NextResponse.json(
     result.status === "ok"
-      ? { status: "ok", imported: result.imported, duplicates: result.duplicates, failed: result.failed.length, more: result.more }
+      ? { status: "ok", imported: result.imported, duplicates: result.duplicates, failed: result.failed.length, more: result.more, health: result.health }
       : result,
   );
 }

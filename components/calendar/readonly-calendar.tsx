@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import FullCalendar from "@fullcalendar/react";
@@ -11,6 +11,7 @@ import type { EventClickArg } from "@fullcalendar/core";
 import { Button } from "@/components/ui/button";
 import { categoryLabel } from "@/lib/calendar/category";
 import { STATUS_ICON, type CalendarEvent, type CalendarPlan } from "@/lib/calendar/events";
+import { useCheckinDots } from "./checkin-dots";
 import { formatDistance, formatDuration } from "@/lib/format";
 import { StructureView } from "./structure-view";
 
@@ -20,6 +21,12 @@ export function ReadonlyCalendar({ feedUrl, activityBase }: { feedUrl: string; a
   const calendar = useRef<FullCalendar>(null);
   const [plan, setPlan] = useState<CalendarPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Stable source object: a new one on every render would make FullCalendar refetch.
+  const eventSource = useMemo(
+    () => ({ url: feedUrl, failure: () => setError("Kalendář se nepodařilo načíst.") }),
+    [feedUrl],
+  );
+  const { root: dotsRoot, eventsSet, eventDidMount, dayHeaderDidMount } = useCheckinDots();
 
   useEffect(() => {
     if (window.matchMedia("(max-width: 640px)").matches) calendar.current?.getApi().changeView("listWeek");
@@ -29,14 +36,14 @@ export function ReadonlyCalendar({ feedUrl, activityBase }: { feedUrl: string; a
     info.jsEvent.preventDefault();
     const props = info.event.extendedProps as CalendarEvent["extendedProps"];
     if (props.kind === "activity") router.push(`${activityBase}${props.activityId}`);
-    else setPlan(props.plan);
+    else if (props.kind === "plan") setPlan(props.plan);
   };
 
   return (
     <div className="flex flex-col gap-3">
       <p className="text-muted-foreground text-sm">Plánované tréninky mají obrys, odjeté plnou barvu. Klikem otevřeš detail.</p>
       {error && <p className="text-destructive text-sm">{error}</p>}
-      <div className="th-calendar">
+      <div className="th-calendar" ref={dotsRoot}>
         <FullCalendar
           ref={calendar}
           plugins={[dayGridPlugin, listPlugin]}
@@ -47,12 +54,15 @@ export function ReadonlyCalendar({ feedUrl, activityBase }: { feedUrl: string; a
           headerToolbar={{ left: "prev,next today", center: "title", right: "dayGridMonth,listWeek" }}
           buttonText={{ today: "Dnes", month: "Měsíc", list: "Seznam" }}
           noEventsText="Žádné tréninky"
-          events={{ url: feedUrl, failure: () => setError("Kalendář se nepodařilo načíst.") }}
+          events={eventSource}
           eventDataTransform={(e) => ({ ...e, editable: false })}
           eventOrder="title"
           dayMaxEvents={4}
           editable={false}
           eventClick={onEventClick}
+          eventsSet={eventsSet}
+          eventDidMount={eventDidMount}
+          dayHeaderDidMount={dayHeaderDidMount}
         />
       </div>
       <PlanView plan={plan} activityBase={activityBase} onClose={() => setPlan(null)} />

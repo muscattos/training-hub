@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ArrowLeft, Clock, Flame, Footprints, Gauge, HeartPulse, Mountain, Route, Timer, Zap, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Clock, MessageCircle, Flame, Footprints, Gauge, HeartPulse, Mountain, Route, Timer, Zap, type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatTile } from "@/components/ui/stat-tile";
 import { activityCategory, categoryColor, categoryLabel } from "@/lib/calendar/category";
@@ -28,11 +28,16 @@ import { applyPrivacyZone } from "@/lib/share/privacy";
 import { PlanCard } from "@/components/activity/plan-card";
 import { getPlan, plansAround } from "@/lib/plan/queries";
 import { planStatus } from "@/lib/plan/pairing";
+import { CommentThread } from "@/components/activity/comment-thread";
+import { listComments } from "@/lib/comments/queries";
+import { commentCountLabel, type ActivityComment } from "@/lib/comments/comments";
+import { addOwnerComment, deleteComment } from "@/app/(owner)/activity/[id]/comment-actions";
+import { addCoachComment } from "@/app/s/[token]/activity/[id]/actions";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Read-only mode for the shared link: no forms, GPS trimmed by the privacy zone. */
-export type SharedMode = { base: string; privacyZoneM: number };
+export type SharedMode = { token: string; base: string; privacyZoneM: number };
 
 /**
  * Activity detail used by the owner page and the shared view. In shared mode it
@@ -88,6 +93,8 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
     plansAround(supabase, localDay),
   ]);
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
+  // Comments must never take the page down (e.g. before the table exists)
+  const comments: ActivityComment[] | null = await listComments(supabase, a.id).catch(() => null);
   const status = plan ? planStatus(plan, [a], today) : null;
 
   // Rucking: load metrics and Pandolf energy estimate when the inputs are known
@@ -211,6 +218,15 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
           {extra?.devices.length ? ` · ${extra.devices.join(", ")}` : ""}
           {extra?.isManual ? " · ručně zadaná aktivita" : ""}
         </p>
+        {comments && (
+          <a
+            href="#komentare"
+            className="text-muted-foreground hover:text-primary flex w-fit items-center gap-1 text-sm transition-colors"
+          >
+            <MessageCircle className="size-4" />
+            {comments.length ? commentCountLabel(comments.length) : "Přidat komentář"}
+          </a>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -229,6 +245,29 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
         calendarHref={shared ? `${shared.base}/calendar` : "/calendar"}
         readOnly={Boolean(shared)}
       />
+
+      {comments && (
+        <Card id="komentare" className="scroll-mt-20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MessageCircle className="text-primary size-4" />
+              Komentáře
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {shared ? (
+              <CommentThread comments={comments} viewer="coach" addAction={addCoachComment.bind(null, shared.token, a.id)} />
+            ) : (
+              <CommentThread
+                comments={comments}
+                viewer="owner"
+                addAction={addOwnerComment.bind(null, a.id)}
+                deleteAction={deleteComment.bind(null, a.id)}
+              />
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {ruck && (
         <Card>
