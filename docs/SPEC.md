@@ -4,10 +4,12 @@
 | Role | Kdo | Co může |
 |---|---|---|
 | **Owner** | Jakub (přihlášení přes Supabase Auth, magic link na e-mail) | Vše: nahrávat, upravovat, mazat, plánovat, importovat, spravovat sdílení |
-| **Viewer** | Strýc a kdokoli s odkazem | Jen číst: přehled, kalendář, detail tréninku. Bez přihlášení, přes tajný odkaz `/s/<token>` |
-| *Coach (fáze 6)* | Strýc s vlastním účtem | Navíc komentáře k tréninkům a úpravy plánu |
+| **Viewer** | Strýc a kdokoli s odkazem | Číst: přehled, kalendář, detail tréninku. Jediný zápis: **přidat komentář** k tréninku (podepíše se jako „Trenér“). Bez přihlášení, přes tajný odkaz `/s/<token>` |
+| *Coach (fáze 6)* | Strýc s vlastním účtem | Navíc úpravy plánu |
 
 Sdílecí odkaz jde kdykoli zrušit a vygenerovat nový.
+
+**Komentáře k tréninkům:** u každé aktivity je malý chat. Jakub píše z přihlášené části, trenér ze sdíleného odkazu; autor se nevybírá, určí ho server podle toho, odkud se píše. Komentáře jdou jen přidávat, mazat je může jen Jakub. V seznamu aktivit, v posledních trénincích na přehledu i v kalendáři je u tréninku ikonka s počtem komentářů.
 
 ## 2. Obrazovky
 

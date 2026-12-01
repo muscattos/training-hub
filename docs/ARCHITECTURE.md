@@ -84,6 +84,9 @@ daily_health (date pk, resting_hr int, hrv_ms real, sleep_s int, body_battery in
 
 share_links (token text pk, created_at, revoked_at null, privacy_zone_m int default 300)
 
+activity_comments (id, activity_id fk → activities on delete cascade, author 'owner' | 'coach',
+  body text 1–2000 znaků, share_token fk → share_links null, created_at)
+
 sync_log (id, started_at, finished_at, status, new_activities int, error text)
 ```
 **Časové řady** (tep, rychlost, souřadnice, výška, kadence, GCT, VO, délka kroku…) se **neukládají po řádcích do Postgresu**. Ukládají se jako komprimovaný sloupcový JSON do Storage `streams/<id>.json.gz` ve tvaru `{ t:[], hr:[], lat:[], ... }`. Zjednodušená verze pro grafy (max. ~2000 bodů) se počítá na serveru při vykreslení stránky, takže ve Storage je jen jeden soubor na aktivitu (šetří 1 GB free tieru). Stejný soubor nese i data bez vlastního sloupce: série z posilovny, Garmin čas v zónách a seznam zařízení.
@@ -96,7 +99,7 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - Registrace v Supabase Auth jsou vypnuté. Ownera Jakub vytvoří ručně (Authentication → Users) a migrace ho zapíše do `app_owner`.
 - Přihlášení: magic link (PKCE, `/auth/callback`). `proxy.ts` (v Next.js 16 náhrada `middleware.ts`) obnovuje session a nepřihlášené posílá na `/login`. Veřejné jsou jen `/login`, `/auth/*` a `/s/*`.
 - RLS na všech tabulkách: zapisovat může jen přihlášený owner.
-- Sdílený pohled (`/s/<token>`, `/s/<token>/calendar`, `/s/<token>/activity/<id>`) běží jen na serveru: `requireShare` (`lib/share/resolve.ts`) ověří formát tokenu a v `share_links` jeho platnost (neexistující nebo zrušený → 404) a pak čte tajným klíčem (service role). Stránky volají jen čtecí funkce a nevykreslují žádný formulář ani server action; prohlížeč do Supabase nic nečte. Kalendář bere data z `/s/<token>/calendar/feed`. Stránky mají `noindex` a `Referrer-Policy: no-referrer`, aby token neunikl.
+- Sdílený pohled (`/s/<token>`, `/s/<token>/calendar`, `/s/<token>/activity/<id>`) běží jen na serveru: `requireShare` (`lib/share/resolve.ts`) ověří formát tokenu a v `share_links` jeho platnost (neexistující nebo zrušený → 404) a pak čte tajným klíčem (service role). Stránky volají jen čtecí funkce; jedinou výjimkou je server action `addCoachComment` (`app/s/[token]/activity/[id]/actions.ts`), která při každém volání znovu ověří token, napevno zapíše `author = 'coach'`, uloží, ze kterého odkazu komentář přišel, a pustí max. 30 komentářů na odkaz za hodinu. Upravit ani smazat nic nejde. Prohlížeč do Supabase nic nečte. Kalendář bere data z `/s/<token>/calendar/feed`. Stránky mají `noindex` a `Referrer-Policy: no-referrer`, aby token neunikl.
 - **Privacy zóna** (`lib/share/privacy.ts`): ve sdíleném pohledu se skryjí všechny GPS body blíž než `privacy_zone_m` (výchozí 300 m) k prvnímu nebo poslednímu bodu trasy, tedy i průběh kolem domu uprostřed okruhu. Body se nahradí `null` (grafy zůstanou zarovnané) a mapa přes skrytý úsek nekreslí čáru. Surová data s polohou do prohlížeče nejdou, jen oříznutá trasa.
 - Odkazy spravuje majitel v Nastavení → Sdílení: vytvořit (token 32 náhodných bajtů, base64url), kopírovat, zrušit (`revoked_at`, platí hned).
 - `GARMIN_*` tokeny a `SUPABASE_SERVICE_ROLE_KEY` jsou jen ve Vercel env a `.env.local`, nikdy v gitu.

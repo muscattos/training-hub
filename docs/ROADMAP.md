@@ -53,7 +53,8 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 
 ## Fáze 6 – Rozšíření (podle chuti)
 - [ ] Health data (klidový tep, HRV, spánek) do přehledu
-- [ ] Účet pro trenéra: komentáře, úpravy plánu
+- [x] Komentáře k tréninkům (chat Jakub ↔ trenér přes sdílený odkaz, ikonka s počtem v seznamech a kalendáři)
+- [ ] Účet pro trenéra: úpravy plánu
 - [ ] Export týdenního reportu (PDF), propojení s KNOWLEDGE
 - [ ] Moduly pro silový trénink a karate (RPE, objem, typ jednotky)
 

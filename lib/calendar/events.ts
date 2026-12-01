@@ -18,6 +18,7 @@ export type CalendarActivity = {
   elapsed_s: number | null;
   distance_m: number | null;
   planned_workout_id: string | null;
+  comment_count?: number;
 };
 
 export type CalendarPlan = {
@@ -61,9 +62,10 @@ export function activityEvent(a: CalendarActivity): CalendarEvent {
   const color = categoryColor(activityCategory(a));
   const label = a.name || activityLabel(a, sportLabel);
   const summary = activitySummary(a);
+  const comments = a.comment_count ? ` · 💬 ${a.comment_count}` : "";
   return {
     id: `a:${a.id}`,
-    title: summary ? `${label} · ${summary}` : label,
+    title: `${summary ? `${label} · ${summary}` : label}${comments}`,
     start: localDay(a.start_time, a.timezone),
     allDay: true,
     editable: false,

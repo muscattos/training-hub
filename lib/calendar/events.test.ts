@@ -45,4 +45,10 @@ describe("buildCalendarEvents", () => {
     const [r] = buildCalendarEvents([{ ...act, activity_type: "rucking", distance_m: null }], []);
     expect(r.title).toBe("Rucking · 1:00:00");
   });
+  it("adds a comment badge only when the activity has comments", () => {
+    const [c] = buildCalendarEvents([{ ...act, comment_count: 2 }], []);
+    expect(c.title).toBe("Běh · 10,20 km · 💬 2");
+    const [n] = buildCalendarEvents([{ ...act, comment_count: 0 }], []);
+    expect(n.title).toBe("Běh · 10,20 km");
+  });
 });

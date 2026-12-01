@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { planStatus } from "@/lib/plan/pairing";
+import { commentCounts } from "@/lib/comments/queries";
 import { addDays } from "./dates";
 import { buildCalendarEvents, type CalendarActivity, type CalendarEvent, type CalendarPlan } from "./events";
 
@@ -23,7 +24,9 @@ export async function loadCalendarEvents(supabase: SupabaseClient, start: string
   ]);
   if (acts.error) throw new Error(`Failed to load activities: ${acts.error.message}`);
   if (plans.error) throw new Error(`Failed to load plan: ${plans.error.message}`);
-  const activities = (acts.data ?? []) as CalendarActivity[];
+  const rows = (acts.data ?? []) as CalendarActivity[];
+  const counts = await commentCounts(supabase, rows.map((a) => a.id));
+  const activities = rows.map((a) => ({ ...a, comment_count: counts.get(a.id) ?? 0 }));
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
   const withStatus = ((plans.data ?? []) as CalendarPlan[]).map((p) => {
     const linked = activities.filter((a) => a.planned_workout_id === p.id);
