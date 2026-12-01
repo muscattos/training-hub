@@ -102,7 +102,7 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
           <Card>
             <CardHeader>
               <CardTitle>Připravenost</CardTitle>
-              <CardDescription>Z pocitů, bolesti, spánku a klidového tepu proti tvému průměru za 4 týdny</CardDescription>
+              <CardDescription>Z pocitů, bolesti, spánku, klidového tepu, HRV a Body Battery proti tvému průměru</CardDescription>
             </CardHeader>
             <CardContent>
               <ReadinessResult day={day} trend={trend} alerts={alerts} />
