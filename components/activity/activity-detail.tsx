@@ -2,11 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArrowLeft, Clock, Flame, Footprints, Gauge, HeartPulse, Mountain, Route, Timer, Zap, type LucideIcon } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatTile } from "@/components/ui/stat-tile";
 import { activityCategory, categoryColor, categoryLabel } from "@/lib/calendar/category";
 import { EmptyState } from "@/components/layout/empty-state";
 import { ActivityExplorer } from "@/components/activity/activity-explorer";
+import { ExplorerProvider } from "@/components/activity/explorer-context";
+import { LapTable } from "@/components/activity/lap-table";
 import { buildChartSeries, trackPoints } from "@/lib/activities/chart-series";
 import { downsampleStreams } from "@/lib/fit/downsample";
 import { ZoneBars } from "@/components/activity/zone-bars";
@@ -159,6 +161,34 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
     }
   }
 
+  const lapHeaders = [
+    "#",
+    "Čas",
+    "Vzdálenost",
+    pace ? "Tempo" : "Rychlost",
+    "Ø / max TF",
+    "Kadence",
+    "Stoupání",
+    ...(hasGct ? ["GCT"] : []),
+    ...(hasRecovery ? ["Zotavení 60 s"] : []),
+  ];
+  const lapRows = laps.map((l, i) => ({
+    key: l.idx,
+    start: l.start_offset_s,
+    end: l.start_offset_s != null && l.elapsed_s != null ? l.start_offset_s + l.elapsed_s : null,
+    cells: [
+      String(l.idx + 1),
+      l.elapsed_s != null ? formatDuration(l.elapsed_s) : "–",
+      l.distance_m ? formatDistance(l.distance_m) : "–",
+      speed(l.avg_speed),
+      l.avg_hr ? `${l.avg_hr} / ${l.max_hr ?? "–"}` : "–",
+      l.avg_cadence != null ? String(l.avg_cadence) : "–",
+      l.ascent_m != null ? `${Math.round(l.ascent_m)} m` : "–",
+      ...(hasGct ? [l.avg_gct_ms ? `${Math.round(l.avg_gct_ms)} ms` : "–"] : []),
+      ...(hasRecovery ? [recoveries[i] != null ? `−${recoveries[i]} bpm` : "–"] : []),
+    ],
+  }));
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -223,13 +253,20 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
         </Card>
       )}
 
-      <Card>
+      <ExplorerProvider t={preview?.t ?? []}>
+      <Card id="trasa" className="scroll-mt-20">
         <CardHeader>
           <CardTitle>{track.length > 1 ? "Trasa a grafy" : "Grafy"}</CardTitle>
         </CardHeader>
         <CardContent>
           {preview && (series.length > 0 || track.length > 1) ? (
-            <ActivityExplorer t={preview.t} series={series} track={track} />
+            <ActivityExplorer
+              series={series}
+              track={track}
+              zoneBounds={zoneBounds}
+              pace={pace}
+              streams={{ t: preview.t, dist: preview.dist, hr: preview.hr, alt: preview.alt, cad: preview.cad, speed: preview.speed }}
+            />
           ) : (
             <EmptyState title="Bez časových řad">
               {extra?.isManual ? "Ručně zadaná aktivita nemá záznam z hodinek." : "Soubor neobsahuje data pro grafy."}
@@ -290,43 +327,14 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
         <Card>
           <CardHeader>
             <CardTitle>Kola</CardTitle>
+            {preview && <CardDescription>Kliknutím na kolo ho zvýrazníš na mapě a v grafech.</CardDescription>}
           </CardHeader>
           <CardContent className="overflow-x-auto">
-            <table className="w-full text-sm whitespace-nowrap tabular-nums">
-              <thead className="text-muted-foreground text-left text-xs">
-                <tr>
-                  <th className="py-1 pr-3 font-medium">#</th>
-                  <th className="py-1 pr-3 text-right font-medium">Čas</th>
-                  <th className="py-1 pr-3 text-right font-medium">Vzdálenost</th>
-                  <th className="py-1 pr-3 text-right font-medium">{pace ? "Tempo" : "Rychlost"}</th>
-                  <th className="py-1 pr-3 text-right font-medium">Ø / max TF</th>
-                  <th className="py-1 pr-3 text-right font-medium">Kadence</th>
-                  <th className="py-1 pr-3 text-right font-medium">Stoupání</th>
-                  {hasGct && <th className="py-1 pr-3 text-right font-medium">GCT</th>}
-                  {hasRecovery && <th className="py-1 text-right font-medium">Zotavení 60 s</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {laps.map((l, i) => (
-                  <tr key={l.idx} className="hover:bg-muted/50 border-t transition-colors">
-                    <td className="py-1 pr-3">{l.idx + 1}</td>
-                    <td className="py-1 pr-3 text-right">{l.elapsed_s != null ? formatDuration(l.elapsed_s) : "–"}</td>
-                    <td className="py-1 pr-3 text-right">{l.distance_m ? formatDistance(l.distance_m) : "–"}</td>
-                    <td className="py-1 pr-3 text-right">{speed(l.avg_speed)}</td>
-                    <td className="py-1 pr-3 text-right">{l.avg_hr ? `${l.avg_hr} / ${l.max_hr ?? "–"}` : "–"}</td>
-                    <td className="py-1 pr-3 text-right">{l.avg_cadence ?? "–"}</td>
-                    <td className="py-1 pr-3 text-right">{l.ascent_m != null ? `${Math.round(l.ascent_m)} m` : "–"}</td>
-                    {hasGct && <td className="py-1 pr-3 text-right">{l.avg_gct_ms ? `${Math.round(l.avg_gct_ms)} ms` : "–"}</td>}
-                    {hasRecovery && (
-                      <td className="py-1 text-right">{recoveries[i] != null ? `−${recoveries[i]} bpm` : "–"}</td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <LapTable headers={lapHeaders} rows={lapRows} />
           </CardContent>
         </Card>
       )}
+      </ExplorerProvider>
 
       {extra && extra.sets.length > 0 && (
         <Card>

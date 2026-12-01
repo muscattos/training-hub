@@ -1,7 +1,7 @@
 import { ZONE_LABELS, ZONE_NAMES } from "@/lib/analytics/zones";
 import { formatDuration } from "@/lib/format";
 
-const ZONE_COLORS = ["#9ca3af", "#60a5fa", "#22c55e", "#eab308", "#f97316", "#dc2626"];
+export const ZONE_COLORS = ["#9ca3af", "#60a5fa", "#22c55e", "#eab308", "#f97316", "#dc2626"];
 
 /** Horizontal bars of time in Z0..Z5 with bpm ranges. */
 export function ZoneBars({ seconds, lowerBounds }: { seconds: number[]; lowerBounds: number[] }) {
