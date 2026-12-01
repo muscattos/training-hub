@@ -6,10 +6,16 @@ import { createClient } from "@/lib/supabase/server";
 import { getOwnerCheck } from "@/lib/auth";
 import { runGarminSync, testGarminConnection, type SyncResult } from "@/lib/garmin/sync";
 import { backfillDateError } from "@/lib/garmin/sync-plan";
+import { getAccessToken } from "@/lib/garmin/client";
+import { syncDailyHealth } from "@/lib/garmin/health-db";
+import { addDays } from "@/lib/calendar/dates";
+import { pragueToday } from "@/lib/overview/queries";
 import { recomputeMetrics } from "@/lib/analytics/metrics-db";
 import { generateShareToken } from "@/lib/share/generate";
 import { isShareTokenFormat, parsePrivacyZone } from "@/lib/share/token";
 import { newPasswordError, passwordUpdateErrorMessage } from "@/lib/login/password";
+
+const HEALTH_BACKFILL_DAYS = 28;
 
 export type SaveSettingsState = { ok: boolean; errors: string[] };
 
@@ -41,6 +47,27 @@ export async function testGarminConnectionAction(): Promise<GarminActionState> {
   if (!key) return { ok: false, message: NO_KEY };
   if ((await getOwnerCheck()).status !== "owner") return { ok: false, message: "Jen pro majitele." };
   return testGarminConnection(key);
+}
+
+
+/** Download the last HEALTH_BACKFILL_DAYS days of health data (sleep, resting HR, HRV, Body Battery, stress, weight). */
+export async function backfillGarminHealth(): Promise<GarminActionState> {
+  const key = garminKey();
+  if (!key) return { ok: false, message: NO_KEY };
+  if ((await getOwnerCheck()).status !== "owner") return { ok: false, message: "Jen pro majitele." };
+  const today = pragueToday();
+  try {
+    const token = await getAccessToken(key);
+    const r = await syncDailyHealth(await createClient(), token, addDays(today, -(HEALTH_BACKFILL_DAYS - 1)), today);
+    if (!r.ok) return { ok: false, message: `Uložení selhalo: ${r.message}` };
+    revalidatePath("/checkin");
+    const note = r.partial
+      ? " Uložil se jen základ (spánek, tep, HRV, Body Battery, stres). Pro fáze spánku, skóre a váhu spusť migraci 20261201020000_daily_health_garmin.sql."
+      : "";
+    return { ok: true, message: `Uloženo ${r.days} dní zdravotních dat.${note}` };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Chyba při volání Garminu." };
+  }
 }
 
 /** Pull new activities from Garmin now (at most 10 per click). */

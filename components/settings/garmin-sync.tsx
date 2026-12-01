@@ -1,7 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
-import { backfillGarmin, syncGarminNow, testGarminConnectionAction, type GarminActionState } from "@/app/(owner)/settings/actions";
+import {
+  backfillGarmin,
+  backfillGarminHealth,
+  syncGarminNow,
+  testGarminConnectionAction,
+  type GarminActionState,
+} from "@/app/(owner)/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +25,8 @@ export function GarminSync({ hasKey }: { hasKey: boolean }) {
   const [testState, testAction, testing] = useActionState(testGarminConnectionAction, null);
   const [syncState, syncAction, syncing] = useActionState(syncGarminNow, null);
   const [backfillState, backfillAction, backfilling] = useActionState(backfillGarmin, null);
-  const busy = testing || syncing || backfilling;
+  const [healthState, healthAction, fetchingHealth] = useActionState(backfillGarminHealth, null);
+  const busy = testing || syncing || backfilling || fetchingHealth;
 
   return (
     <div className="flex flex-col gap-3">
@@ -51,6 +58,20 @@ export function GarminSync({ hasKey }: { hasKey: boolean }) {
           </Button>
         </div>
         <Result state={backfillState} />
+      </form>
+
+      <form action={healthAction} className="flex flex-col gap-2 border-t pt-4">
+        <Label>Zdravotní data z hodinek</Label>
+        <p className="text-muted-foreground text-xs">
+          Spánek (délka, fáze, skóre), klidový tep, HRV, Body Battery, stres a váha. Synchronizace je bere každou hodinu za
+          včerejšek a dnešek a předvyplní z nich check-in. Tady stáhneš posledních 28 dní najednou.
+        </p>
+        <div>
+          <Button type="submit" variant="outline" disabled={!hasKey || busy}>
+            {fetchingHealth ? "Stahuji…" : "Stáhnout 28 dní"}
+          </Button>
+        </div>
+        <Result state={healthState} />
       </form>
     </div>
   );

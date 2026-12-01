@@ -52,7 +52,8 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - **Hotovo, když:** strýc otevře odkaz na telefonu a projde si přehled, kalendář i detail tréninku.
 
 ## Fáze 6 – Rozšíření (podle chuti)
-- [ ] Health data (klidový tep, HRV, spánek) do přehledu
+- [x] Health data z hodinek (spánek s fázemi a skóre, klidový tep, HRV, Body Battery, stres, váha) do `daily_health` a předvyplnění check-inu
+- [ ] HRV a Body Battery jako vstup skóre připravenosti, health data v přehledu a ve sdíleném pohledu
 - [x] Komentáře k tréninkům (chat Jakub ↔ trenér přes sdílený odkaz, ikonka s počtem v seznamech a kalendáři)
 - [x] Ranní check-in: posuvníky, nálada smajlíky, mapa bolesti na postavě, skóre připravenosti se semaforem, 7denní trend a upozornění, tečka v kalendáři
 - [ ] Týdenní souhrn e-mailem (plán vs. realita, zátěž, check-in, komentáře)

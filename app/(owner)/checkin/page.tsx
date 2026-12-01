@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CheckinForm } from "@/components/checkin/checkin-form";
+import { WatchStrip } from "@/components/checkin/watch-strip";
 import { ReadinessLoadChart, ReadinessResult, TrendLine, WeekBars } from "@/components/checkin/readiness-view";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { addDays, isIsoDay } from "@/lib/calendar/dates";
 import { loadDailyLoad, loadReadinessSnapshot } from "@/lib/checkin/queries";
+import { hasWatchData } from "@/lib/checkin/watch";
+import { loadDailyHealth } from "@/lib/garmin/health-db";
 import { pragueToday } from "@/lib/overview/queries";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -20,7 +23,12 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
 
   const supabase = await createClient();
   const chartFrom = addDays(date, -27);
-  const [snap, load] = await Promise.all([loadReadinessSnapshot(supabase, date), loadDailyLoad(supabase, chartFrom, date)]);
+  const [snap, load, health] = await Promise.all([
+    loadReadinessSnapshot(supabase, date),
+    loadDailyLoad(supabase, chartFrom, date),
+    loadDailyHealth(supabase, date),
+  ]);
+  const watch = hasWatchData(health) ? { ...health, date } : null;
 
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -81,6 +89,7 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
       initial={day?.checkin ?? null}
       rhrBaseline={day?.rhrBaseline ?? null}
       hints={{ weight_kg: latest("weight_kg"), resting_hr: latest("resting_hr") }}
+      watch={watch}
     />
   );
 
@@ -99,6 +108,7 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
               <ReadinessResult day={day} trend={trend} alerts={alerts} />
             </CardContent>
           </Card>
+          {watch && <WatchStrip watch={watch} />}
           <div className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">Upravit check-in</h2>
             {form}
@@ -109,6 +119,7 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
           <p className="text-muted-foreground -mt-3 text-sm">
             Pět posuvníků, nálada a případně bolest. Zabere to asi 20 sekund.
           </p>
+          {watch && <WatchStrip watch={watch} />}
           {form}
           {hasHistory && (
             <Card>

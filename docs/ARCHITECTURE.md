@@ -80,7 +80,7 @@ planned_workouts (id uuid pk, date date, sport text, title text, description tex
   source text,                       -- 'manual' | 'excel'
   status text)                       -- 'planned' | 'done' | 'partial' | 'skipped'
 
-daily_health (date pk, resting_hr int, hrv_ms real, sleep_s int, body_battery int, stress int)  -- fáze 6
+daily_health (date pk, resting_hr, hrv_ms, hrv_weekly_ms, hrv_status, sleep_s, sleep_score, sleep_deep/light/rem/awake_s, sleep_start, sleep_end, respiration_avg, body_battery, body_battery_charged, stress, weight_kg, updated_at)  -- data z hodinek, jeden řádek na den
 
 share_links (token text pk, created_at, revoked_at null, privacy_zone_m int default 300)
 
@@ -190,3 +190,10 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - Osobní průměr skóre = předchozích 28 dní (až od 5 check-inů), den se nikdy neporovnává sám se sebou. Upozornění: skóre ≥ 12 bodů pod průměrem, 3 dny po sobě ≥ 7 pod průměrem, červená bez průměru, bolest šlachy/kloubu/kosti ≥ 5/10 nebo jakákoli ≥ 7/10, klidový tep ≥ +7, spánek < 6 h.
 - Kalendář: check-in jde do stejného feedu jako background event (`display: "background"`), CSS ho zmenší na tečku se skóre. Seznamový pohled background eventy nekreslí, proto `useCheckinDots` doplní tečku do hlavičky dne. Hook schválně nepoužívá React state: překreslení kalendáře by znovu načetlo feed. Zdroj událostí je proto i `useMemo`.
 - Graf „Připravenost a zátěž“ je čisté SVG (body = skóre, sloupce = denní hrTSS z `activity_metrics`), bez nové závislosti.
+
+## Zdravotní data z Garminu
+- Cesty endpointů jsou z oficiálního klienta Garminu (github.com/garmin/connect-personal-api-python, `client.py`): `sleep-service/sleep/dailySleep?date`, `sleep-service/sleep/dailySleepSummariesByDate`, `usersummary-service/v2/dailysummaries`, `wellness-service/wellness/dailyHeartRate?date`, `hrv-service/hrv/{date}` a `hrv-service/hrv/daily/{od}/{do}`, `wellness-service/wellness/bodyBattery/reports/daily`, `usersummary-service/stats/stress/daily/{od}/{do}`, `weight-service/weight/range/{od}/{do}?includeAll=true`.
+- Formát odpovědí oficiálně popsaný není. Názvy polí se proto vzaly ze skutečných odpovědí (jednorázová sonda, log `[garmin-health-shape]`, 2026-12-01). Mapování je v `lib/garmin/health.ts` (`parseHealthRange`, unit testy): spánek ze `dailySleepSummariesByDate` (délka, fáze, skóre `sleepScores.overall.value`, začátek a konec, dech), HRV z `hrv/daily` (`lastNightAvg`, `weeklyAvg`, `status`), klidový tep, Body Battery (`maxValue`, `chargedValue`) a průměrný stres z `dailysummaries`, váha z `previousDateWeight` (gramy). Garmin dává za „bez dat“ záporná čísla nebo nulu, to se ukládá jako null.
+- Spánek patří ke dni, kdy skončil (Garminův `calendarDate`), tedy k ránu check-inu.
+- Ukládání (`lib/garmin/health-db.ts`): upsert podle data, po týdnech (4 volání na týden). Hodinový cron po aktivitách stáhne včerejšek a dnešek; chyba zdravotních dat sync aktivit nezastaví. Nastavení → „Stáhnout 28 dní“ dotáhne historii. Když ještě neběžela migrace s novými sloupci, uloží se aspoň základní sloupce.
+- Check-in: nový check-in se předvyplní spánkem (h:mm), klidovým tepem, váhou a odpovědí „Spánek“ podle skóre spánku (90+ = 5, 80+ = 4, 60+ = 3, 40+ = 2). Uložený check-in se nepřepisuje. Nad formulářem je karta „Z hodinek“ (`components/checkin/watch-strip.tsx`). HRV zatím do skóre připravenosti nevstupuje.
