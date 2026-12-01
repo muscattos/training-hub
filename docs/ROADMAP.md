@@ -5,7 +5,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 ## Fáze 0 – Základ (1 večer)
 - [x] Next.js + TS + Tailwind + shadcn/ui, GitHub repozitář
 - [x] Supabase projekt, první migrace (tabulky z ARCHITECTURE.md), RLS
-- [x] Přihlášení ownera (magic link), chráněné routy
+- [x] Přihlášení ownera (heslo, záložně magic link), chráněné routy, instalace na plochu (PWA)
 - [x] Nasazení na Vercel, env proměnné
 - **Hotovo, když:** se Jakub přihlásí na produkční URL a uvidí prázdný dashboard.
 
