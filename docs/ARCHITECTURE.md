@@ -178,3 +178,14 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 - **Přehled** (`/`): `loadOverview` načte aktivity za 91 dní + 42 dní rozběhu s vnořeným `activity_metrics` a plán na aktuální týden, `buildOverview` (čistá funkce, testy) z toho spočítá týden vs. plán, CTL/ATL/TSB, objemy po týdnech podle sportu, rozložení intenzity a trend EF.
 - **CTL/ATL/TSB** (`lib/analytics/fitness.ts`): exponenciální průměr denního hrTSS, CTL 42 dní, ATL 7 dní, TSB = včerejší CTL − ATL. Aktivity bez tepu mají zátěž 0 (přehled ukáže jejich počet).
 - **Intenzita**: čas v Z1–Z2 / Z3 / Z4–Z5 za 28 dní (Z0 se nepočítá). Grafy řad kreslí uPlot, sloupce a pruhy jsou čisté CSS, takže Recharts zatím není potřeba.
+
+## Ranní check-in
+- Tabulka `daily_checkins` (jeden řádek na den, `date` je PK): šest odpovědí 1–5 tak, jak je Jakub zadal (spánek, nálada, motivace: 5 = nejlíp; únava, svalová bolest, stres: 5 = nejhůř), volitelně `sleep_hours`, `resting_hr`, `weight_kg`, `note` a `pains jsonb` = `[{ region, tissue, intensity, note? }]`. RLS jako ostatní tabulky; sdílený pohled čte přes service role a nic nezapisuje. Migrace `20261201010000_daily_checkins.sql`.
+- Části těla (`lib/checkin/body.ts`): klíč `knee_r`, `achilles_l`, `head`…, české názvy se skloňují podle rodu („Pravé koleno“, „Levá Achillova šlacha“). Tvary postavy jsou ručně kreslené SVG cesty (`components/checkin/body-paths.ts`), párové části se kreslí jednou a zrcadlí kolem osy. Zepředu je vlevo na obrázku pravá strana sportovce, zezadu levá (popisky P/L).
+- **Skóre se neukládá**, počítá se při zobrazení (`lib/checkin/score.ts`, unit testy), takže úprava vzorce platí pro celou historii:
+  - pocity = vážený průměr šesti odpovědí převedených na 0–1 (spánek a únava 22 %, svalová bolest 18 %, stres 14 %, nálada a motivace 12 %) × 100, inspirace Hooperův index;
+  - minus bolest: nejhorší místo `intenzita × 2 × koeficient tkáně` (sval 1, šlacha a kloub 1,4, kost 1,6; max. 20) + 1,5 za každé další místo (max. 4);
+  - minus krátký spánek (< 7 h −2, < 6 h −5, < 5 h −8) a klidový tep nad vlastním průměrem z předchozích 28 dní (+4 −3, +7 −6, +10 −10; průměr až od 3 hodnot).
+- Osobní průměr skóre = předchozích 28 dní (až od 5 check-inů), den se nikdy neporovnává sám se sebou. Upozornění: skóre ≥ 12 bodů pod průměrem, 3 dny po sobě ≥ 7 pod průměrem, červená bez průměru, bolest šlachy/kloubu/kosti ≥ 5/10 nebo jakákoli ≥ 7/10, klidový tep ≥ +7, spánek < 6 h.
+- Kalendář: check-in jde do stejného feedu jako background event (`display: "background"`), CSS ho zmenší na tečku se skóre. Seznamový pohled background eventy nekreslí, proto `useCheckinDots` doplní tečku do hlavičky dne. Hook schválně nepoužívá React state: překreslení kalendáře by znovu načetlo feed. Zdroj událostí je proto i `useMemo`.
+- Graf „Připravenost a zátěž“ je čisté SVG (body = skóre, sloupce = denní hrTSS z `activity_metrics`), bez nové závislosti.

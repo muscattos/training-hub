@@ -52,6 +52,10 @@
   --input: oklch(0.9 0.008 250);
   --ring: oklch(0.56 0.16 142);
   --glow: oklch(0.56 0.16 142 / 10%);
+  /* Body map (check-in) */
+  --body-base: oklch(0.9 0.008 250);
+  --body-hover: oklch(0.84 0.012 250);
+  --body-pain: oklch(0.42 0.12 150);
 }
 
 /* Dark sport theme: the default (set on <html> by the root layout). */
@@ -76,6 +80,9 @@
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.89 0.2 128);
   --glow: oklch(0.89 0.2 128 / 9%);
+  --body-base: oklch(0.31 0.018 260);
+  --body-hover: oklch(0.38 0.022 260);
+  --body-pain: oklch(0.5 0.13 150);
 }
 
 @layer base {
@@ -191,4 +198,174 @@
 .uplot .u-cursor-x,
 .uplot .u-cursor-y {
   border-color: var(--muted-foreground);
+}
+
+/* ---------- Morning check-in ---------- */
+
+/* 1–5 / 1–10 slider: coloured track, big thumb for thumbs */
+.th-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.25rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.th-range::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--from), var(--to)) 0 0 / 100% 100% no-repeat,
+    var(--muted);
+  opacity: 0.9;
+}
+.th-range::-moz-range-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--from), var(--to));
+  opacity: 0.9;
+}
+.th-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: -0.625rem;
+  border-radius: 999px;
+  background: var(--thumb);
+  border: 3px solid var(--background);
+  box-shadow: 0 0 0 2px var(--thumb), 0 2px 8px rgb(0 0 0 / 35%);
+  transition: transform 0.12s;
+}
+.th-range::-moz-range-thumb {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: var(--thumb);
+  border: 3px solid var(--background);
+  box-shadow: 0 0 0 2px var(--thumb), 0 2px 8px rgb(0 0 0 / 35%);
+}
+.th-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.th-range:focus-visible {
+  outline: none;
+}
+.th-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--thumb), 0 0 0 6px color-mix(in oklch, var(--ring) 45%, transparent);
+}
+
+/* Body map regions: neutral, dark green when marked (deeper = stronger pain), accent outline when edited */
+.th-body-region {
+  fill: var(--body-base);
+  stroke: var(--background);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+  transition: fill 0.18s ease, filter 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.th-body-region:hover {
+  fill: var(--body-hover);
+}
+.th-body-region.is-pain {
+  fill: color-mix(in oklch, var(--body-pain) var(--pain, 70%), var(--body-base));
+}
+.th-body-region.is-pain:hover {
+  fill: color-mix(in oklch, var(--body-pain) calc(var(--pain, 70%) + 12%), var(--body-base));
+}
+.th-body-region.is-active,
+.th-body-region:focus-visible {
+  stroke: var(--primary);
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 5px color-mix(in oklch, var(--primary) 55%, transparent));
+}
+.th-body-region.is-readonly {
+  cursor: default;
+}
+.th-body-region.is-readonly:hover {
+  fill: var(--body-base);
+}
+.th-body-region.is-readonly.is-pain:hover {
+  fill: color-mix(in oklch, var(--body-pain) var(--pain, 70%), var(--body-base));
+}
+.th-body-side {
+  fill: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+.th-pain-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--body-pain) var(--pain, 70%), var(--body-base));
+}
+.th-pain-chip {
+  background: var(--body-pain);
+  color: white;
+}
+
+/* Calendar: readiness as a small coloured dot + score in the corner of the day */
+.th-calendar .fc-bg-event.th-checkin {
+  background: transparent !important;
+  opacity: 1;
+  pointer-events: none;
+}
+.th-calendar .fc-bg-event.th-checkin .fc-event-title {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted-foreground);
+}
+.th-calendar .fc-bg-event.th-checkin .fc-event-title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dot);
+  box-shadow: 0 0 6px var(--dot);
+}
+/* Narrow month cells on phones: dot only, the number would collide with the day number */
+@media (max-width: 640px) {
+  .th-calendar .fc-bg-event.th-checkin .fc-event-title {
+    font-size: 0;
+    gap: 0;
+  }
+}
+.th-calendar .th-checkin-green {
+  --dot: #22c55e;
+}
+.th-calendar .th-checkin-amber {
+  --dot: #f59e0b;
+}
+.th-calendar .th-checkin-red {
+  --dot: #ef4444;
+}
+.th-list-dot-mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dot);
+}
+.th-list-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  margin-right: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
 }

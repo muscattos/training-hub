@@ -2,8 +2,10 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { planStatus } from "@/lib/plan/pairing";
 import { commentCounts } from "@/lib/comments/queries";
+import { loadReadiness } from "@/lib/checkin/queries";
+import { checkinTooltip } from "@/lib/checkin/score";
 import { addDays } from "./dates";
-import { buildCalendarEvents, type CalendarActivity, type CalendarEvent, type CalendarPlan } from "./events";
+import { buildCalendarEvents, type CalendarActivity, type CalendarEvent, type CalendarPlan, type CheckinDot } from "./events";
 
 const ACTIVITY_COLUMNS =
   "id, sport, sub_sport, activity_type, name, start_time, timezone, elapsed_s, distance_m, planned_workout_id" as const;
@@ -13,7 +15,7 @@ const PLAN_COLUMNS =
 /** Events for days in [start, end). RLS limits rows to the owner. */
 export async function loadCalendarEvents(supabase: SupabaseClient, start: string, end: string): Promise<CalendarEvent[]> {
   // Activities are stored in UTC; widen by a day on both sides and let localDay() place them.
-  const [acts, plans] = await Promise.all([
+  const [acts, plans, readiness] = await Promise.all([
     supabase
       .from("activities")
       .select(ACTIVITY_COLUMNS)
@@ -21,6 +23,8 @@ export async function loadCalendarEvents(supabase: SupabaseClient, start: string
       .lt("start_time", `${addDays(end, 1)}T00:00:00Z`)
       .order("start_time"),
     supabase.from("planned_workouts").select(PLAN_COLUMNS).gte("date", start).lt("date", end).order("date"),
+    // Before the check-in SQL is run this is { ready: false } and the calendar just has no dots.
+    loadReadiness(supabase, start, addDays(end, -1)),
   ]);
   if (acts.error) throw new Error(`Failed to load activities: ${acts.error.message}`);
   if (plans.error) throw new Error(`Failed to load plan: ${plans.error.message}`);
@@ -32,7 +36,10 @@ export async function loadCalendarEvents(supabase: SupabaseClient, start: string
     const linked = activities.filter((a) => a.planned_workout_id === p.id);
     return { ...p, status: planStatus(p, linked, today), linked_activity_ids: linked.map((a) => a.id) };
   });
-  return buildCalendarEvents(activities, withStatus).filter(
+  const dots: CheckinDot[] = readiness.ready
+    ? readiness.series.map((d) => ({ date: d.date, score: d.score, level: d.level, tooltip: checkinTooltip(d) }))
+    : [];
+  return buildCalendarEvents(activities, withStatus, dots).filter(
     (e) => e.start >= start && e.start < end,
   );
 }

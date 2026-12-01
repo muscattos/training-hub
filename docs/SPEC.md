@@ -55,6 +55,17 @@ Sloupec *Struktura* má jednoduchou syntaxi, kterou parser převede na kroky. Kd
 ### 2.4 Seznam aktivit (`/activities`)
 Tabulka s filtry (sport, datum, vzdálenost, tag) a fulltextem v názvu a poznámkách.
 
+### 2.4b Ranní check-in (`/checkin`, jen owner)
+Vyplnění do ~20 s, hlavně na mobilu.
+- **Posuvníky 1–5:** spánek (kvalita), únava, svalová bolest, stres, motivace. Barva posuvníku jde od červené k zelené podle toho, jestli je odpověď dobrá. **Nálada:** 5 smajlíků.
+- **Mapa bolesti:** postava zepředu a zezadu (na mobilu přepínač, na počítači vedle sebe) rozdělená na 26 částí, párové části zvlášť vlevo a vpravo. Klepnutí část obarví tmavě zeleně (čím silnější bolest, tím sytější) a otevře panel: typ (sval / šlacha / kloub / kost, předvybraný podle místa), intenzita 1–10 a nepovinný komentář. Víc míst najednou, každé jde upravit nebo odebrat.
+- **Další údaje (nepovinné, sbalené):** hodiny spánku, klidový tep, ranní váha, poznámka.
+- **Skóre připravenosti 0–100** se počítá živě už při vyplňování. Semafor: ≥ 65 zelená „Připravený“, 45–64 oranžová „Opatrně“, < 45 červená „Spíš odpočinek“.
+- **Po uložení:** skóre s rozpadem (pocity, bolest, spánek, tep), 7denní sloupce proti tvému průměru za 4 týdny, upozornění (výrazný pokles, 3 dny pod průměrem, bolest šlachy/kloubu/kosti od 5/10, zvýšený klidový tep, krátký spánek) a graf připravenosti proti denní zátěži (hrTSS) za 4 týdny.
+- Šipkami jde doplnit nebo opravit i předchozí dny. Check-in jde smazat.
+- **Přehled:** karta „Připravenost“ (owner s tlačítkem „Vyplnit“, sdílený pohled jen čtení, bez váhy a poznámky).
+- **Kalendář:** barevná tečka se skóre v rohu dne (v seznamu u data dne), i ve sdíleném pohledu. U ownera klik otevře check-in daného dne.
+
 ### 2.5 Nastavení (`/settings`, jen owner)
 - Fyziologické údaje: HRmax, klidový tep, LTHR, prahové tempo. Zóny jsou **verzované podle data**.
 - Garmin: stav připojení Personal API, čas poslední synchronizace, tlačítko „Synchronizovat teď“, backfill historie.
