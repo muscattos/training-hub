@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
+import { commentCountLabel } from "@/lib/comments/comments";
 import type { ActivityListRow } from "@/lib/activities/queries";
 import { sportLabel } from "@/lib/activities/sports";
 import { activityLabel } from "@/lib/activities/activity-type";
@@ -33,6 +35,17 @@ export function ActivityList({ activities, hrefBase = "/activity/" }: { activiti
                 <Link href={`${hrefBase}${a.id}`} className="group-hover:text-primary font-medium transition-colors after:absolute after:inset-0">
                   {a.name ?? activityLabel(a, sportLabel)}
                 </Link>
+                {a.comment_count ? (
+                  <Link
+                    href={`${hrefBase}${a.id}#komentare`}
+                    className="text-muted-foreground hover:text-primary relative z-10 ml-2 inline-flex items-center gap-0.5 align-middle text-xs tabular-nums transition-colors"
+                    title={commentCountLabel(a.comment_count)}
+                    aria-label={commentCountLabel(a.comment_count)}
+                  >
+                    <MessageCircle className="size-3.5" />
+                    {a.comment_count}
+                  </Link>
+                ) : null}
                 <div className="text-muted-foreground text-xs">
                   {activityLabel(a, sportLabel)}
                   {a.load_kg ? ` · ${a.load_kg.toLocaleString("cs-CZ")} kg` : ""}

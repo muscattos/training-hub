@@ -2,11 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, CalendarDays, LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
+import { Activity, CalendarDays, LayoutDashboard, Settings, Sunrise, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Icons by name, so server layouts can pass plain (serializable) nav items.
-const ICONS = { overview: LayoutDashboard, calendar: CalendarDays, activities: Activity, settings: Settings } satisfies Record<
+const ICONS = {
+  overview: LayoutDashboard,
+  checkin: Sunrise,
+  calendar: CalendarDays,
+  activities: Activity,
+  settings: Settings,
+} satisfies Record<
   string,
   LucideIcon
 >;
@@ -15,6 +21,7 @@ export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; e
 
 export const OWNER_NAV: NavItem[] = [
   { href: "/", label: "Přehled", icon: "overview", exact: true },
+  { href: "/checkin", label: "Check-in", icon: "checkin" },
   { href: "/calendar", label: "Kalendář", icon: "calendar" },
   { href: "/activities", label: "Aktivity", icon: "activities" },
   { href: "/settings", label: "Nastavení", icon: "settings" },

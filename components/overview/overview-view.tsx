@@ -10,6 +10,8 @@ import { categoryColor, categoryLabel } from "@/lib/calendar/category";
 import { STATUS_ICON } from "@/lib/calendar/events";
 import { formatDistance } from "@/lib/format";
 import type { Overview } from "@/lib/overview/build";
+import { ReadinessCard } from "@/components/checkin/readiness-card";
+import type { ReadinessSnapshot } from "@/lib/checkin/queries";
 
 function hours(s: number) {
   const h = s / 3600;
@@ -29,11 +31,16 @@ export function OverviewView({
   recent,
   hrefBase,
   calendarHref,
+  readiness,
+  checkinHref,
 }: {
   data: Overview;
   recent: ActivityListRow[];
   hrefBase: string;
   calendarHref: string;
+  readiness?: ReadinessSnapshot;
+  /** Owner only: link to fill in today's check-in */
+  checkinHref?: string;
 }) {
   const { week, fitness, volumes, intensity, efTrend } = data;
   const last = fitness[fitness.length - 1];
@@ -43,6 +50,7 @@ export function OverviewView({
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
+      {readiness && <ReadinessCard snapshot={readiness} checkinHref={checkinHref} />}
       <Card>
         <CardHeader>
           <CardTitle>Tento týden vs. plán</CardTitle>

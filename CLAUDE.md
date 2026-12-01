@@ -21,7 +21,7 @@ Osobní webový dashboard pro tréninková data z hodinek Garmin Fenix 6X Pro a 
 - **Ptej se, než:** přidáš novou závislost nad rámec stacku v `ARCHITECTURE.md`, změníš databázové schéma nebo uděláš cokoli nevratného (smazání dat, migrace bez zálohy).
 - **Neodhaduj Garmin API.** Endpointy a formát Garmin Personal API ověř v oficiální dokumentaci. Když ji nemáš, řekni to a požádej Jakuba o odkaz nebo ukázku odpovědi. Nikdy si URL ani pole nevymýšlej.
 - **Testuj na skutečných datech.** Parser FIT a analytiku ověřuj na reálném FIT souboru z `fixtures/` (Jakub tam nahraje export ze svých hodinek). Ke každé analytické funkci (zóny, decoupling, TRIMP…) napiš unit test.
-- **Bezpečnost:** Žádné tajné klíče v kódu ani v gitu, vše patří do `.env.local` a Vercel env. Garmin token se používá jen na serveru. Na všech tabulkách zapni Supabase RLS. Sdílený pohled nesmí umět zapisovat.
+- **Bezpečnost:** Žádné tajné klíče v kódu ani v gitu, vše patří do `.env.local` a Vercel env. Garmin token se používá jen na serveru. Na všech tabulkách zapni Supabase RLS. Sdílený pohled nesmí umět zapisovat, jedinou výjimkou je přidání komentáře k tréninku (server ověří token, autor je vždy „Trenér“).
 - **Soukromí:** Ve sdíleném pohledu ořízni začátek a konec GPS trasy (privacy zone, výchozí 300 m), aby nebylo vidět, kde Jakub bydlí.
 - **Udržuj dokumentaci.** Když se změní architektura nebo rozsah, aktualizuj příslušný soubor v `docs/` a zaškrtni hotové body v `ROADMAP.md`.
 
