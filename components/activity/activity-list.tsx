@@ -2,12 +2,13 @@ import Link from "next/link";
 import type { ActivityListRow } from "@/lib/activities/queries";
 import { sportLabel } from "@/lib/activities/sports";
 import { activityLabel } from "@/lib/activities/activity-type";
+import { activityCategory, categoryColor } from "@/lib/calendar/category";
 import { formatDistance, formatDuration, formatLocalDateTime } from "@/lib/format";
 
 /** Compact table of activities; on phones it collapses to name + key numbers. */
 export function ActivityList({ activities, hrefBase = "/activity/" }: { activities: ActivityListRow[]; hrefBase?: string }) {
   return (
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-hidden rounded-xl border">
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-muted-foreground text-left text-xs">
           <tr>
@@ -21,12 +22,15 @@ export function ActivityList({ activities, hrefBase = "/activity/" }: { activiti
         </thead>
         <tbody>
           {activities.map((a) => (
-            <tr key={a.id} className="hover:bg-muted/40 border-t">
-              <td className="text-muted-foreground px-3 py-2 whitespace-nowrap tabular-nums">
+            <tr key={a.id} className="hover:bg-muted/50 group border-t transition-colors">
+              <td
+                className="text-muted-foreground border-l-[3px] px-3 py-2 whitespace-nowrap tabular-nums"
+                style={{ borderLeftColor: categoryColor(activityCategory(a)) }}
+              >
                 {formatLocalDateTime(a.start_time, a.timezone)}
               </td>
-              <td className="px-3 py-2">
-                <Link href={`${hrefBase}${a.id}`} className="font-medium hover:underline">
+              <td className="relative px-3 py-2">
+                <Link href={`${hrefBase}${a.id}`} className="group-hover:text-primary font-medium transition-colors after:absolute after:inset-0">
                   {a.name ?? activityLabel(a, sportLabel)}
                 </Link>
                 <div className="text-muted-foreground text-xs">

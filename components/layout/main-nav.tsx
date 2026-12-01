@@ -2,38 +2,91 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Activity, CalendarDays, LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Přehled" },
-  { href: "/calendar", label: "Kalendář" },
-  { href: "/activities", label: "Aktivity" },
-  { href: "/settings", label: "Nastavení" },
-] as const;
+// Icons by name, so server layouts can pass plain (serializable) nav items.
+const ICONS = { overview: LayoutDashboard, calendar: CalendarDays, activities: Activity, settings: Settings } satisfies Record<
+  string,
+  LucideIcon
+>;
 
-export function MainNav() {
+export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; exact?: boolean };
+
+export const OWNER_NAV: NavItem[] = [
+  { href: "/", label: "Přehled", icon: "overview", exact: true },
+  { href: "/calendar", label: "Kalendář", icon: "calendar" },
+  { href: "/activities", label: "Aktivity", icon: "activities" },
+  { href: "/settings", label: "Nastavení", icon: "settings" },
+];
+
+function useActive() {
   const pathname = usePathname();
+  // the activity detail belongs to "Aktivity"
+  return (item: NavItem) =>
+    item.exact
+      ? pathname === item.href
+      : pathname.startsWith(item.href) || (item.href.endsWith("/activities") && pathname.includes("/activity/"));
+}
 
+/** Pill navigation in the header (tablet and desktop). */
+export function MainNav({ items = OWNER_NAV }: { items?: NavItem[] }) {
+  const isActive = useActive();
   return (
-    <nav className="-mx-1 flex gap-1 overflow-x-auto">
-      {NAV_ITEMS.map(({ href, label }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+    <nav className="hidden items-center gap-1 sm:flex">
+      {items.map((item) => {
+        const active = isActive(item);
+        const Icon = ICONS[item.icon];
         return (
           <Link
-            key={href}
-            href={href}
+            key={item.href}
+            href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
+              "flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-all",
               active
-                ? "bg-secondary text-secondary-foreground"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-primary/15 text-primary ring-primary/30 ring-1"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
-            {label}
+            <Icon className="size-4" />
+            {item.label}
           </Link>
         );
       })}
+    </nav>
+  );
+}
+
+/** Bottom tab bar on phones, where the thumb is. */
+export function BottomNav({ items = OWNER_NAV }: { items?: NavItem[] }) {
+  const isActive = useActive();
+  return (
+    <nav
+      className="bg-background/85 fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur-lg sm:hidden"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <div className="mx-auto flex max-w-md justify-around">
+        {items.map((item) => {
+          const active = isActive(item);
+          const Icon = ICONS[item.icon];
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition-colors",
+                active ? "text-primary" : "text-muted-foreground",
+              )}
+            >
+              {active && <span className="bg-primary absolute top-0 h-0.5 w-8 rounded-full" />}
+              <Icon className="size-5" strokeWidth={active ? 2.4 : 2} />
+              {item.label}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { ArrowLeft, Clock, Flame, Footprints, Gauge, HeartPulse, Mountain, Route, Timer, Zap, type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatTile } from "@/components/ui/stat-tile";
+import { activityCategory, categoryColor, categoryLabel } from "@/lib/calendar/category";
 import { EmptyState } from "@/components/layout/empty-state";
 import { ActivityExplorer } from "@/components/activity/activity-explorer";
 import { buildChartSeries, trackPoints } from "@/lib/activities/chart-series";
@@ -102,19 +105,23 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
   const pace = usesPace(a.sport);
   const speed = (v: number | null) => (v ? (pace ? formatPace(v) : formatSpeedKmh(v)) : "–");
 
-  const tiles: { label: string; value: string }[] = [
-    { label: "Celkový čas", value: a.elapsed_s != null ? formatDuration(a.elapsed_s) : "–" },
-    { label: "Čas v pohybu", value: a.moving_s != null ? formatDuration(a.moving_s) : "–" },
-    ...(a.distance_m ? [{ label: "Vzdálenost", value: formatDistance(a.distance_m) }] : []),
-    ...(a.avg_speed ? [{ label: pace ? "Ø tempo" : "Ø rychlost", value: speed(a.avg_speed) }] : []),
-    ...(a.ascent_m ? [{ label: "Stoupání / klesání", value: `${Math.round(a.ascent_m)} / ${Math.round(a.descent_m ?? 0)} m` }] : []),
-    ...(a.avg_hr ? [{ label: "Ø / max TF", value: `${a.avg_hr} / ${a.max_hr ?? "–"} bpm` }] : []),
-    ...(a.avg_cadence ? [{ label: "Ø kadence", value: `${a.avg_cadence} ${pace ? "kroků/min" : "ot/min"}` }] : []),
-    ...(a.calories ? [{ label: "Kalorie", value: `${a.calories} kcal` }] : []),
+  const tiles: { label: string; value: string; icon: LucideIcon }[] = [
+    { label: "Celkový čas", value: a.elapsed_s != null ? formatDuration(a.elapsed_s) : "–", icon: Timer },
+    { label: "Čas v pohybu", value: a.moving_s != null ? formatDuration(a.moving_s) : "–", icon: Clock },
+    ...(a.distance_m ? [{ label: "Vzdálenost", value: formatDistance(a.distance_m), icon: Route }] : []),
+    ...(a.avg_speed ? [{ label: pace ? "Ø tempo" : "Ø rychlost", value: speed(a.avg_speed), icon: Gauge }] : []),
+    ...(a.ascent_m
+      ? [{ label: "Stoupání / klesání", value: `${Math.round(a.ascent_m)} / ${Math.round(a.descent_m ?? 0)} m`, icon: Mountain }]
+      : []),
+    ...(a.avg_hr ? [{ label: "Ø / max TF", value: `${a.avg_hr} / ${a.max_hr ?? "–"} bpm`, icon: HeartPulse }] : []),
+    ...(a.avg_cadence ? [{ label: "Ø kadence", value: `${a.avg_cadence} ${pace ? "kroků/min" : "ot/min"}`, icon: Footprints }] : []),
+    ...(a.calories ? [{ label: "Kalorie", value: `${a.calories} kcal`, icon: Flame }] : []),
     ...(a.te_aerobic != null
-      ? [{ label: "Training Effect (aerob. / anaerob.)", value: `${a.te_aerobic.toFixed(1)} / ${(a.te_anaerobic ?? 0).toFixed(1)}` }]
+      ? [{ label: "Training Effect (aerob. / anaerob.)", value: `${a.te_aerobic.toFixed(1)} / ${(a.te_anaerobic ?? 0).toFixed(1)}`, icon: Zap }]
       : []),
   ];
+  const category = activityCategory(a);
+  const catColor = categoryColor(category);
 
   const hasGct = laps.some((l) => l.avg_gct_ms);
 
@@ -154,11 +161,21 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <Link href={shared ? `${shared.base}/calendar` : "/activities"} className="text-muted-foreground text-sm hover:underline">
-          {shared ? "← Kalendář" : "← Aktivity"}
+      <div className="flex flex-col gap-2">
+        <Link
+          href={shared ? `${shared.base}/calendar` : "/activities"}
+          className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm transition-colors"
+        >
+          <ArrowLeft className="size-4" />
+          {shared ? "Kalendář" : "Aktivity"}
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">{a.name ?? activityLabel(a, sportLabel)}</h1>
+        <span
+          className="w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold"
+          style={{ color: catColor, background: `color-mix(in oklch, ${catColor} 16%, transparent)` }}
+        >
+          {categoryLabel(category)}
+        </span>
+        <h1 className="text-3xl font-bold tracking-tight">{a.name ?? activityLabel(a, sportLabel)}</h1>
         <p className="text-muted-foreground text-sm">
           {activityLabel(a, sportLabel)} · {formatLocalDateTime(a.start_time, a.timezone)}
           {extra?.devices.length ? ` · ${extra.devices.join(", ")}` : ""}
@@ -168,10 +185,7 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t) => (
-          <div key={t.label} className="rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">{t.label}</div>
-            <div className="text-lg font-semibold tabular-nums">{t.value}</div>
-          </div>
+          <StatTile key={t.label} label={t.label} value={t.value} icon={t.icon} />
         ))}
       </div>
 
@@ -193,24 +207,13 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border p-3">
-                <div className="text-muted-foreground text-xs">Zátěž</div>
-                <div className="text-lg font-semibold tabular-nums">{a.load_kg!.toLocaleString("cs-CZ")} kg</div>
-              </div>
-              <div className="rounded-lg border p-3">
-                <div className="text-muted-foreground text-xs">% tělesné váhy</div>
-                <div className="text-lg font-semibold tabular-nums">{ruck.pct != null ? `${Math.round(ruck.pct)} %` : "–"}</div>
-              </div>
-              <div className="rounded-lg border p-3">
-                <div className="text-muted-foreground text-xs">Zátěž × vzdálenost</div>
-                <div className="text-lg font-semibold tabular-nums">
-                  {ruck.kgKm != null ? `${Math.round(ruck.kgKm).toLocaleString("cs-CZ")} kg·km` : "–"}
-                </div>
-              </div>
-              <div className="rounded-lg border p-3">
-                <div className="text-muted-foreground text-xs">Energie (Pandolf)</div>
-                <div className="text-lg font-semibold tabular-nums">{ruck.kcal != null ? `${Math.round(ruck.kcal)} kcal` : "–"}</div>
-              </div>
+              <StatTile label="Zátěž" value={`${a.load_kg!.toLocaleString("cs-CZ")} kg`} />
+              <StatTile label="% tělesné váhy" value={ruck.pct != null ? `${Math.round(ruck.pct)} %` : "–"} />
+              <StatTile
+                label="Zátěž × vzdálenost"
+                value={ruck.kgKm != null ? `${Math.round(ruck.kgKm).toLocaleString("cs-CZ")} kg·km` : "–"}
+              />
+              <StatTile label="Energie (Pandolf)" value={ruck.kcal != null ? `${Math.round(ruck.kcal)} kcal` : "–"} />
             </div>
             <p className="text-muted-foreground text-xs">
               Terén: {terrain?.label ?? "nevyplněno (počítá se jako asfalt)"}. Pandolfova rovnice odhaduje výdej energie z
@@ -245,11 +248,7 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
             {hrMetrics.length > 0 && (
               <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3 lg:grid-cols-5">
                 {hrMetrics.map((m) => (
-                  <div key={m.label} className="rounded-lg border p-3" title={m.hint}>
-                    <div className="text-muted-foreground text-xs">{m.label}</div>
-                    <div className="text-lg font-semibold tabular-nums">{m.value}</div>
-                    <div className="text-muted-foreground text-[11px] leading-tight">{m.hint}</div>
-                  </div>
+                  <StatTile key={m.label} label={m.label} value={m.value} hint={m.hint} />
                 ))}
               </div>
             )}
@@ -280,10 +279,7 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
           <CardContent>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {efforts.map((e) => (
-                <div key={e.label} className="rounded-lg border p-3">
-                  <div className="text-muted-foreground text-xs">{e.label}</div>
-                  <div className="font-semibold tabular-nums">{e.value}</div>
-                </div>
+                <StatTile key={e.label} label={e.label} value={e.value} size="sm" />
               ))}
             </div>
           </CardContent>
@@ -312,7 +308,7 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
               </thead>
               <tbody>
                 {laps.map((l, i) => (
-                  <tr key={l.idx} className="border-t">
+                  <tr key={l.idx} className="hover:bg-muted/50 border-t transition-colors">
                     <td className="py-1 pr-3">{l.idx + 1}</td>
                     <td className="py-1 pr-3 text-right">{l.elapsed_s != null ? formatDuration(l.elapsed_s) : "–"}</td>
                     <td className="py-1 pr-3 text-right">{l.distance_m ? formatDistance(l.distance_m) : "–"}</td>

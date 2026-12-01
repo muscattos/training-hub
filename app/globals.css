@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -31,48 +31,51 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --radius: 0.75rem;
+  /* Light theme (opt-in via the toggle) */
+  --background: oklch(0.985 0.003 250);
+  --foreground: oklch(0.18 0.02 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.18 0.02 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.18 0.02 260);
+  --primary: oklch(0.56 0.16 142);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.006 250);
+  --secondary-foreground: oklch(0.22 0.02 260);
+  --muted: oklch(0.955 0.006 250);
+  --muted-foreground: oklch(0.5 0.02 260);
+  --accent: oklch(0.94 0.012 250);
+  --accent-foreground: oklch(0.22 0.02 260);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.9 0.008 250);
+  --input: oklch(0.9 0.008 250);
+  --ring: oklch(0.56 0.16 142);
+  --glow: oklch(0.56 0.16 142 / 10%);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-  }
+/* Dark sport theme: the default (set on <html> by the root layout). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.155 0.014 260);
+  --foreground: oklch(0.97 0.004 250);
+  --card: oklch(0.2 0.017 260);
+  --card-foreground: oklch(0.97 0.004 250);
+  --popover: oklch(0.22 0.018 260);
+  --popover-foreground: oklch(0.97 0.004 250);
+  --primary: oklch(0.89 0.2 128);
+  --primary-foreground: oklch(0.2 0.03 130);
+  --secondary: oklch(0.26 0.018 260);
+  --secondary-foreground: oklch(0.97 0.004 250);
+  --muted: oklch(0.25 0.016 260);
+  --muted-foreground: oklch(0.7 0.02 260);
+  --accent: oklch(0.28 0.02 260);
+  --accent-foreground: oklch(0.97 0.004 250);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.89 0.2 128);
+  --glow: oklch(0.89 0.2 128 / 9%);
 }
 
 @layer base {
@@ -81,6 +84,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: radial-gradient(60rem 28rem at 50% -12rem, var(--glow), transparent 70%);
+    background-repeat: no-repeat;
   }
 }
 
@@ -157,4 +162,33 @@
   order: -1;
   font-size: 12px;
   margin-bottom: 2px;
+}
+
+/* Dark map tiles: invert the OSM raster instead of using another (paid/keyed) tile provider. */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+[data-theme="dark"] .leaflet-container {
+  background: var(--card);
+}
+[data-theme="dark"] .leaflet-control-attribution {
+  background: color-mix(in oklch, var(--card) 80%, transparent);
+  color: var(--muted-foreground);
+}
+[data-theme="dark"] .leaflet-control-attribution a {
+  color: var(--foreground);
+}
+[data-theme="dark"] .leaflet-bar a {
+  background: var(--secondary);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+/* uPlot in the app palette */
+.uplot .u-select {
+  background: color-mix(in oklch, var(--primary) 18%, transparent);
+}
+.uplot .u-cursor-x,
+.uplot .u-cursor-y {
+  border-color: var(--muted-foreground);
 }

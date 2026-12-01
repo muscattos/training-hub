@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Eye } from "lucide-react";
+import { Brand } from "@/components/layout/brand";
+import { BottomNav, MainNav, type NavItem } from "@/components/layout/main-nav";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { requireShare } from "@/lib/share/resolve";
 
 // Secret link: keep it out of search engines and out of Referer headers.
@@ -12,26 +15,27 @@ export const metadata: Metadata = {
 export default async function SharedLayout({ children, params }: LayoutProps<"/s/[token]">) {
   const { token } = await params;
   const { base } = await requireShare(token);
+  const nav: NavItem[] = [
+    { href: base, label: "Přehled", icon: "overview", exact: true },
+    { href: `${base}/calendar`, label: "Kalendář", icon: "calendar" },
+  ];
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="bg-background/95 sticky top-0 z-10 border-b backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link href={base} className="font-semibold tracking-tight">
-            Training Hub
-          </Link>
-          <nav className="flex items-center gap-4 text-sm">
-            <Link href={base} className="hover:underline">
-              Přehled
-            </Link>
-            <Link href={`${base}/calendar`} className="hover:underline">
-              Kalendář
-            </Link>
-            <span className="text-muted-foreground hidden text-xs sm:inline">jen pro čtení</span>
-          </nav>
+      <header className="bg-background/80 sticky top-0 z-20 border-b backdrop-blur-lg">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2.5">
+          <Brand href={base} />
+          <MainNav items={nav} />
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground bg-muted hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs sm:flex">
+              <Eye className="size-3.5" /> jen pro čtení
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pb-10">{children}</main>
+      <BottomNav items={nav} />
     </div>
   );
 }
