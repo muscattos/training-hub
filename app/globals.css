@@ -369,3 +369,39 @@
   font-weight: 600;
   color: var(--muted-foreground);
 }
+
+/* Print / "Stáhnout PDF": always the light palette with the Hub accent, colours kept, no app chrome. */
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.18 0.02 260);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.18 0.02 260);
+    --primary: oklch(0.56 0.16 142);
+    --primary-foreground: oklch(0.99 0 0);
+    --secondary: oklch(0.95 0.006 250);
+    --secondary-foreground: oklch(0.22 0.02 260);
+    --muted: oklch(0.955 0.006 250);
+    --muted-foreground: oklch(0.45 0.02 260);
+    --accent: oklch(0.94 0.012 250);
+    --border: oklch(0.88 0.008 250);
+  }
+  html {
+    font-size: 11px; /* rem-based sizes shrink, so the long program fits on fewer pages */
+  }
+  html,
+  body {
+    background: #fff !important;
+    background-image: none !important;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+}

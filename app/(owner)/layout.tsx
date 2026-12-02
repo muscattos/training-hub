@@ -10,7 +10,7 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="bg-background/80 sticky top-0 z-20 border-b backdrop-blur-lg">
+      <header className="bg-background/80 sticky top-0 z-20 border-b backdrop-blur-lg print:hidden">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2.5">
           <Brand href="/" />
           <MainNav />
@@ -25,7 +25,7 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pb-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pb-10 print:max-w-none print:p-0">
         {check.status === "owner" && children}
         {check.status === "not_owner" && (
           <Notice title="Nemáš přístup">

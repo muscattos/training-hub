@@ -72,7 +72,7 @@ export function BottomNav({ items = OWNER_NAV }: { items?: NavItem[] }) {
   const isActive = useActive();
   return (
     <nav
-      className="bg-background/85 fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur-lg sm:hidden"
+      className="bg-background/85 fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur-lg sm:hidden print:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="mx-auto flex max-w-md justify-around">

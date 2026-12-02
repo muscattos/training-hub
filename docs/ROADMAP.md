@@ -84,8 +84,8 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 - [x] Štítek důkazů, varování brány kolene, varovné signály kolene zastaví jednotku, uložení do `workout_logs` / `set_logs`, rozpracovaná jednotka přežije zamčení telefonu
 
 **8c – Program jako dokument + PDF**
-- [ ] `/programs/[id]`: úvod, fáze, brány, týdny, jednotky, knihovna; obsah vlevo, akcentové barvy Hubu
-- [ ] Tiskové CSS a „Stáhnout PDF“ (tisk prohlížeče → Uložit jako PDF, bez nové závislosti)
+- [x] `/programs/[id]`: úvod, fáze, brány, týdny, jednotky, knihovna; obsah vlevo, akcentové barvy Hubu
+- [x] Tiskové CSS a „Stáhnout PDF“ (tisk prohlížeče → Uložit jako PDF, bez nové závislosti); reálný program ≈ 136 stran A4
 
 **8d – Napojení a vyhodnocení**
 - [x] Jednotky programu v kalendáři jako `planned_workouts` (source `program`), párování s Garminem jako dosud (přenese se při uložení nebo aktivaci verze; spárované jednotky staré verze zůstanou)

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ProgramImport } from "@/components/programs/program-import";
 import { UpcomingSessions } from "@/components/programs/upcoming-sessions";
 import { Button } from "@/components/ui/button";
@@ -57,9 +58,16 @@ export default async function ProgramsPage() {
       {programs.map((p) => (
         <Card key={p.id}>
           <CardHeader>
-            <CardTitle>{p.title}</CardTitle>
+            <CardTitle>
+              <Link href={`/programs/${encodeURIComponent(p.id)}`} className="hover:text-primary underline-offset-4 hover:underline">
+                {p.title}
+              </Link>
+            </CardTitle>
             <CardDescription>
-              {p.versions.length} {p.versions.length === 1 ? "verze" : p.versions.length < 5 ? "verze" : "verzí"}
+              {p.versions.length} {p.versions.length < 5 ? "verze" : "verzí"} ·{" "}
+              <Link href={`/programs/${encodeURIComponent(p.id)}`} className="text-primary">
+                Otevřít jako dokument / PDF
+              </Link>
             </CardDescription>
           </CardHeader>
           <CardContent>
