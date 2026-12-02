@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { PrintButton } from "@/components/programs/print-button";
+import { buttonVariants } from "@/components/ui/button";
 import { CATEGORY_LABELS, WEEK_TYPE_LABELS, structureDocument, type DocWeek } from "@/lib/programs/document";
 import type { ProgramDocument } from "@/lib/programs/document-db";
 import { KIND_LABELS } from "@/lib/programs/summary";
@@ -32,7 +33,7 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
   );
 }
 
-function WeekSection({ week, doc, exercises }: { week: DocWeek; doc: ProgramDocument; exercises: Map<string, Exercise> }) {
+function WeekSection({ week, doc, exercises, shared }: { week: DocWeek; doc: ProgramDocument; exercises: Map<string, Exercise>; shared: boolean }) {
   return (
     <section id={`tyden-${week.week_no}`} className="flex scroll-mt-20 flex-col gap-3 print:block print:space-y-3 print:break-before-page">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -58,12 +59,14 @@ function WeekSection({ week, doc, exercises }: { week: DocWeek; doc: ProgramDocu
               </div>
               <h4 className="font-semibold break-words">{s.title}</h4>
             </div>
-            <Link
-              href={`/programs/${encodeURIComponent(doc.programId)}/session/${encodeURIComponent(s.session_id)}`}
-              className="text-primary shrink-0 text-sm underline-offset-2 hover:underline print:hidden"
-            >
-              Trénovat →
-            </Link>
+            {!shared && (
+              <Link
+                href={`/programs/${encodeURIComponent(doc.programId)}/session/${encodeURIComponent(s.session_id)}`}
+                className="text-primary shrink-0 text-sm underline-offset-2 hover:underline print:hidden"
+              >
+                Trénovat →
+              </Link>
+            )}
           </div>
           {s.notes && <p className="text-muted-foreground mt-1 text-sm">{s.notes}</p>}
           {groupItems(s.items).map((b, bi) => (
@@ -186,7 +189,8 @@ function ExerciseEntry({ ex, alternatives, exercises }: { ex: Exercise; alternat
 }
 
 /** The whole program as one readable (and printable) document. */
-export function ProgramDocumentView({ doc }: { doc: ProgramDocument }) {
+/** `progressHref` links the progress page; `shared` hides owner-only links (training mode, program list). */
+export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc: ProgramDocument; progressHref: string; shared?: boolean }) {
   const s = structureDocument(doc);
   const { meta } = doc;
 
@@ -217,9 +221,11 @@ export function ProgramDocumentView({ doc }: { doc: ProgramDocument }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2 print:block print:space-y-2">
-        <Link href="/programs" className="text-muted-foreground flex items-center gap-1 text-sm print:hidden">
-          <ChevronLeft className="size-4" /> Programy
-        </Link>
+        {!shared && (
+          <Link href="/programs" className="text-muted-foreground flex items-center gap-1 text-sm print:hidden">
+            <ChevronLeft className="size-4" /> Programy
+          </Link>
+        )}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight break-words">{meta.title}</h1>
@@ -228,7 +234,12 @@ export function ProgramDocumentView({ doc }: { doc: ProgramDocument }) {
               {meta.target_date ? ` → ${longDay(meta.target_date)}` : ""} · verze {doc.versionNo}
             </p>
           </div>
-          <PrintButton />
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <Link href={progressHref} className={buttonVariants({ variant: "outline" })}>
+              Progrese a testy
+            </Link>
+            <PrintButton />
+          </div>
         </div>
       </div>
 
@@ -314,12 +325,12 @@ export function ProgramDocumentView({ doc }: { doc: ProgramDocument }) {
               </H2>
               {p.goal && <p className="-mt-3 text-sm">{p.goal}</p>}
               {p.weeks.map((w) => (
-                <WeekSection key={w.week_no} week={w} doc={doc} exercises={s.exercises} />
+                <WeekSection key={w.week_no} week={w} doc={doc} exercises={s.exercises} shared={shared} />
               ))}
             </section>
           ))}
           {s.orphanWeeks.map((w) => (
-            <WeekSection key={w.week_no} week={w} doc={doc} exercises={s.exercises} />
+            <WeekSection key={w.week_no} week={w} doc={doc} exercises={s.exercises} shared={shared} />
           ))}
 
           <section className="flex flex-col gap-4 print:block print:space-y-4 print:break-before-page">

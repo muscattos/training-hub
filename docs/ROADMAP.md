@@ -72,7 +72,7 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 
 **8a – Import a validace**
 - [x] Čtení všech listů .xlsx s čísly řádků, parser a validace podle schématu (`lib/programs`), unit testy na obou xlsx a na rozbitých variantách
-- [ ] DB migrace `20261202000000_programs.sql` (Jakub spustí v SQL Editoru)
+- [x] DB migrace `20261202000000_programs.sql` (Jakub spustí v SQL Editoru)
 - [x] Stránka Programy → Import: nahrát .xlsx, seznam chyb (list + řádek) a varování, náhled (fáze, týdny, počty), uložit jako novou verzi
 - [x] Seznam verzí programu, přepnutí aktivní verze
 
@@ -89,8 +89,8 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 
 **8d – Napojení a vyhodnocení**
 - [x] Jednotky programu v kalendáři jako `planned_workouts` (source `program`), párování s Garminem jako dosud (přenese se při uložení nebo aktivaci verze; spárované jednotky staré verze zůstanou)
-- [ ] Knihovna cviků `/exercises` (filtr kategorie, vybavení, štítek, fulltext)
-- [ ] Progrese cviku (e1RM, objem) a plnění plánu za týden
-- [ ] Testy (zápis výsledku, graf proti C1–C4) a stav bran G0–G3
-- [ ] Sdílený pohled pro strýce: program, plnění a testy (jen čtení)
+- [x] Knihovna cviků `/exercises` (filtr kategorie, vybavení, štítek, fulltext)
+- [x] Progrese cviku (e1RM, objem) a plnění plánu za týden
+- [x] Testy (zápis výsledku, graf proti C1–C4) a stav bran G0–G3
+- [x] Sdílený pohled pro strýce: program, plnění a testy (jen čtení)
 - **Hotovo, když:** `program-template.xlsx` se naimportuje bez chyb, rozbitý soubor ukáže chyby s listem a řádkem, na telefonu jde odcvičit celá jednotka bez horizontálního scrollu a PDF obsahuje všechny týdny a celou knihovnu.

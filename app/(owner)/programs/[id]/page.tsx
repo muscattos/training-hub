@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function ProgramPage({ params }: PageProps<"/programs/[id]">) {
   const { id } = await params;
-  const supabase = await createClient();
-  const doc = await loadProgramDocument(supabase, decodeURIComponent(id));
+  const programId = decodeURIComponent(id);
+  const doc = await loadProgramDocument(await createClient(), programId);
   if (!doc) notFound();
-  return <ProgramDocumentView doc={doc} />;
+  return <ProgramDocumentView doc={doc} progressHref={`/programs/${encodeURIComponent(programId)}/progress`} />;
 }

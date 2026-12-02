@@ -66,7 +66,15 @@ export default async function ProgramsPage() {
             <CardDescription>
               {p.versions.length} {p.versions.length < 5 ? "verze" : "verzí"} ·{" "}
               <Link href={`/programs/${encodeURIComponent(p.id)}`} className="text-primary">
-                Otevřít jako dokument / PDF
+                Dokument / PDF
+              </Link>{" "}
+              ·{" "}
+              <Link href={`/programs/${encodeURIComponent(p.id)}/progress`} className="text-primary">
+                Progrese a testy
+              </Link>{" "}
+              ·{" "}
+              <Link href="/exercises" className="text-primary">
+                Knihovna cviků
               </Link>
             </CardDescription>
           </CardHeader>
