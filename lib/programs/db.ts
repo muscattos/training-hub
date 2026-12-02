@@ -31,7 +31,7 @@ export async function loadPrograms(supabase: SupabaseClient): Promise<{ programs
   const { data, error } = await supabase
     .from("programs")
     .select(
-      "id, title, active_version_id, versions:program_versions(id, version_no, title, start_date, target_date, version_note, file_name, imported_at)",
+      "id, title, active_version_id, versions:program_versions!program_versions_program_id_fkey(id, version_no, title, start_date, target_date, version_note, file_name, imported_at)",
     )
     .order("title");
   if (error) return { programs: [], error: error.message };
