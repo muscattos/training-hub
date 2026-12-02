@@ -73,8 +73,8 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 **8a – Import a validace**
 - [x] Čtení všech listů .xlsx s čísly řádků, parser a validace podle schématu (`lib/programs`), unit testy na obou xlsx a na rozbitých variantách
 - [ ] DB migrace `20261202000000_programs.sql` (Jakub spustí v SQL Editoru)
-- [ ] Stránka Programy → Import: nahrát .xlsx, seznam chyb (list + řádek) a varování, náhled (fáze, týdny, počty), uložit jako novou verzi
-- [ ] Seznam verzí programu, přepnutí aktivní verze
+- [x] Stránka Programy → Import: nahrát .xlsx, seznam chyb (list + řádek) a varování, náhled (fáze, týdny, počty), uložit jako novou verzi
+- [x] Seznam verzí programu, přepnutí aktivní verze
 
 **8b – Tréninkový režim jednotky (mobil)**
 - [ ] `/programs/[id]/session/[sid]`: bloky, supersérie spojené, série se zaškrtávátkem a zápisem zátěže/opakování/RIR (předvyplněno plánem)

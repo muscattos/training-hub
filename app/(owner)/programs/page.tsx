@@ -1,0 +1,83 @@
+import { ProgramImport } from "@/components/programs/program-import";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { isMissingTable, loadPrograms } from "@/lib/programs/db";
+import { createClient } from "@/lib/supabase/server";
+import { activateVersion } from "./actions";
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("cs-CZ", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Prague" });
+
+export default async function ProgramsPage() {
+  const supabase = await createClient();
+  const { programs, error } = await loadPrograms(supabase);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Programy</h1>
+        <p className="text-muted-foreground text-sm">Silové a mobilní programy importované z Excelu.</p>
+      </div>
+
+      {error && (
+        <Card>
+          <CardContent className="text-sm">
+            {isMissingTable(error)
+              ? "Databáze ještě nemá tabulky programů. Spusť migraci supabase/migrations/20261202000000_programs.sql v Supabase → SQL Editor."
+              : `Programy se nepodařilo načíst: ${error}`}
+          </CardContent>
+        </Card>
+      )}
+
+      {programs.map((p) => (
+        <Card key={p.id}>
+          <CardHeader>
+            <CardTitle>{p.title}</CardTitle>
+            <CardDescription>
+              {p.versions.length} {p.versions.length === 1 ? "verze" : p.versions.length < 5 ? "verze" : "verzí"}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col divide-y text-sm">
+              {p.versions.map((v) => {
+                const active = v.id === p.active_version_id;
+                return (
+                  <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <div className="min-w-0">
+                      <span className="font-medium">Verze {v.version_no}</span>
+                      {active && (
+                        <span className="bg-primary/15 text-primary ml-2 rounded-full px-2 py-0.5 text-xs">aktivní</span>
+                      )}
+                      <div className="text-muted-foreground text-xs break-words">
+                        {when(v.imported_at)}
+                        {v.file_name ? ` · ${v.file_name}` : ""}
+                      </div>
+                    </div>
+                    {!active && (
+                      <form action={activateVersion}>
+                        <input type="hidden" name="programId" value={p.id} />
+                        <input type="hidden" name="versionId" value={v.id} />
+                        <Button type="submit" size="sm" variant="outline">
+                          Nastavit jako aktivní
+                        </Button>
+                      </form>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
+        </Card>
+      ))}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Import z Excelu</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ProgramImport />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
