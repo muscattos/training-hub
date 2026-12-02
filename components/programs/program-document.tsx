@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { PrintButton } from "@/components/programs/print-button";
+import { ExplainLayer } from "@/components/programs/explain-layer";
 import { buttonVariants } from "@/components/ui/button";
 import { CATEGORY_LABELS, WEEK_TYPE_LABELS, structureDocument, type DocWeek } from "@/lib/programs/document";
 import type { ProgramDocument } from "@/lib/programs/document-db";
+import { pragueToday } from "@/lib/overview/queries";
 import { KIND_LABELS } from "@/lib/programs/summary";
 import type { Exercise } from "@/lib/programs/types";
 import { BLOCK_LABELS, formatClock, groupItems } from "@/lib/programs/workout";
@@ -20,9 +21,18 @@ const EVIDENCE_TONE: Record<string, string> = {
 const longDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric", year: "numeric" });
 const shortDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric" });
 const exAnchor = (id: string) => `cvik-${id}`;
+// Tappable value: dotted underline, opens an explanation (see ExplainLayer).
+const tap = "cursor-pointer underline decoration-dotted decoration-1 underline-offset-4 hover:decoration-solid";
 
-function Chip({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn("bg-secondary inline-block rounded-full px-2 py-0.5 text-xs whitespace-nowrap", className)}>{children}</span>;
+function Chip({ children, className, explain }: { children: React.ReactNode; className?: string; explain?: string }) {
+  const cls = cn("bg-secondary inline-block rounded-full px-2 py-0.5 text-xs whitespace-nowrap", className);
+  return explain ? (
+    <button type="button" data-explain={explain} className={cn(cls, "hover:ring-primary/50 cursor-pointer hover:ring-1")}>
+      {children}
+    </button>
+  ) : (
+    <span className={cls}>{children}</span>
+  );
 }
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
@@ -39,7 +49,7 @@ function WeekSection({ week, doc, exercises, shared }: { week: DocWeek; doc: Pro
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h3 className="text-lg font-semibold">Týden {week.week_no}</h3>
         <span className="text-muted-foreground text-sm">od {longDay(week.start_date)}</span>
-        <Chip className={week.type === "build" ? "" : "bg-primary/15 text-primary"}>{WEEK_TYPE_LABELS[week.type] ?? week.type}</Chip>
+        <Chip explain={`week:${week.type}`} className={week.type === "build" ? "" : "bg-primary/15 text-primary"}>{WEEK_TYPE_LABELS[week.type] ?? week.type}</Chip>
       </div>
       {(week.focus || week.ruck_plan || week.notes) && (
         <div className="text-sm">
@@ -53,9 +63,19 @@ function WeekSection({ week, doc, exercises, shared }: { week: DocWeek; doc: Pro
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-muted-foreground text-xs">
-                {s.day} {shortDay(s.date)} · {KIND_LABELS[s.kind] ?? s.kind}
+                {s.day} {shortDay(s.date)} ·{" "}
+                <button type="button" data-explain={`kind:${s.kind}`} className={tap}>
+                  {KIND_LABELS[s.kind] ?? s.kind}
+                </button>
                 {s.duration_min ? ` · ${s.duration_min} min` : ""}
-                {s.gate_required ? ` · brána ${s.gate_required}` : ""}
+                {s.gate_required && (
+                  <>
+                    {" · "}
+                    <a href={`#brana-${s.gate_required}`} data-explain={`gate:${s.gate_required}`} className={tap}>
+                      brána {s.gate_required}
+                    </a>
+                  </>
+                )}
               </div>
               <h4 className="font-semibold break-words">{s.title}</h4>
             </div>
@@ -71,25 +91,43 @@ function WeekSection({ week, doc, exercises, shared }: { week: DocWeek; doc: Pro
           {s.notes && <p className="text-muted-foreground mt-1 text-sm">{s.notes}</p>}
           {groupItems(s.items).map((b, bi) => (
             <div key={bi} className="mt-3">
-              <div className="text-muted-foreground mb-1 text-[11px] font-semibold tracking-wider uppercase">{BLOCK_LABELS[b.block] ?? b.block}</div>
+              <button
+                type="button"
+                data-explain={`block:${b.block}`}
+                className={cn("text-muted-foreground mb-1 block text-[11px] font-semibold tracking-wider uppercase", tap)}
+              >
+                {BLOCK_LABELS[b.block] ?? b.block}
+              </button>
               <ol className="flex flex-col gap-1.5">
                 {b.groups.map((g, gi) => (
                   <li key={gi} className={cn("flex flex-col gap-1.5", g.superset && "border-primary/60 border-l-2 pl-2")}>
                     {g.items.map((it) => (
                       <div key={it.item_order} className="text-sm">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                          {g.superset && <span className="text-primary text-xs font-semibold">{g.superset}</span>}
-                          <a href={`#${exAnchor(it.exercise_id)}`} className="font-medium underline-offset-2 hover:underline">
+                          {g.superset && (
+                            <button type="button" data-explain={`superset:${g.superset}`} className="text-primary cursor-pointer text-xs font-semibold">
+                              {g.superset}
+                            </button>
+                          )}
+                          <a href={`#${exAnchor(it.exercise_id)}`} data-explain={`ex:${it.exercise_id}`} className={cn("font-medium", tap)}>
                             {exercises.get(it.exercise_id)?.name_cs ?? it.exercise_id}
                           </a>
-                          <span className="tabular-nums">
+                          <button type="button" data-explain={`reps:${it.reps}:${it.sets}`} className={cn("tabular-nums", tap)}>
                             {it.sets} × {it.reps}
-                            {it.side === "each" && !/strana/i.test(it.reps) ? " / strana" : ""}
-                          </span>
-                          {it.load && <Chip>{it.load}</Chip>}
-                          {it.tempo && <Chip>tempo {it.tempo}</Chip>}
-                          {it.rest_s ? <Chip>pauza {formatClock(it.rest_s)}</Chip> : null}
-                          {it.evidence && <Chip className={EVIDENCE_TONE[it.evidence]}>{it.evidence}</Chip>}
+                          </button>
+                          {it.side !== "both" && !/strana/i.test(it.reps) && (
+                            <button type="button" data-explain={`side:${it.side}`} className={cn("text-muted-foreground", tap)}>
+                              {it.side === "each" ? "/ strana" : it.side === "left" ? "levá" : "pravá"}
+                            </button>
+                          )}
+                          {it.load && <Chip explain={`load:${it.load}`}>{it.load}</Chip>}
+                          {it.tempo && <Chip explain={`tempo:${it.tempo}`}>tempo {it.tempo}</Chip>}
+                          {it.rest_s ? <Chip explain={`rest:${it.rest_s}`}>pauza {formatClock(it.rest_s)}</Chip> : null}
+                          {it.evidence && (
+                            <Chip explain={`evidence:${it.evidence}`} className={EVIDENCE_TONE[it.evidence]}>
+                              {it.evidence}
+                            </Chip>
+                          )}
                         </div>
                         {it.note && <p className="text-muted-foreground text-xs">{it.note}</p>}
                       </div>
@@ -119,7 +157,7 @@ function ExerciseEntry({ ex, alternatives, exercises }: { ex: Exercise; alternat
   const alts = alternatives.get(ex.exercise_id) ?? [];
   return (
     <article id={exAnchor(ex.exercise_id)} className="bg-card scroll-mt-20 rounded-2xl border p-4 text-sm break-inside-avoid">
-      <h4 className="font-semibold">
+      <h4 className="font-semibold" data-explain-title={ex.name_cs}>
         {ex.name_cs}
         {ex.name_en && <span className="text-muted-foreground font-normal"> · {ex.name_en}</span>}
       </h4>
@@ -150,12 +188,12 @@ function ExerciseEntry({ ex, alternatives, exercises }: { ex: Exercise; alternat
           <p>
             {ex.regression_id && (
               <>
-                Lehčí: <a className="underline" href={`#${exAnchor(ex.regression_id)}`}>{name(ex.regression_id)}</a>.{" "}
+                Lehčí: <a className="underline" data-explain={`ex:${ex.regression_id}`} href={`#${exAnchor(ex.regression_id)}`}>{name(ex.regression_id)}</a>.{" "}
               </>
             )}
             {ex.progression_id && (
               <>
-                Těžší: <a className="underline" href={`#${exAnchor(ex.progression_id)}`}>{name(ex.progression_id)}</a>.
+                Těžší: <a className="underline" data-explain={`ex:${ex.progression_id}`} href={`#${exAnchor(ex.progression_id)}`}>{name(ex.progression_id)}</a>.
               </>
             )}
           </p>
@@ -166,7 +204,7 @@ function ExerciseEntry({ ex, alternatives, exercises }: { ex: Exercise; alternat
             <ol className="list-decimal pl-5">
               {alts.map((a) => (
                 <li key={a.rank}>
-                  <a className="underline-offset-2 hover:underline" href={`#${exAnchor(a.alt_exercise_id)}`}>
+                  <a className={tap} data-explain={`ex:${a.alt_exercise_id}`} href={`#${exAnchor(a.alt_exercise_id)}`}>
                     {name(a.alt_exercise_id)}
                   </a>
                   {[a.equipment, a.when].filter(Boolean).length > 0 && (
@@ -188,11 +226,14 @@ function ExerciseEntry({ ex, alternatives, exercises }: { ex: Exercise; alternat
   );
 }
 
-/** The whole program as one readable (and printable) document. */
-/** `progressHref` links the progress page; `shared` hides owner-only links (training mode, program list). */
+/**
+ * The whole program as one readable online document. Tapping an exercise, a value or a tag opens an explanation.
+ * `progressHref` links the progress page; `shared` hides owner-only links (training mode, program list). */
 export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc: ProgramDocument; progressHref: string; shared?: boolean }) {
   const s = structureDocument(doc);
   const { meta } = doc;
+  const today = pragueToday();
+  const current = [...doc.weeks].reverse().find((w) => w.start_date <= today);
 
   const toc = (
     <nav className="flex flex-col gap-0.5 text-sm">
@@ -219,6 +260,7 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
   );
 
   return (
+    <ExplainLayer>
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2 print:block print:space-y-2">
         {!shared && (
@@ -235,13 +277,21 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 print:hidden">
+            {current && (
+              <a href={`#tyden-${current.week_no}`} className={buttonVariants({ variant: "default" })}>
+                Tento týden ({current.week_no})
+              </a>
+            )}
             <Link href={progressHref} className={buttonVariants({ variant: "outline" })}>
               Progrese a testy
             </Link>
-            <PrintButton />
           </div>
         </div>
       </div>
+
+      <p className="bg-primary/10 rounded-xl px-3 py-2 text-sm print:hidden">
+        Klepni na cvik, opakování, zátěž, tempo, pauzu nebo štítek a zobrazí se vysvětlení. Tečkovaně podtržené věci jdou otevřít.
+      </p>
 
       <details className="rounded-2xl border p-3 lg:hidden print:hidden">
         <summary className="cursor-pointer font-medium">Obsah</summary>
@@ -281,8 +331,8 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
           <section className="flex flex-col gap-3 print:block print:space-y-3">
             <H2 id="brany">Brány</H2>
             {doc.gates.map((g) => (
-              <div key={g.gate_id} className="rounded-xl border p-3 text-sm break-inside-avoid">
-                <div className="flex items-center gap-2">
+              <div key={g.gate_id} id={`brana-${g.gate_id}`} className="scroll-mt-20 rounded-xl border p-3 text-sm break-inside-avoid">
+                <div className="flex items-center gap-2" data-explain-title={`Brána ${g.gate_id}`}>
                   <Chip className="bg-primary/15 text-primary font-semibold">{g.gate_id}</Chip>
                   {g.evidence && <span className="text-muted-foreground text-xs">{g.evidence}</span>}
                 </div>
@@ -308,9 +358,13 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
                   {t.protocol && <p className="text-muted-foreground">{t.protocol}</p>}
                   <div className="mt-1 flex flex-wrap gap-1.5 tabular-nums">
                     {(["target_c1", "target_c2", "target_c3", "target_c4"] as const).map((k, i) =>
-                      t[k] !== null ? <Chip key={k}>C{i + 1}: {t[k]}</Chip> : null,
+                      t[k] !== null ? (
+                        <Chip key={k} explain="targets">
+                          C{i + 1}: {t[k]}
+                        </Chip>
+                      ) : null,
                     )}
-                    {t.norm_spec_l1 !== null && <Chip className="bg-primary/15 text-primary">norma L1: {t.norm_spec_l1}</Chip>}
+                    {t.norm_spec_l1 !== null && <Chip explain="targets" className="bg-primary/15 text-primary">norma L1: {t.norm_spec_l1}</Chip>}
                     {t.norm_annual !== null && <Chip>roční: {t.norm_annual}</Chip>}
                   </div>
                 </div>
@@ -364,5 +418,6 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
         </div>
       </div>
     </div>
+    </ExplainLayer>
   );
 }
