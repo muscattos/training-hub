@@ -16,7 +16,14 @@ export default async function ProgramsPage() {
   const supabase = await createClient();
   const { programs, error } = await loadPrograms(supabase);
   const today = pragueToday();
-  const upcoming = error ? [] : await loadSessionsBetween(supabase, today, addDays(today, 6)).catch(() => []);
+  let upcoming = error ? [] : await loadSessionsBetween(supabase, today, addDays(today, 6)).catch(() => []);
+  // Nothing this week (e.g. before the program starts): show the next few days that have sessions.
+  const nextOnly = !error && upcoming.length === 0;
+  if (nextOnly) {
+    const later = await loadSessionsBetween(supabase, today, addDays(today, 60)).catch(() => []);
+    const days = [...new Set(later.map((s) => s.date))].slice(0, 3);
+    upcoming = later.filter((s) => days.includes(s.date));
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,7 +45,7 @@ export default async function ProgramsPage() {
       {upcoming.length > 0 && (
         <Card id="dnes">
           <CardHeader>
-            <CardTitle>Tento týden</CardTitle>
+            <CardTitle>{nextOnly ? "Nejbližší jednotky" : "Tento týden"}</CardTitle>
             <CardDescription>Klepni na jednotku a otevře se tréninkový režim.</CardDescription>
           </CardHeader>
           <CardContent>
