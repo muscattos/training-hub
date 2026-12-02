@@ -87,7 +87,7 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 - [ ] Tiskové CSS a „Stáhnout PDF“ (tisk prohlížeče → Uložit jako PDF, bez nové závislosti)
 
 **8d – Napojení a vyhodnocení**
-- [ ] Jednotky programu v kalendáři jako `planned_workouts` (source `program`), párování s Garminem jako dosud
+- [x] Jednotky programu v kalendáři jako `planned_workouts` (source `program`), párování s Garminem jako dosud (přenese se při uložení nebo aktivaci verze; spárované jednotky staré verze zůstanou)
 - [ ] Knihovna cviků `/exercises` (filtr kategorie, vybavení, štítek, fulltext)
 - [ ] Progrese cviku (e1RM, objem) a plnění plánu za týden
 - [ ] Testy (zápis výsledku, graf proti C1–C4) a stav bran G0–G3

@@ -75,7 +75,11 @@ export function ProgramImport() {
       {state?.stage === "error" && <p className="text-destructive text-sm">{state.message}</p>}
       {state?.stage === "done" && (
         <p className="text-sm text-emerald-600 dark:text-emerald-400">
-          Uloženo: {state.title}, verze {state.versionNo}. Je teď aktivní.
+          Uloženo: {state.title}, verze {state.versionNo}. Je teď aktivní
+          {state.calendar !== null ? ` a ${state.calendar} jednotek je v kalendáři.` : "."}
+          {state.calendarError && (
+            <span className="text-destructive block">Do kalendáře se nepřenesla: {state.calendarError}</span>
+          )}
         </p>
       )}
 

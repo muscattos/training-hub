@@ -53,15 +53,13 @@ export default async function ProgramsPage() {
                         {v.file_name ? ` · ${v.file_name}` : ""}
                       </div>
                     </div>
-                    {!active && (
-                      <form action={activateVersion}>
-                        <input type="hidden" name="programId" value={p.id} />
-                        <input type="hidden" name="versionId" value={v.id} />
-                        <Button type="submit" size="sm" variant="outline">
-                          Nastavit jako aktivní
-                        </Button>
-                      </form>
-                    )}
+                    <form action={activateVersion}>
+                      <input type="hidden" name="programId" value={p.id} />
+                      <input type="hidden" name="versionId" value={v.id} />
+                      <Button type="submit" size="sm" variant="outline">
+                        {active ? "Znovu přenést do kalendáře" : "Nastavit jako aktivní"}
+                      </Button>
+                    </form>
                   </li>
                 );
               })}

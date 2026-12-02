@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { pairPlans } from "@/lib/plan/pairing-db";
 import type { ProgramData } from "./types";
 
 const CHUNK = 500;
@@ -124,4 +125,70 @@ export async function setActiveVersion(supabase: SupabaseClient, programId: stri
   if (!data) throw new Error("Verze nepatří k programu.");
   const { error } = await supabase.from("programs").update({ active_version_id: versionId }).eq("id", programId);
   if (error) throw new Error(error.message);
+}
+
+/** Calendar sport key (ACTIVITY_TYPES) for a session kind, so pairing with Garmin works as for other plans. */
+export function sportForKind(kind: string): "rucking" | "strength" {
+  return kind === "ruck" ? "rucking" : "strength";
+}
+
+/**
+ * Put the sessions of `versionId` into planned_workouts (source "program").
+ * Rows from older versions of the program are replaced, except those already paired with a recorded
+ * activity: those stay, and their session is not added again.
+ */
+export async function syncProgramToCalendar(
+  supabase: SupabaseClient,
+  programId: string,
+  versionId: string,
+): Promise<{ inserted: number; kept: number }> {
+  const { data: versions, error: vErr } = await supabase.from("program_versions").select("id").eq("program_id", programId);
+  if (vErr) throw new Error(vErr.message);
+  const versionIds = (versions ?? []).map((v) => v.id as string);
+
+  const { data: existing, error: eErr } = await supabase
+    .from("planned_workouts")
+    .select("id, program_session_id")
+    .eq("source", "program")
+    .in("program_version_id", versionIds);
+  if (eErr) throw new Error(eErr.message);
+  const ids = (existing ?? []).map((r) => r.id as string);
+
+  const paired = new Set<string>();
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const { data } = await supabase.from("activities").select("planned_workout_id").in("planned_workout_id", ids.slice(i, i + CHUNK));
+    for (const a of data ?? []) paired.add(a.planned_workout_id as string);
+  }
+  const keptSessions = new Set((existing ?? []).filter((r) => paired.has(r.id)).map((r) => r.program_session_id as string));
+  const toDelete = ids.filter((id) => !paired.has(id));
+  for (let i = 0; i < toDelete.length; i += CHUNK) {
+    const { error } = await supabase.from("planned_workouts").delete().in("id", toDelete.slice(i, i + CHUNK));
+    if (error) throw new Error(error.message);
+  }
+
+  const { data: sessions, error: sErr } = await supabase
+    .from("program_sessions")
+    .select("session_id, date, kind, title, duration_min, notes")
+    .eq("version_id", versionId);
+  if (sErr) throw new Error(sErr.message);
+  const rows = (sessions ?? [])
+    .filter((s) => !keptSessions.has(s.session_id))
+    .map((s) => ({
+      date: s.date,
+      sport: sportForKind(s.kind),
+      title: s.title,
+      description: s.notes,
+      planned_duration_s: s.duration_min ? s.duration_min * 60 : null,
+      source: "program",
+      program_version_id: versionId,
+      program_session_id: s.session_id,
+    }));
+  const newIds: string[] = [];
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const { data, error } = await supabase.from("planned_workouts").insert(rows.slice(i, i + CHUNK)).select("id");
+    if (error) throw new Error(error.message);
+    newIds.push(...(data ?? []).map((r) => r.id as string));
+  }
+  await pairPlans(supabase, newIds);
+  return { inserted: rows.length, kept: keptSessions.size };
 }
