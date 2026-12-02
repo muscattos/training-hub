@@ -66,3 +66,30 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] Tmavé sportovní téma (výchozí) s přepínačem světlé/tmavé, navigace s ikonami, spodní lišta na mobilu, dlaždice s ikonami
 - [x] Detail tréninku: klik na kolo zvýrazní úsek, výběr v grafu ukáže průměry úseku, klik na mapu posune kurzor, mapa podle tepových zón, vypínání grafů
 - [x] Přehled a aktivity: rozpad a proklik týdne u objemu (do kalendáře), přepínač období zátěže 30/90/180 dní, hledání, filtry a řazení aktivit
+
+## Fáze 8 – Programy (silový plán Projektu 102)
+Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SCHEMA.md`](PROGRAM-DATA-SCHEMA.md), vzorové soubory `fixtures/program-template.xlsx` a `fixtures/program-102-v2.1.xlsx`. (Specifikace mluví o „Fázi 7“, ta už je obsazená vizuálem, proto Fáze 8.)
+
+**8a – Import a validace**
+- [x] Čtení všech listů .xlsx s čísly řádků, parser a validace podle schématu (`lib/programs`), unit testy na obou xlsx a na rozbitých variantách
+- [ ] DB migrace `20261202000000_programs.sql` (Jakub spustí v SQL Editoru)
+- [ ] Stránka Programy → Import: nahrát .xlsx, seznam chyb (list + řádek) a varování, náhled (fáze, týdny, počty), uložit jako novou verzi
+- [ ] Seznam verzí programu, přepnutí aktivní verze
+
+**8b – Tréninkový režim jednotky (mobil)**
+- [ ] `/programs/[id]/session/[sid]`: bloky, supersérie spojené, série se zaškrtávátkem a zápisem zátěže/opakování/RIR (předvyplněno plánem)
+- [ ] Odpočet pauzy po odškrtnutí série (±15 s, zvuk a vibrace)
+- [ ] Detail cviku (co, k čemu, provedení, chyby, koleno, video) a „Vyměnit“ s 5 alternativami (výměna jen do záznamu)
+- [ ] Štítek důkazů, varování brány kolene, uložení do `workout_logs` / `set_logs`, rozpracovaná jednotka přežije zamčení telefonu
+
+**8c – Program jako dokument + PDF**
+- [ ] `/programs/[id]`: úvod, fáze, brány, týdny, jednotky, knihovna; obsah vlevo, akcentové barvy Hubu
+- [ ] Tiskové CSS a „Stáhnout PDF“ (tisk prohlížeče → Uložit jako PDF, bez nové závislosti)
+
+**8d – Napojení a vyhodnocení**
+- [ ] Jednotky programu v kalendáři jako `planned_workouts` (source `program`), párování s Garminem jako dosud
+- [ ] Knihovna cviků `/exercises` (filtr kategorie, vybavení, štítek, fulltext)
+- [ ] Progrese cviku (e1RM, objem) a plnění plánu za týden
+- [ ] Testy (zápis výsledku, graf proti C1–C4) a stav bran G0–G3
+- [ ] Sdílený pohled pro strýce: program, plnění a testy (jen čtení)
+- **Hotovo, když:** `program-template.xlsx` se naimportuje bez chyb, rozbitý soubor ukáže chyby s listem a řádkem, na telefonu jde odcvičit celá jednotka bez horizontálního scrollu a PDF obsahuje všechny týdny a celou knihovnu.

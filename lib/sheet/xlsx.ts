@@ -3,7 +3,7 @@ import { unzip } from "@/lib/zip/unzip";
 
 /**
  * Minimal .xlsx support without a dependency (the maintained SheetJS build is not on npm):
- * read the cell values of one worksheet, and write a one-sheet workbook for the template.
+ * read the cell values of the worksheets, and write a one-sheet workbook for the template.
  * Numbers come back as numbers (dates are Excel serial days), strings as strings.
  */
 export type Cell = string | number | null;
@@ -38,8 +38,14 @@ function resolvePath(target: string): string {
   return t.startsWith("xl/") ? t : `xl/${t}`;
 }
 
-/** Rows of the sheet named `preferredSheet` (case-insensitive), else the first sheet. */
-export function readXlsxRows(bytes: Uint8Array, preferredSheet = "Plan"): Cell[][] {
+export type SheetRow = { rowNo: number; cells: Cell[] };
+export type Sheet = { name: string; rows: SheetRow[] };
+
+/**
+ * Every worksheet of the workbook, in workbook order. Empty rows are dropped, but each kept row
+ * carries its 1-based Excel row number so validation errors can point at "list X, řádek N".
+ */
+export function readXlsxSheets(bytes: Uint8Array): Sheet[] {
   const files = new Map(unzip(bytes).map((e) => [e.name, e.data]));
   const read = (name: string) => {
     const d = files.get(name);
@@ -54,19 +60,29 @@ export function readXlsxRows(bytes: Uint8Array, preferredSheet = "Plan"): Cell[]
     rid: m[0].match(/r:id="([^"]*)"/)?.[1] ?? "",
   }));
   if (!sheets.length) throw new Error("Sešit neobsahuje žádný list.");
-  const sheet = sheets.find((s) => s.name.toLowerCase() === preferredSheet.toLowerCase()) ?? sheets[0];
-  const relTag = [...rels.matchAll(/<Relationship\b[^>]*>/g)].map((m) => m[0]).find((r) => r.includes(`Id="${sheet.rid}"`));
-  const target = relTag?.match(/Target="([^"]*)"/)?.[1];
-  const sheetXml = target ? read(resolvePath(target)) : null;
-  if (!sheetXml) throw new Error("List se nepodařilo načíst.");
+  const relTags = [...rels.matchAll(/<Relationship\b[^>]*>/g)].map((m) => m[0]);
 
   const sharedXml = read("xl/sharedStrings.xml");
   const shared = sharedXml ? [...sharedXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => textOf(m[1])) : [];
 
-  const rows: Cell[][] = [];
-  for (const rowMatch of sheetXml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+  return sheets.map((sheet) => {
+    const relTag = relTags.find((r) => r.includes(`Id="${sheet.rid}"`));
+    const target = relTag?.match(/Target="([^"]*)"/)?.[1];
+    const sheetXml = target ? read(resolvePath(target)) : null;
+    if (!sheetXml) throw new Error(`List „${sheet.name}“ se nepodařilo načíst.`);
+    return { name: sheet.name, rows: parseSheetRows(sheetXml, shared) };
+  });
+}
+
+function parseSheetRows(sheetXml: string, shared: string[]): SheetRow[] {
+  const rows: SheetRow[] = [];
+  let lastRowNo = 0;
+  for (const rowMatch of sheetXml.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>|<row\b([^>]*)\/>/g)) {
+    const rowAttrs = rowMatch[1] ?? rowMatch[3] ?? "";
+    const rowNo = Number(rowAttrs.match(/\br="(\d+)"/)?.[1] ?? lastRowNo + 1);
+    lastRowNo = rowNo;
     const row: Cell[] = [];
-    for (const c of rowMatch[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+    for (const c of (rowMatch[2] ?? "").matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const attrs = c[1];
       const inner = c[2] ?? "";
       const ref = attrs.match(/r="([A-Z]+\d+)"/)?.[1];
@@ -82,9 +98,16 @@ export function readXlsxRows(bytes: Uint8Array, preferredSheet = "Plan"): Cell[]
       while (row.length < idx) row.push(null);
       row[idx] = value;
     }
-    rows.push(row);
+    if (row.some((c) => c !== null && String(c).trim() !== "")) rows.push({ rowNo, cells: row });
   }
-  return rows.filter((r) => r.some((c) => c !== null && String(c).trim() !== ""));
+  return rows;
+}
+
+/** Rows of the sheet named `preferredSheet` (case-insensitive), else the first sheet. */
+export function readXlsxRows(bytes: Uint8Array, preferredSheet = "Plan"): Cell[][] {
+  const sheets = readXlsxSheets(bytes);
+  const sheet = sheets.find((s) => s.name.toLowerCase() === preferredSheet.toLowerCase()) ?? sheets[0];
+  return sheet.rows.map((r) => r.cells);
 }
 
 /** Excel serial day (1900 system) → YYYY-MM-DD. */
