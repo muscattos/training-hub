@@ -9,6 +9,8 @@
 --   Garmin pairing keeps working as before.
 --
 -- The owner reads and writes through RLS. Share pages read with the service role (no writes).
+-- The editor's "destructive operations" warning refers to the "drop … if exists" lines: they only let the
+-- script run twice and replace the source check on planned_workouts with a wider one. No data is deleted.
 -- Safe to run twice: everything is "if not exists" / "drop … if exists". Runs in one transaction.
 
 begin;
@@ -253,23 +255,125 @@ drop trigger if exists workout_logs_updated_at on public.workout_logs;
 create trigger workout_logs_updated_at before update on public.workout_logs
   for each row execute function public.set_updated_at();
 
-do $$
-declare t text;
-begin
-  foreach t in array array[
-    'programs', 'program_versions', 'program_phases', 'program_weeks', 'program_sessions',
-    'program_session_items', 'program_exercises', 'program_exercise_alternatives', 'program_tests',
-    'program_gates', 'program_sources', 'workout_logs', 'set_logs', 'test_results', 'gate_status'
-  ] loop
-    execute format('alter table public.%I enable row level security', t);
-    execute format('drop policy if exists "owner full access" on public.%I', t);
-    execute format(
-      'create policy "owner full access" on public.%I for all to authenticated '
-      'using ((select public.is_owner())) with check ((select public.is_owner()))', t);
-    execute format('revoke all on public.%I from anon', t);
-    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
-    -- Share pages run on the server with the service role and only read.
-    execute format('grant select on public.%I to service_role', t);
-  end loop;
-end $$;
+-- Written out per table (not a loop) so the Supabase SQL Editor sees that RLS is enabled.
+
+alter table public.programs enable row level security;
+drop policy if exists "owner full access" on public.programs;
+create policy "owner full access" on public.programs for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.programs from anon;
+grant select, insert, update, delete on public.programs to authenticated;
+grant select on public.programs to service_role;
+
+alter table public.program_versions enable row level security;
+drop policy if exists "owner full access" on public.program_versions;
+create policy "owner full access" on public.program_versions for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_versions from anon;
+grant select, insert, update, delete on public.program_versions to authenticated;
+grant select on public.program_versions to service_role;
+
+alter table public.program_phases enable row level security;
+drop policy if exists "owner full access" on public.program_phases;
+create policy "owner full access" on public.program_phases for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_phases from anon;
+grant select, insert, update, delete on public.program_phases to authenticated;
+grant select on public.program_phases to service_role;
+
+alter table public.program_weeks enable row level security;
+drop policy if exists "owner full access" on public.program_weeks;
+create policy "owner full access" on public.program_weeks for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_weeks from anon;
+grant select, insert, update, delete on public.program_weeks to authenticated;
+grant select on public.program_weeks to service_role;
+
+alter table public.program_sessions enable row level security;
+drop policy if exists "owner full access" on public.program_sessions;
+create policy "owner full access" on public.program_sessions for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_sessions from anon;
+grant select, insert, update, delete on public.program_sessions to authenticated;
+grant select on public.program_sessions to service_role;
+
+alter table public.program_session_items enable row level security;
+drop policy if exists "owner full access" on public.program_session_items;
+create policy "owner full access" on public.program_session_items for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_session_items from anon;
+grant select, insert, update, delete on public.program_session_items to authenticated;
+grant select on public.program_session_items to service_role;
+
+alter table public.program_exercises enable row level security;
+drop policy if exists "owner full access" on public.program_exercises;
+create policy "owner full access" on public.program_exercises for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_exercises from anon;
+grant select, insert, update, delete on public.program_exercises to authenticated;
+grant select on public.program_exercises to service_role;
+
+alter table public.program_exercise_alternatives enable row level security;
+drop policy if exists "owner full access" on public.program_exercise_alternatives;
+create policy "owner full access" on public.program_exercise_alternatives for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_exercise_alternatives from anon;
+grant select, insert, update, delete on public.program_exercise_alternatives to authenticated;
+grant select on public.program_exercise_alternatives to service_role;
+
+alter table public.program_tests enable row level security;
+drop policy if exists "owner full access" on public.program_tests;
+create policy "owner full access" on public.program_tests for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_tests from anon;
+grant select, insert, update, delete on public.program_tests to authenticated;
+grant select on public.program_tests to service_role;
+
+alter table public.program_gates enable row level security;
+drop policy if exists "owner full access" on public.program_gates;
+create policy "owner full access" on public.program_gates for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_gates from anon;
+grant select, insert, update, delete on public.program_gates to authenticated;
+grant select on public.program_gates to service_role;
+
+alter table public.program_sources enable row level security;
+drop policy if exists "owner full access" on public.program_sources;
+create policy "owner full access" on public.program_sources for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.program_sources from anon;
+grant select, insert, update, delete on public.program_sources to authenticated;
+grant select on public.program_sources to service_role;
+
+alter table public.workout_logs enable row level security;
+drop policy if exists "owner full access" on public.workout_logs;
+create policy "owner full access" on public.workout_logs for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.workout_logs from anon;
+grant select, insert, update, delete on public.workout_logs to authenticated;
+grant select on public.workout_logs to service_role;
+
+alter table public.set_logs enable row level security;
+drop policy if exists "owner full access" on public.set_logs;
+create policy "owner full access" on public.set_logs for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.set_logs from anon;
+grant select, insert, update, delete on public.set_logs to authenticated;
+grant select on public.set_logs to service_role;
+
+alter table public.test_results enable row level security;
+drop policy if exists "owner full access" on public.test_results;
+create policy "owner full access" on public.test_results for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.test_results from anon;
+grant select, insert, update, delete on public.test_results to authenticated;
+grant select on public.test_results to service_role;
+
+alter table public.gate_status enable row level security;
+drop policy if exists "owner full access" on public.gate_status;
+create policy "owner full access" on public.gate_status for all to authenticated
+  using ((select public.is_owner())) with check ((select public.is_owner()));
+revoke all on public.gate_status from anon;
+grant select, insert, update, delete on public.gate_status to authenticated;
+grant select on public.gate_status to service_role;
 commit;

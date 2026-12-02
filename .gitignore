@@ -47,3 +47,6 @@ next-env.d.ts
 # personal training files (real GPS tracks) stay local
 fixtures/*.fit
 fixtures/*.FIT
+
+# Real program workbook: personal health notes, kept out of the public repo
+fixtures/program-102-*.xlsx
