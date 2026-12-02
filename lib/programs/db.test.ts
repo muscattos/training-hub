@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sportForKind } from "./db";
+import { sportForKind } from "./summary";
 
 describe("sportForKind", () => {
   it("maps ruck sessions to rucking and the rest to strength", () => {

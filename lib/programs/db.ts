@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { pairPlans } from "@/lib/plan/pairing-db";
+import { sportForKind } from "./summary";
 import type { ProgramData } from "./types";
 
 const CHUNK = 500;
@@ -125,11 +126,6 @@ export async function setActiveVersion(supabase: SupabaseClient, programId: stri
   if (!data) throw new Error("Verze nepatří k programu.");
   const { error } = await supabase.from("programs").update({ active_version_id: versionId }).eq("id", programId);
   if (error) throw new Error(error.message);
-}
-
-/** Calendar sport key (ACTIVITY_TYPES) for a session kind, so pairing with Garmin works as for other plans. */
-export function sportForKind(kind: string): "rucking" | "strength" {
-  return kind === "ruck" ? "rucking" : "strength";
 }
 
 /**

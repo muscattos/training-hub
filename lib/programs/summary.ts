@@ -23,6 +23,11 @@ export const KIND_LABELS: Record<string, string> = {
   test: "Test",
 };
 
+/** Calendar sport key (ACTIVITY_TYPES) for a session kind, so pairing with Garmin works as for other plans. */
+export function sportForKind(kind: string): "rucking" | "strength" {
+  return kind === "ruck" ? "rucking" : "strength";
+}
+
 /** Short overview of a parsed program for the import preview. */
 export function summarizeProgram(d: ProgramData): ProgramSummary {
   const weekPhase = new Map(d.weeks.map((w) => [w.week_no, w.phase_id]));
