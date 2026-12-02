@@ -7,7 +7,7 @@ Importovat tréninkový program z Excelu a zobrazit ho **interaktivně** ve styl
 
 ## Funkce
 1. **Import** (owner): nahrát `.xlsx` → validace podle schématu (přehledný seznam chyb) → náhled → uložit jako novou verzi programu. Předchozí verze zůstávají.
-2. **Program jako dokument** (`/programs/[id]`): úvod, fáze, brány, týdny, jednotky a knihovna. Navigace obsahem vlevo, akcentové barvy Training Hubu, tisková šablona a **„Stáhnout PDF“** (stejný obsah, tiskové CSS).
+2. **Program jako dokument** (`/programs/[id]`): úvod, fáze, brány, týdny, jednotky a knihovna. Navigace obsahem vlevo, akcentové barvy Training Hubu. Všechno online, bez PDF: klepnutím na cvik, opakování, zátěž, tempo, pauzu nebo štítek se otevře vysvětlení.
 3. **Napojení na kalendář:** jednotky programu se zobrazí jako `planned_workouts` (fáze 4 Training Hubu). Odjetý trénink z Garminu se k nim páruje jako dosud.
 4. **Jednotka v tréninkovém režimu** (`/programs/[id]/session/[sid]`), optimalizovaná pro mobil:
    - Každá série je řádek se zaškrtávátkem. Lze zapsat skutečnou zátěž, opakování a RIR (předvyplněno plánem).

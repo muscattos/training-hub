@@ -83,9 +83,9 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 - [x] Detail cviku (co, k čemu, provedení, chyby, koleno, video) a „Vyměnit“ s 5 alternativami (výměna jen do záznamu)
 - [x] Štítek důkazů, varování brány kolene, varovné signály kolene zastaví jednotku, uložení do `workout_logs` / `set_logs`, rozpracovaná jednotka přežije zamčení telefonu
 
-**8c – Program jako dokument + PDF**
+**8c – Program jako online dokument**
 - [x] `/programs/[id]`: úvod, fáze, brány, týdny, jednotky, knihovna; obsah vlevo, akcentové barvy Hubu
-- [x] Tiskové CSS a „Stáhnout PDF“ (tisk prohlížeče → Uložit jako PDF, bez nové závislosti); reálný program ≈ 136 stran A4
+- [x] ~~Tiskové CSS a „Stáhnout PDF“~~ Jakub PDF nechce: celý program je online jako jedna stránka, klepnutí na cvik, opakování, zátěž, tempo, pauzu, blok nebo štítek otevře vysvětlení (tiskové CSS zůstává jen pro tisk z prohlížeče)
 
 **8d – Napojení a vyhodnocení**
 - [x] Jednotky programu v kalendáři jako `planned_workouts` (source `program`), párování s Garminem jako dosud (přenese se při uložení nebo aktivaci verze; spárované jednotky staré verze zůstanou)
