@@ -18,6 +18,7 @@ export default async function SharedLayout({ children, params }: LayoutProps<"/s
   const nav: NavItem[] = [
     { href: base, label: "Přehled", icon: "overview", exact: true },
     { href: `${base}/calendar`, label: "Kalendář", icon: "calendar" },
+    { href: `${base}/program`, label: "Program", icon: "programs" },
   ];
 
   return (
