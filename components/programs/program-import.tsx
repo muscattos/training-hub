@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { importProgram, type ProgramImportState } from "@/app/(owner)/programs/actions";
 import { Button } from "@/components/ui/button";
 import { KIND_LABELS } from "@/lib/programs/summary";
@@ -29,16 +29,31 @@ function IssueList({ issues, tone }: { issues: Issue[]; tone: "error" | "warning
 export function ProgramImport() {
   const [state, action, pending] = useActionState<ProgramImportState, FormData>(importProgram, null);
   const form = useRef<HTMLFormElement>(null);
+  // React resets a form after a form action, which would empty the file input between "check" and "save".
+  // So the file is kept here and the action is called by hand.
+  const file = useRef<File | null>(null);
 
   useEffect(() => {
-    if (state?.stage === "done") form.current?.reset();
+    if (state?.stage === "done") {
+      form.current?.reset();
+      file.current = null;
+    }
   }, [state]);
+
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const fd = new FormData();
+    fd.set("step", submitter?.value ?? "preview");
+    if (file.current) fd.set("file", file.current);
+    startTransition(() => action(fd));
+  }
 
   const preview = state?.stage === "preview" ? state : null;
   const s = preview?.summary;
 
   return (
-    <form ref={form} action={action} className="flex flex-col gap-3">
+    <form ref={form} onSubmit={submit} className="flex flex-col gap-3">
       <p className="text-muted-foreground text-sm">
         Nahraj program jako .xlsx podle šablony (listy Meta, Phases, Weeks, Sessions, SessionItems, Exercises,
         Alternatives, Tests, Gates, Sources). Nejdřív uvidíš kontrolu a náhled, uloží se až po potvrzení jako nová verze.
@@ -48,6 +63,7 @@ export function ProgramImport() {
           name="file"
           type="file"
           required
+          onChange={(e) => (file.current = e.target.files?.[0] ?? null)}
           accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           className="file:border-input file:bg-secondary max-w-full min-w-0 text-sm file:mr-3 file:rounded-md file:border file:px-3 file:py-1.5"
         />
