@@ -77,10 +77,11 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 - [x] Seznam verzí programu, přepnutí aktivní verze
 
 **8b – Tréninkový režim jednotky (mobil)**
-- [ ] `/programs/[id]/session/[sid]`: bloky, supersérie spojené, série se zaškrtávátkem a zápisem zátěže/opakování/RIR (předvyplněno plánem)
-- [ ] Odpočet pauzy po odškrtnutí série (±15 s, zvuk a vibrace)
-- [ ] Detail cviku (co, k čemu, provedení, chyby, koleno, video) a „Vyměnit“ s 5 alternativami (výměna jen do záznamu)
-- [ ] Štítek důkazů, varování brány kolene, uložení do `workout_logs` / `set_logs`, rozpracovaná jednotka přežije zamčení telefonu
+- [x] Dnešní jednotka podle data: `/programs/today` a „Tento týden“ na stránce Programy
+- [x] `/programs/[id]/session/[sid]`: bloky, supersérie spojené, série se zaškrtávátkem a zápisem zátěže/opakování/RIR (předvyplněno plánem)
+- [x] Odpočet pauzy po odškrtnutí série (±15 s, zvuk a vibrace)
+- [x] Detail cviku (co, k čemu, provedení, chyby, koleno, video) a „Vyměnit“ s 5 alternativami (výměna jen do záznamu)
+- [x] Štítek důkazů, varování brány kolene, varovné signály kolene zastaví jednotku, uložení do `workout_logs` / `set_logs`, rozpracovaná jednotka přežije zamčení telefonu
 
 **8c – Program jako dokument + PDF**
 - [ ] `/programs/[id]`: úvod, fáze, brány, týdny, jednotky, knihovna; obsah vlevo, akcentové barvy Hubu

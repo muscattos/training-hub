@@ -1,7 +1,11 @@
 import { ProgramImport } from "@/components/programs/program-import";
+import { UpcomingSessions } from "@/components/programs/upcoming-sessions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { addDays } from "@/lib/calendar/dates";
+import { pragueToday } from "@/lib/overview/queries";
 import { isMissingTable, loadPrograms } from "@/lib/programs/db";
+import { loadSessionsBetween } from "@/lib/programs/session-db";
 import { createClient } from "@/lib/supabase/server";
 import { activateVersion } from "./actions";
 
@@ -11,6 +15,8 @@ const when = (iso: string) =>
 export default async function ProgramsPage() {
   const supabase = await createClient();
   const { programs, error } = await loadPrograms(supabase);
+  const today = pragueToday();
+  const upcoming = error ? [] : await loadSessionsBetween(supabase, today, addDays(today, 6)).catch(() => []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -25,6 +31,18 @@ export default async function ProgramsPage() {
             {isMissingTable(error)
               ? "Databáze ještě nemá tabulky programů. Spusť migraci supabase/migrations/20261202000000_programs.sql v Supabase → SQL Editor."
               : `Programy se nepodařilo načíst: ${error}`}
+          </CardContent>
+        </Card>
+      )}
+
+      {upcoming.length > 0 && (
+        <Card id="dnes">
+          <CardHeader>
+            <CardTitle>Tento týden</CardTitle>
+            <CardDescription>Klepni na jednotku a otevře se tréninkový režim.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <UpcomingSessions sessions={upcoming} today={today} />
           </CardContent>
         </Card>
       )}
