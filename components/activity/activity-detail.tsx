@@ -49,10 +49,20 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
   const result = await getActivity(supabase, id);
   if (!result) notFound();
   const { activity: a, laps } = result;
-  const [extra, settingsVersions] = await Promise.all([loadStreamsFile(supabase, a.streams_path), listSettings(supabase)]);
+  const localDay = localDate(a.start_time, a.timezone);
+  // Everything below depends only on the activity row: fetch it all at once
+  // instead of one round trip after another.
+  const [extra, settingsVersions, bodyMassHint, plan, nearbyPlans, comments] = await Promise.all([
+    loadStreamsFile(supabase, a.streams_path),
+    listSettings(supabase),
+    a.body_mass_kg || shared ? Promise.resolve(null) : lastBodyMass(supabase),
+    a.planned_workout_id ? getPlan(supabase, a.planned_workout_id) : Promise.resolve(null),
+    plansAround(supabase, localDay),
+    // Comments must never take the page down (e.g. before the table exists)
+    listComments(supabase, a.id).catch((): ActivityComment[] | null => null),
+  ]);
 
   // Zones valid on the day of the activity; fall back to the zones stored by the watch
-  const localDay = localDate(a.start_time, a.timezone);
   const m = computeActivityMetrics({ localDay, avg_speed: a.avg_speed, avg_hr: a.avg_hr, file: extra }, settingsVersions);
   const settings = settingsForDate(settingsVersions, localDay);
   const zoneBounds = settings?.zones.length
@@ -85,16 +95,8 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
     shared && i > 0 && p.idx - all[i - 1].idx > 1 ? { ...p, breakBefore: true } : p,
   );
 
-  const bodyMassHint = a.body_mass_kg || shared ? null : await lastBodyMass(supabase);
-
   // Plan vs reality
-  const [plan, nearbyPlans] = await Promise.all([
-    a.planned_workout_id ? getPlan(supabase, a.planned_workout_id) : Promise.resolve(null),
-    plansAround(supabase, localDay),
-  ]);
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
-  // Comments must never take the page down (e.g. before the table exists)
-  const comments: ActivityComment[] | null = await listComments(supabase, a.id).catch(() => null);
   const status = plan ? planStatus(plan, [a], today) : null;
 
   // Rucking: load metrics and Pandolf energy estimate when the inputs are known

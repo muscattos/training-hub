@@ -23,24 +23,23 @@ function paceText(s: number | null) {
 
 export default async function SettingsPage() {
   const supabase = await createClient();
-  const versions = await listSettings(supabase);
+  // Independent queries: one round trip instead of five in a row
+  const [versions, { data: syncRuns }, { count: activityCount }, { count: metricsCount }, { data: shareLinks }, { data: auth }] =
+    await Promise.all([
+      listSettings(supabase),
+      supabase
+        .from("sync_log")
+        .select("id, started_at, status, new_activities, error")
+        .order("started_at", { ascending: false })
+        .limit(5),
+      supabase.from("activities").select("id", { count: "exact", head: true }),
+      supabase.from("activity_metrics").select("activity_id", { count: "exact", head: true }),
+      supabase.from("share_links").select("token, created_at, revoked_at, privacy_zone_m").order("created_at", { ascending: false }),
+      supabase.auth.getClaims(),
+    ]);
   const current = versions[0];
   const hasGarminKey = Boolean(process.env.GARMIN_API_KEY?.trim());
-  const { data: syncRuns } = await supabase
-    .from("sync_log")
-    .select("id, started_at, status, new_activities, error")
-    .order("started_at", { ascending: false })
-    .limit(5);
-  const [{ count: activityCount }, { count: metricsCount }] = await Promise.all([
-    supabase.from("activities").select("id", { count: "exact", head: true }),
-    supabase.from("activity_metrics").select("activity_id", { count: "exact", head: true }),
-  ]);
   const missingMetrics = Math.max(0, (activityCount ?? 0) - (metricsCount ?? 0));
-  const { data: shareLinks } = await supabase
-    .from("share_links")
-    .select("token, created_at, revoked_at, privacy_zone_m")
-    .order("created_at", { ascending: false });
-  const { data: auth } = await supabase.auth.getClaims();
   const email = typeof auth?.claims?.email === "string" ? auth.claims.email : null;
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;

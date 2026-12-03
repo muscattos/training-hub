@@ -119,6 +119,8 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 
 ## Limity free tieru (ověřeno 2026-11-30)
 - **Vercel Hobby Cron** běží nejvýš 1× denně. Hodinový Garmin sync proto spouští GitHub Actions (`.github/workflows/garmin-sync.yml`, v :17 každou hodinu), které zavolá `POST /api/cron/garmin-sync` s `Authorization: Bearer <CRON_SECRET>`. Pro veřejný repozitář je to zdarma. GitHub naplánované workflow vypne po 60 dnech bez commitu, pak stačí v záložce Actions kliknout „Enable workflow“.
+- **Region funkcí:** `vercel.json` drží funkce v `dub1` (Dublin), hned vedle Supabase (`eu-west-1`, Irsko). Výchozí `iad1` (USA) by každý dotaz do databáze posílal přes Atlantik. Na Hobby jde jeden region, změna je zdarma.
+- **Odezva navigace:** každá stránka má `loading.tsx` se skeletonem (`components/layout/page-skeleton.tsx`). Next.js pak dynamické stránky přednačte až po tuto hranici a klik reaguje hned. Nezávislé dotazy na stránce se spouští naráz přes `Promise.all`, ne jeden po druhém.
 - **Vercel Functions** přijmou max. ~4,5 MB v těle požadavku. FIT soubory se proto nahrávají z prohlížeče přímo do Supabase Storage (podepsaná upload URL) a server je pak jen zpracuje.
 - **Supabase Free**: 500 MB databáze, 1 GB Storage, projekt se po týdnu nečinnosti uspí. Odhad 0,3–0,5 MB souborů na hodinový běh, ověří se na reálném FIT ve fázi 1.
 

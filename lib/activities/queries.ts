@@ -77,14 +77,17 @@ export async function getActivity(
   supabase: SupabaseClient,
   id: string,
 ): Promise<{ activity: ActivityDetailRow; laps: LapRow[] } | null> {
-  const { data: activity, error } = await supabase.from("activities").select("*").eq("id", id).maybeSingle();
+  // Both queries only need the id, so run them side by side (one round trip, not two)
+  const [{ data: activity, error }, { data: laps, error: lapsError }] = await Promise.all([
+    supabase.from("activities").select("*").eq("id", id).maybeSingle(),
+    supabase
+      .from("laps")
+      .select("idx, start_offset_s, elapsed_s, distance_m, avg_hr, max_hr, avg_speed, avg_cadence, ascent_m, avg_gct_ms")
+      .eq("activity_id", id)
+      .order("idx"),
+  ]);
   if (error) throw new Error(`Failed to load activity: ${error.message}`);
   if (!activity) return null;
-  const { data: laps, error: lapsError } = await supabase
-    .from("laps")
-    .select("idx, start_offset_s, elapsed_s, distance_m, avg_hr, max_hr, avg_speed, avg_cadence, ascent_m, avg_gct_ms")
-    .eq("activity_id", id)
-    .order("idx");
   if (lapsError) throw new Error(`Failed to load laps: ${lapsError.message}`);
   return { activity: activity as ActivityDetailRow, laps: (laps ?? []) as LapRow[] };
 }
