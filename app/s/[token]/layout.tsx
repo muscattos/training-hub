@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Eye } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { BottomNav, MainNav } from "@/components/layout/main-nav";
+import { SectionTabs } from "@/components/layout/section-tabs";
 import { sharedSections } from "@/lib/navigation";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { requireShare } from "@/lib/share/resolve";
@@ -32,7 +33,10 @@ export default async function SharedLayout({ children, params }: LayoutProps<"/s
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pb-10">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pb-10">
+        <SectionTabs sections={sections} />
+        {children}
+      </main>
       <BottomNav sections={sections} />
     </div>
   );

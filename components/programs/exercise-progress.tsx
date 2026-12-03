@@ -1,4 +1,4 @@
-import { LineChart } from "@/components/programs/line-chart";
+import { LineChart } from "@/components/charts/line-chart";
 import { exerciseProgress, type LoggedSet } from "@/lib/programs/progress";
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString("cs-CZ");

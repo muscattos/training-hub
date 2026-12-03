@@ -12,6 +12,7 @@ describe("activeSection", () => {
     expect(owner("/sessions/planned/x/run")).toBe("training");
     expect(owner("/exercises/program")).toBe("training");
     expect(owner("/performance")).toBe("performance");
+    expect(owner("/performance/health")).toBe("performance");
     expect(owner("/activities")).toBe("performance");
     expect(owner("/activity/123")).toBe("performance");
     expect(owner("/settings")).toBe("profile");
@@ -26,6 +27,7 @@ describe("activeSection", () => {
     expect(activeSection(shared, "/s/tok")?.id).toBe("performance");
     expect(activeSection(shared, "/s/tok/activity/1")?.id).toBe("performance");
     expect(activeSection(shared, "/s/tok/calendar")?.id).toBe("plan");
+    expect(activeSection(shared, "/s/tok/strength")?.id).toBe("performance");
     expect(activeSection(shared, "/s/tok/program/progress")?.id).toBe("program");
   });
 });

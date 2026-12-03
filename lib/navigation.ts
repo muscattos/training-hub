@@ -45,6 +45,8 @@ export const OWNER_SECTIONS: NavSection[] = [
     tabs: [
       { href: "/performance", label: "Přehled" },
       { href: "/activities", label: "Aktivity" },
+      { href: "/performance/strength", label: "Síla" },
+      { href: "/performance/health", label: "Zdraví" },
     ],
   },
   { id: "profile", href: "/settings", label: "Profil", icon: "profile" },
@@ -53,7 +55,19 @@ export const OWNER_SECTIONS: NavSection[] = [
 /** Read-only view for the coach behind a share link. `base` is "/s/<token>". */
 export function sharedSections(base: string): NavSection[] {
   return [
-    { id: "performance", href: base, label: "Přehled", icon: "overview", exact: true, match: [`${base}/activity`] },
+    {
+      id: "performance",
+      href: base,
+      label: "Přehled",
+      icon: "overview",
+      exact: true,
+      match: [`${base}/activity`, `${base}/strength`, `${base}/health`],
+      tabs: [
+        { href: base, label: "Přehled" },
+        { href: `${base}/strength`, label: "Síla" },
+        { href: `${base}/health`, label: "Zdraví" },
+      ],
+    },
     { id: "plan", href: `${base}/calendar`, label: "Kalendář", icon: "calendar" },
     { id: "program", href: `${base}/program`, label: "Program", icon: "programs" },
   ];

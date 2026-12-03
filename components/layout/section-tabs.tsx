@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { OWNER_SECTIONS, activeSection, activeTab } from "@/lib/navigation";
+import { OWNER_SECTIONS, activeSection, activeTab, type NavSection } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 /**
  * Sub-tabs of the current section (e.g. Trénink: Programy · Jednotky · Cviky), taken from lib/navigation.ts.
  * Rendered by each section's layout; hidden on detail pages so a running workout gets the whole screen.
  */
-export function SectionTabs() {
+export function SectionTabs({ sections = OWNER_SECTIONS }: { sections?: NavSection[] }) {
   const pathname = usePathname();
-  const section = activeSection(OWNER_SECTIONS, pathname);
+  const section = activeSection(sections, pathname);
   const current = activeTab(section, pathname);
   if (!section?.tabs || !current) return null;
   return (

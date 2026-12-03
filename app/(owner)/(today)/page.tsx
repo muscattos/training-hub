@@ -30,7 +30,7 @@ export default async function TodayPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Dnes</h1>
         <p className="text-muted-foreground text-sm first-letter:uppercase">{title}</p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
         <ReadinessCard snapshot={readiness} checkinHref="/checkin" />
         <TodayPlanCard today={plans.filter((p) => p.date === today)} tomorrow={plans.filter((p) => p.date === tomorrow)} />
         <CoachComments comments={comments} />
