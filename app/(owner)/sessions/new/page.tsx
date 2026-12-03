@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { saveSession } from "@/app/(owner)/sessions/actions";
 import { SessionEditor } from "@/components/sessions/session-editor";
 import { loadPickerExercises } from "@/lib/sessions/db";
 import { EMPTY_SESSION } from "@/lib/sessions/model";
@@ -12,7 +13,7 @@ export default async function NewSessionPage() {
         ← Jednotky
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">Nová jednotka</h1>
-      <SessionEditor id={null} initial={EMPTY_SESSION} exercises={exercises} />
+      <SessionEditor initial={EMPTY_SESSION} exercises={exercises} action={saveSession.bind(null, null)} submitLabel="Vytvořit jednotku" />
     </div>
   );
 }

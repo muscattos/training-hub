@@ -10,7 +10,7 @@ import { buildCalendarEvents, type CalendarActivity, type CalendarEvent, type Ca
 const ACTIVITY_COLUMNS =
   "id, sport, sub_sport, activity_type, name, start_time, timezone, elapsed_s, distance_m, planned_workout_id" as const;
 const PLAN_COLUMNS =
-  "id, date, sport, title, description, planned_duration_s, planned_distance_m, target_zone, structure, status" as const;
+  "id, date, sport, title, description, planned_duration_s, planned_distance_m, target_zone, structure, status, source" as const;
 
 /** Events for days in [start, end). RLS limits rows to the owner. */
 export async function loadCalendarEvents(supabase: SupabaseClient, start: string, end: string): Promise<CalendarEvent[]> {

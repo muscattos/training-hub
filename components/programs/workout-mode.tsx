@@ -48,7 +48,8 @@ function initialSets(view: SessionView): Record<string, SetState> {
   return out;
 }
 
-function beep() {
+/** Two short beeps and a vibration when a rest ends (also used by the session run mode). */
+export function beep() {
   try {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new Ctx();

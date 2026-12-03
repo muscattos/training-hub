@@ -32,6 +32,8 @@ export type CalendarPlan = {
   target_zone: string | null;
   structure: WorkoutStructure | null;
   status: PlanStatus;
+  /** 'template' = a session from the editor (opens its own page with the workout mode). */
+  source?: string;
   /** Activities paired with this plan (filled by the query). */
   linked_activity_ids?: string[];
 };

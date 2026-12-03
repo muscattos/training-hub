@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { saveSession, type SessionFormState } from "@/app/(owner)/sessions/actions";
+import type { SessionFormState } from "@/app/(owner)/sessions/actions";
 import { Sheet } from "@/components/programs/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,20 @@ const areaCls = "border-input bg-background w-full rounded-md border px-3 py-2 t
 const small = "h-8 px-2 text-sm";
 
 /** Session editor: header fields plus a list of exercise lines that can be added, reordered, joined into supersets and removed. */
-export function SessionEditor({ id, initial, exercises }: { id: string | null; initial: SessionInput; exercises: PickerExercise[] }) {
+export function SessionEditor({
+  initial,
+  exercises,
+  action,
+  submitLabel,
+  showVisibility = true,
+}: {
+  initial: SessionInput;
+  exercises: PickerExercise[];
+  /** Server action bound on the page: create, update the template, or update one calendar copy. */
+  action: (raw: SessionInput) => Promise<SessionFormState>;
+  submitLabel: string;
+  showVisibility?: boolean;
+}) {
   const [s, setS] = useState<SessionInput>(initial);
   const [picking, setPicking] = useState(false);
   const [state, setState] = useState<SessionFormState>(null);
@@ -37,7 +50,7 @@ export function SessionEditor({ id, initial, exercises }: { id: string | null; i
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    start(async () => setState(await saveSession(id, s)));
+    start(async () => setState(await action(s)));
   }
 
   return (
@@ -137,20 +150,22 @@ export function SessionEditor({ id, initial, exercises }: { id: string | null; i
         </Button>
       </section>
 
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-medium">Kdo jednotku uvidí</legend>
-        {(["private", "public"] as const).map((v) => (
-          <label key={v} className="flex items-center gap-2 text-sm">
-            <input type="radio" name="visibility" checked={s.visibility === v} onChange={() => patch({ visibility: v })} />
-            {v === "private" ? "Jen já" : "Veřejná: uvidí ji i ostatní uživatelé a můžou si ji zkopírovat"}
-          </label>
-        ))}
-      </fieldset>
+      {showVisibility && (
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 text-sm font-medium">Kdo jednotku uvidí</legend>
+          {(["private", "public"] as const).map((v) => (
+            <label key={v} className="flex items-center gap-2 text-sm">
+              <input type="radio" name="visibility" checked={s.visibility === v} onChange={() => patch({ visibility: v })} />
+              {v === "private" ? "Jen já" : "Veřejná: uvidí ji i ostatní uživatelé a můžou si ji zkopírovat"}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       {state?.message && <p className="text-destructive text-sm">{state.message}</p>}
       <div className="flex gap-2">
         <Button type="submit" disabled={pending}>
-          {pending ? "Ukládám…" : id ? "Uložit změny" : "Vytvořit jednotku"}
+          {pending ? "Ukládám…" : submitLabel}
         </Button>
         <Button type="button" variant="ghost" onClick={() => history.back()}>
           Zrušit

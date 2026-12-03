@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { saveSession } from "@/app/(owner)/sessions/actions";
 import { SessionEditor } from "@/components/sessions/session-editor";
 import { loadPickerExercises, loadSession } from "@/lib/sessions/db";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +18,12 @@ export default async function EditSessionPage({ params }: PageProps<"/sessions/[
         ← Zpět na jednotku
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">Upravit jednotku</h1>
-      <SessionEditor id={session.id} initial={{ title, kind, description, duration_min, items, visibility }} exercises={exercises} />
+      <SessionEditor
+        initial={{ title, kind, description, duration_min, items, visibility }}
+        exercises={exercises}
+        action={saveSession.bind(null, session.id)}
+        submitLabel="Uložit změny"
+      />
     </div>
   );
 }
