@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/layout/brand";
 import { BottomNav, MainNav } from "@/components/layout/main-nav";
+import { SectionTabs } from "@/components/layout/section-tabs";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { getOwnerCheck } from "@/lib/auth";
 
@@ -26,7 +27,12 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pb-10 print:max-w-none print:p-0">
-        {check.status === "owner" && children}
+        {check.status === "owner" && (
+          <>
+            <SectionTabs />
+            {children}
+          </>
+        )}
         {check.status === "not_owner" && (
           <Notice title="Nemáš přístup">
             Účet {check.email} není vlastníkem této aplikace.

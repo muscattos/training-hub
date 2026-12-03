@@ -9,7 +9,7 @@ import listPlugin from "@fullcalendar/list";
 import csLocale from "@fullcalendar/core/locales/cs";
 import type { EventClickArg, EventDropArg } from "@fullcalendar/core";
 import type { DateClickArg } from "@fullcalendar/interaction";
-import { movePlannedWorkout } from "@/app/(owner)/calendar/actions";
+import { movePlannedWorkout } from "@/app/(owner)/(plan)/calendar/actions";
 import { Button } from "@/components/ui/button";
 import type { CalendarEvent } from "@/lib/calendar/events";
 import { useCheckinDots } from "./checkin-dots";

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import type { SessionFormState } from "@/app/(owner)/sessions/actions";
+import type { SessionFormState } from "@/app/(owner)/(training)/sessions/actions";
 import { Sheet } from "@/components/programs/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

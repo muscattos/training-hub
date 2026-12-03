@@ -31,7 +31,7 @@ import { planStatus } from "@/lib/plan/pairing";
 import { CommentThread } from "@/components/activity/comment-thread";
 import { listComments } from "@/lib/comments/queries";
 import { commentCountLabel, type ActivityComment } from "@/lib/comments/comments";
-import { addOwnerComment, deleteComment } from "@/app/(owner)/activity/[id]/comment-actions";
+import { addOwnerComment, deleteComment } from "@/app/(owner)/(performance)/activity/[id]/comment-actions";
 import { addCoachComment } from "@/app/s/[token]/activity/[id]/actions";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

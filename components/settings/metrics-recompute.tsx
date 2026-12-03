@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { recomputeMetricsAction, type RecomputeState } from "@/app/(owner)/settings/actions";
+import { recomputeMetricsAction, type RecomputeState } from "@/app/(owner)/(profile)/settings/actions";
 import { Button } from "@/components/ui/button";
 
 export function MetricsRecompute({ missing }: { missing: number }) {

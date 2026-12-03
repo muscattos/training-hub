@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { setPasswordAction, type PasswordState } from "@/app/(owner)/settings/actions";
+import { setPasswordAction, type PasswordState } from "@/app/(owner)/(profile)/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

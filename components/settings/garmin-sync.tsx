@@ -7,7 +7,7 @@ import {
   syncGarminNow,
   testGarminConnectionAction,
   type GarminActionState,
-} from "@/app/(owner)/settings/actions";
+} from "@/app/(owner)/(profile)/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

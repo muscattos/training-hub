@@ -28,3 +28,22 @@ export async function commentCounts(supabase: SupabaseClient, activityIds: strin
   }
   return counts;
 }
+
+export type RecentComment = { id: string; activity_id: string; body: string; created_at: string; activity_name: string | null };
+
+/** The coach's newest comments since `since` (ISO), for the "Dnes" page. Never throws. */
+export async function recentCoachComments(supabase: SupabaseClient, since: string, limit = 3): Promise<RecentComment[]> {
+  const { data, error } = await supabase
+    .from("activity_comments")
+    .select("id, activity_id, body, created_at, activities(name)")
+    .eq("author", "coach")
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) return [];
+  return (data ?? []).map((r) => {
+    const a = (r as { activities: { name: string | null } | { name: string | null }[] | null }).activities;
+    const act = Array.isArray(a) ? a[0] : a;
+    return { id: r.id, activity_id: r.activity_id, body: r.body, created_at: r.created_at, activity_name: act?.name ?? null };
+  });
+}

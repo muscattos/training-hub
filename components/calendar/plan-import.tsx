@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { importPlan, type ImportActionState } from "@/app/(owner)/calendar/actions";
+import { importPlan, type ImportActionState } from "@/app/(owner)/(plan)/calendar/actions";
 import { Button } from "@/components/ui/button";
 import { categoryLabel } from "@/lib/calendar/category";
 import { formatDistance, formatDuration } from "@/lib/format";

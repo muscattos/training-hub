@@ -1,0 +1,32 @@
+# Training Hub – mapa aplikace
+
+Kde co je, ať se dá v kódu rychle zorientovat. Kód je rozdělený stejně jako navigace: **5 sekcí**, každá má
+svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patří kam) určuje jediný soubor
+[`lib/navigation.ts`](../lib/navigation.ts).
+
+## Sekce
+
+| Sekce | Podzáložky | URL | Stránky (`app/(owner)/…`) | Komponenty | Logika (`lib/…`) |
+|---|---|---|---|---|---|
+| **Dnes** | – | `/`, `/checkin` | `(today)/` | `today/`, `checkin/` | `today/`, `checkin/`, `comments/` |
+| **Kalendář** | – | `/calendar` | `(plan)/calendar/` | `calendar/` | `calendar/`, `plan/` |
+| **Trénink** | Programy · Jednotky · Cviky | `/programs`, `/sessions`, `/exercises` | `(training)/` | `programs/`, `sessions/`, `exercises/` | `programs/`, `sessions/`, `exercises/` |
+| **Výkon** | Přehled · Aktivity | `/performance`, `/activities`, `/activity/<id>` | `(performance)/` | `overview/`, `activity/`, `charts/`, `map/` | `overview/`, `activities/`, `analytics/`, `fit/` |
+| **Profil** | – | `/settings` | `(profile)/settings/` | `settings/` | `settings/`, `garmin/`, `share/` |
+
+Složky v závorkách jsou *route groups* Next.js: v URL se neobjeví, jen třídí stránky podle sekce.
+
+**Sdílený pohled pro trenéra** (`/s/<token>`, jen čtení) je v `app/s/[token]/` a používá stejné komponenty.
+Jeho navigace je `sharedSections()` v `lib/navigation.ts`.
+
+## Pravidla, ať to zůstane přehledné
+- **Stránka (`page.tsx`) jen načte data a poskládá komponenty.** Výpočty patří do `lib/`, vzhled do `components/`.
+- **`lib/<oblast>/`**: čisté funkce (`*.ts` + `*.test.ts`) a dotazy do databáze (`queries.ts` nebo `db.ts`, `import "server-only"`).
+- **`components/<oblast>/`**: jeden soubor = jedna věc na obrazovce. Sdílené kousky (`layout/`, `ui/`) jsou zvlášť.
+- **Server actions** (`actions.ts`) leží vedle stránky, která je používá.
+- **Nová stránka v existující sekci:** přidej složku do route group sekce. Má-li být podzáložkou, doplň ji do `tabs` v `lib/navigation.ts`.
+- **Nová sekce:** záměrně ne. Spodní lišta na mobilu unese 5 položek. Nové věci patří jako podzáložka do existující sekce.
+
+## Výhled
+- **Fáze 10 (trenér a svěřenci):** trenér dostane místo „Dnes“ sekci *Svěřenci*. Kalendář a Výkon svěřence uvidí se stejnými komponentami.
+- **Fáze 11 (komunita):** podzáložka Trénink → *Objevit*, žádná nová sekce.

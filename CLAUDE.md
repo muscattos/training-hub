@@ -1,7 +1,7 @@
 # Training Hub – instrukce pro Clauda
 
 > Tento soubor slouží dvakrát: jako **Instructions** v Claude projektu a jako `CLAUDE.md` v kořeni repozitáře pro Claude Code.
-> Podrobnosti jsou v `docs/SPEC.md`, `docs/ARCHITECTURE.md` a `docs/ROADMAP.md`. Před každým větším krokem je přečti.
+> Podrobnosti jsou v `docs/SPEC.md`, `docs/ARCHITECTURE.md` a `docs/ROADMAP.md`, mapa kódu („co je kde“) v `docs/STRUCTURE.md`. Před každým větším krokem je přečti.
 
 ## Co stavíme
 Osobní webový dashboard pro tréninková data z hodinek Garmin Fenix 6X Pro a hrudního pásu Garmin HRM-Pro Plus.

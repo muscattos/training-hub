@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Check, ChevronLeft, History, Minus, Plus, Timer, TrendingUp } from "lucide-react";
-import { finishRun, logRunSet, unlogRunSet } from "@/app/(owner)/sessions/run-actions";
+import { finishRun, logRunSet, unlogRunSet } from "@/app/(owner)/(training)/sessions/run-actions";
 import { beep } from "@/components/programs/workout-mode";
 import { Button } from "@/components/ui/button";
 import { formatClock, nudgeRest, planDefaults } from "@/lib/programs/workout";

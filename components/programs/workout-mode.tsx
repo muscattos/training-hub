@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { AlertTriangle, ArrowLeftRight, Check, ChevronLeft, Info, Minus, Plus, ShieldAlert, Timer } from "lucide-react";
-import { finishWorkout, logSet, unlogSet } from "@/app/(owner)/programs/[id]/session/[sid]/actions";
+import { finishWorkout, logSet, unlogSet } from "@/app/(owner)/(training)/programs/[id]/session/[sid]/actions";
 import { Button } from "@/components/ui/button";
 import { ExerciseDetail } from "@/components/programs/exercise-detail";
 import { Sheet } from "@/components/programs/sheet";
