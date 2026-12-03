@@ -15,13 +15,17 @@ const when = (iso: string) =>
 
 export default async function ProgramsPage() {
   const supabase = await createClient();
-  const { programs, error } = await loadPrograms(supabase);
   const today = pragueToday();
-  let upcoming = error ? [] : await loadSessionsBetween(supabase, today, addDays(today, 6)).catch(() => []);
+  // One parallel fetch of the next 60 days instead of up to three queries in a row
+  const [{ programs, error }, later] = await Promise.all([
+    loadPrograms(supabase),
+    loadSessionsBetween(supabase, today, addDays(today, 60)).catch(() => []),
+  ]);
+  const weekEnd = addDays(today, 6);
+  let upcoming = error ? [] : later.filter((s) => s.date <= weekEnd);
   // Nothing this week (e.g. before the program starts): show the next few days that have sessions.
   const nextOnly = !error && upcoming.length === 0;
   if (nextOnly) {
-    const later = await loadSessionsBetween(supabase, today, addDays(today, 60)).catch(() => []);
     const days = [...new Set(later.map((s) => s.date))].slice(0, 3);
     upcoming = later.filter((s) => days.includes(s.date));
   }
