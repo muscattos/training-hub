@@ -116,7 +116,7 @@ Návrh z 3. 12. 2026: méně samostatných záložek, související věci pohrom
 - [x] 5 sekcí místo 7: Dnes, Kalendář, Trénink (Programy · Jednotky · Cviky), Výkon (Přehled · Aktivity), Profil; navigace z jednoho souboru `lib/navigation.ts`, stránky po sekcích v route groups
 - [x] Stránka Dnes: připravenost, plán na dnes ze všech zdrojů s „Odcvičit“, zítřek, komentáře trenéra, poslední tréninky, nahrání FIT
 - [x] Výkon → Síla (tonáž po týdnech, všechny cviky z programu i vlastních jednotek s odhadem 1RM a trendem za 4 týdny) a Zdraví (90denní trend připravenosti, HRV, klidového tepu, spánku, Body Battery, váhy), i ve sdíleném pohledu (bez váhy)
-- [ ] Jeden režim odcvičení pro jednotky programu i vlastní jednotky
+- [x] Společné díly odcvičení pro jednotky programu i vlastní jednotky (`components/workout`, `lib/workout`): pauza, průběh, nezhasínání obrazovky; „minule“ a návrh +2,5 kg teď i v jednotkách programu
 
 ## Fáze 10 – Účty pro další lidi
 - [ ] `user_id` na všech tabulkách a RLS podle `auth.uid()` (migrace se zálohou)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lastPerformance, lastTimeText, suggestLoad, topReps, type PastSet } from "./run";
+import { lastPerformance, lastTimeText, suggestLoad, topReps, type PastSet } from "./progression";
 
 const row = (exercise_id: string, date: string, log_id: string, load_kg: number | null, reps: number | null): PastSet => ({ exercise_id, date, log_id, load_kg, reps });
 

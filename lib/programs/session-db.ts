@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Alternative, Exercise, Gate, Phase, Session, Week } from "./types";
 import type { WorkoutItem } from "./workout";
+import { loadLastTimes } from "@/lib/workout/last-time-db";
+import type { LastTime } from "@/lib/workout/progression";
 
 export type SetLog = {
   item_order: number;
@@ -33,6 +35,8 @@ export type SessionView = {
   gate: Gate | null;
   achievedGates: string[];
   log: WorkoutLog | null;
+  /** "Last time" per exercise id (planned ones and their alternatives), from any earlier workout. */
+  last: Record<string, LastTime>;
 };
 
 export type UpcomingSession = Pick<Session, "session_id" | "date" | "day" | "kind" | "title" | "duration_min" | "gate_required"> & {
@@ -164,6 +168,9 @@ export async function loadSessionView(
     for (const e of (data ?? []) as Exercise[]) exercises[e.exercise_id] = e;
   }
 
+  const log = (logRes.data as WorkoutLog | null) ?? null;
+  const last = await loadLastTimes(supabase, [...wanted], log?.id ?? null);
+
   const alternatives: SessionView["alternatives"] = {};
   for (const a of alternativesRaw)
     (alternatives[a.exercise_id] ??= []).push({ ...a, name: exercises[a.alt_exercise_id]?.name_cs ?? a.alt_exercise_id });
@@ -180,6 +187,7 @@ export async function loadSessionView(
     alternatives,
     gate: (gatesRes.data as Gate | null) ?? null,
     achievedGates: ((statusRes.data ?? []) as { gate_id: string }[]).map((g) => g.gate_id),
-    log: (logRes.data as WorkoutLog | null) ?? null,
+    log,
+    last,
   };
 }

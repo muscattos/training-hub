@@ -1,4 +1,4 @@
-/** Pure helpers for running a session from the editor: "last time" and the next-load suggestion. */
+/** Pure helpers shared by both workout modes (program session and own session): "last time" and the next-load suggestion. */
 
 export type PastSet = { exercise_id: string; date: string; log_id: string; reps: number | null; load_kg: number | null };
 export type LastTime = { date: string; sets: { reps: number | null; load_kg: number | null }[] };

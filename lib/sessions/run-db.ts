@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { SessionItem } from "./model";
-import { lastPerformance, type LastTime, type PastSet } from "./run";
+import "server-only";
+import { itemKey, type SessionItem } from "./model";
+import { loadLastTimes } from "@/lib/workout/last-time-db";
+import type { LastTime } from "@/lib/workout/progression";
 
 export type RunSetLog = { item_order: number; set_no: number; reps: number | null; load_kg: number | null; load_text: string | null };
 export type RunLog = { id: string; date: string; finished_at: string | null; note: string | null; sets: RunSetLog[] };
@@ -18,26 +20,9 @@ export type RunContext = {
 
 const LOG_COLUMNS = "id, date, finished_at, note, sets:set_logs(item_order, set_no, reps, load_kg, load_text)";
 
-/** Key under which a line's sets are stored: the exercise uuid, or the name for free-text lines. */
-export const itemKey = (it: Pick<SessionItem, "exercise_id" | "name">) => it.exercise_id ?? `text:${it.name}`;
 
-async function lastTimes(supabase: SupabaseClient, items: SessionItem[], currentLogId: string | null) {
-  const keys = [...new Set(items.map(itemKey))];
-  if (!keys.length) return {};
-  const { data } = await supabase
-    .from("set_logs")
-    .select("exercise_id_actual, reps, load_kg, workout_log_id, workout_logs!inner(date)")
-    .in("exercise_id_actual", keys)
-    .order("done_at", { ascending: false })
-    .limit(400);
-  const rows: PastSet[] = ((data ?? []) as unknown as { exercise_id_actual: string; reps: number | null; load_kg: number | null; workout_log_id: string; workout_logs: { date: string } }[]).map((r) => ({
-    exercise_id: r.exercise_id_actual,
-    date: r.workout_logs.date,
-    log_id: r.workout_log_id,
-    reps: r.reps === null ? null : Number(r.reps),
-    load_kg: r.load_kg === null ? null : Number(r.load_kg),
-  }));
-  return lastPerformance(rows, currentLogId);
+function lastTimes(supabase: SupabaseClient, items: SessionItem[], currentLogId: string | null) {
+  return loadLastTimes(supabase, items.map(itemKey), currentLogId);
 }
 
 /** Run a template directly ("Odcvičit teď"): continue today's log of this template if there is one. */
