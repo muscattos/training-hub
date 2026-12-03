@@ -95,6 +95,9 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 
 **Nahrávání FIT:** prohlížeč nahraje soubor rovnou do Storage `fit/<uuid>.fit` (Vercel funkce berou max. ~4,5 MB na požadavek), pak server action `importFit` soubor stáhne, dekóduje (`@garmin/fitsdk`), zkontroluje duplicitu (Garmin ID z názvu souboru, jinak stejný čas startu) a zapíše `activities`, `laps` a streams. Duplicitní nebo nečitelný soubor se ze Storage hned smaže.
 
+## Struktura aplikace
+Navigace má 5 sekcí (Dnes, Kalendář, Trénink, Výkon, Profil), definovaných v `lib/navigation.ts`. Stránky každé sekce jsou ve vlastní route group v `app/(owner)/`. Podrobná mapa „co je kde“ je v [`STRUCTURE.md`](STRUCTURE.md).
+
 ## Bezpečnost
 - Registrace v Supabase Auth jsou vypnuté. Ownera Jakub vytvoří ručně (Authentication → Users) a migrace ho zapíše do `app_owner`.
 - Přihlášení: e-mail + heslo (`signInWithPassword`, heslo si owner nastaví v Nastavení → Přihlášení přes `updateUser`), záložně magic link (PKCE, `/auth/callback`). Session cookie žije 400 dní (výchozí `@supabase/ssr`) a `proxy.ts` (v Next.js 16 náhrada `middleware.ts`) ji při každém požadavku obnovuje, nepřihlášené posílá na `/login`. Veřejné jsou jen `/login`, `/auth/*`, `/s/*`, `/api/cron/*`, manifest a ikony aplikace.
@@ -178,7 +181,7 @@ sync_log (id, started_at, finished_at, status, new_activities int, error text)
 ## Metriky a přehled (fáze 5)
 - `activity_metrics` drží souhrn na aktivitu (čas v zónách Z0–Z5, TRIMP, hrTSS, EF, decoupling, drift, `settings_id`). Počítá se stejnou funkcí jako detail tréninku (`lib/analytics/metrics.ts`): zóny a fyziologie z verze nastavení platné v den tréninku, jinak z hodinek.
 - Nový trénink si metriky spočítá při importu (streams má v paměti). Starší dopočítá cron po 3 kusech za běh, nebo tlačítko v Nastavení („Dopočítat chybějící“, „Přepočítat vše“ po změně zón, dávky po 15).
-- **Přehled** (`/`): `loadOverview` načte aktivity za 91 dní + 42 dní rozběhu s vnořeným `activity_metrics` a plán na aktuální týden, `buildOverview` (čistá funkce, testy) z toho spočítá týden vs. plán, CTL/ATL/TSB, objemy po týdnech podle sportu, rozložení intenzity a trend EF.
+- **Přehled** (`/performance`, sdíleně `/s/<token>`): `loadOverview` načte aktivity za 91 dní + 42 dní rozběhu s vnořeným `activity_metrics` a plán na aktuální týden, `buildOverview` (čistá funkce, testy) z toho spočítá týden vs. plán, CTL/ATL/TSB, objemy po týdnech podle sportu, rozložení intenzity a trend EF.
 - **CTL/ATL/TSB** (`lib/analytics/fitness.ts`): exponenciální průměr denního hrTSS, CTL 42 dní, ATL 7 dní, TSB = včerejší CTL − ATL. Aktivity bez tepu mají zátěž 0 (přehled ukáže jejich počet).
 - **Intenzita**: čas v Z1–Z2 / Z3 / Z4–Z5 za 28 dní (Z0 se nepočítá). Grafy řad kreslí uPlot, sloupce a pruhy jsou čisté CSS, takže Recharts zatím není potřeba.
 

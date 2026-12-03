@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { setActivityPlan, type PairState } from "@/app/(owner)/activity/[id]/actions";
+import { setActivityPlan, type PairState } from "@/app/(owner)/(performance)/activity/[id]/actions";
 import { Button } from "@/components/ui/button";
 
 export type PlanOption = { id: string; label: string };

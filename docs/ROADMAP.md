@@ -111,6 +111,13 @@ Plán z 3. 12. 2026: cviky a jednotky jsou od začátku víceuživatelské (vlas
 - [x] Vložení do kalendáře jako kopie (úprava jedné středy nemění šablonu), stránka jednotky v kalendáři s úpravou jen pro ten den
 - [x] Odcvičení na mobilu (z jednotky „Odcvičit teď“ nebo z kalendáře): odškrtávání sérií, pauza se zvukem, „minule“ a návrh +2,5 kg (dvojitá progrese), poznámka; kalendář se po dokončení označí jako odcvičený
 
+## Fáze 9c – Přehledná navigace
+Návrh z 3. 12. 2026: méně samostatných záložek, související věci pohromadě. Mapa v [`STRUCTURE.md`](STRUCTURE.md).
+- [x] 5 sekcí místo 7: Dnes, Kalendář, Trénink (Programy · Jednotky · Cviky), Výkon (Přehled · Aktivity), Profil; navigace z jednoho souboru `lib/navigation.ts`, stránky po sekcích v route groups
+- [x] Stránka Dnes: připravenost, plán na dnes ze všech zdrojů s „Odcvičit“, zítřek, komentáře trenéra, poslední tréninky, nahrání FIT
+- [ ] Výkon → Síla (progrese cviků z programu i vlastních jednotek) a Zdraví (trend check-inu, HRV, spánku), i ve sdíleném pohledu
+- [ ] Jeden režim odcvičení pro jednotky programu i vlastní jednotky
+
 ## Fáze 10 – Účty pro další lidi
 - [ ] `user_id` na všech tabulkách a RLS podle `auth.uid()` (migrace se zálohou)
 - [ ] Registrace heslem s pozvánkovým kódem (bez potvrzovacího e-mailu, vestavěný SMTP Supabase posílá jen členům týmu)

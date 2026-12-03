@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { addGateStatus, addTestResult } from "@/app/(owner)/programs/[id]/progress/actions";
+import { addGateStatus, addTestResult } from "@/app/(owner)/(training)/programs/[id]/progress/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

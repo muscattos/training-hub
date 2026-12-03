@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef } from "react";
-import { importProgram, type ProgramImportState } from "@/app/(owner)/programs/actions";
+import { importProgram, type ProgramImportState } from "@/app/(owner)/(training)/programs/actions";
 import { Button } from "@/components/ui/button";
 import { KIND_LABELS } from "@/lib/programs/summary";
 import type { Issue } from "@/lib/programs/types";

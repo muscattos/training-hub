@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { importFit } from "@/app/(owner)/activities/actions";
+import { importFit } from "@/app/(owner)/(performance)/activities/actions";
 import { cn } from "@/lib/utils";
 
 type Item = {

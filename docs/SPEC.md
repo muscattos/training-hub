@@ -13,7 +13,10 @@ Sdílecí odkaz jde kdykoli zrušit a vygenerovat nový.
 
 ## 2. Obrazovky
 
-### 2.1 Přehled (`/` a `/s/<token>`)
+### 2.0 Dnes (`/`, jen owner)
+Ranní obrazovka: připravenost z check-inu (nebo tlačítko „Vyplnit“), plán na dnes ze všech zdrojů (běh od trenéra, jednotka programu, vlastní jednotka) s tlačítkem „Odcvičit“, náhled zítřka, nové komentáře trenéra za 7 dní, poslední tréninky a nahrání FIT.
+
+### 2.1 Přehled (`/performance` v sekci Výkon a `/s/<token>`)
 - **Tento týden vs. plán:** objem (km, čas, převýšení), počet tréninků, splněno/nesplněno z plánu.
 - **Zátěž:** graf Fitness / Únava / Forma (CTL / ATL / TSB) za posledních 90 dní a týdenní objemy za 12 týdnů (sloupce podle sportu).
 - **Rozložení intenzity:** čas v tepových zónách za 4 týdny (polarizace: nízká / střední / vysoká).
@@ -64,7 +67,7 @@ Vyplnění do ~20 s, hlavně na mobilu.
 - **Skóre připravenosti 0–100** se počítá živě už při vyplňování. Kromě odpovědí započítá i HRV pod týdenním průměrem a nízkou Body Battery z hodinek. Semafor: ≥ 65 zelená „Připravený“, 45–64 oranžová „Opatrně“, < 45 červená „Spíš odpočinek“.
 - **Po uložení:** skóre s rozpadem (pocity, bolest, spánek, tep), 7denní sloupce proti tvému průměru za 4 týdny, upozornění (výrazný pokles, 3 dny pod průměrem, bolest šlachy/kloubu/kosti od 5/10, zvýšený klidový tep, krátký spánek) a graf připravenosti proti denní zátěži (hrTSS) za 4 týdny.
 - Šipkami jde doplnit nebo opravit i předchozí dny. Check-in jde smazat.
-- **Přehled:** karta „Připravenost“ (owner s tlačítkem „Vyplnit“, sdílený pohled jen čtení, bez váhy a poznámky).
+- **Dnes / Přehled:** karta „Připravenost“ (owner na stránce Dnes s tlačítkem „Vyplnit“, sdílený pohled jen čtení, bez váhy a poznámky).
 - **Kalendář:** barevná tečka se skóre v rohu dne (v seznamu u data dne), i ve sdíleném pohledu. U ownera klik otevře check-in daného dne.
 
 ### 2.5 Nastavení (`/settings`, jen owner)

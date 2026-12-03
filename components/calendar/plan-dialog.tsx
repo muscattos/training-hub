@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { deletePlannedWorkout, savePlannedWorkout, type PlanActionState } from "@/app/(owner)/calendar/actions";
+import { deletePlannedWorkout, savePlannedWorkout, type PlanActionState } from "@/app/(owner)/(plan)/calendar/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

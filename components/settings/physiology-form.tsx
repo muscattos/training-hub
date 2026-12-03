@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveSettings, type SaveSettingsState } from "@/app/(owner)/settings/actions";
+import { saveSettings, type SaveSettingsState } from "@/app/(owner)/(profile)/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

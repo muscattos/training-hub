@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveActivityDetails, type DetailsState } from "@/app/(owner)/activity/[id]/actions";
+import { saveActivityDetails, type DetailsState } from "@/app/(owner)/(performance)/activity/[id]/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { deleteSession } from "@/app/(owner)/sessions/actions";
+import { deleteSession } from "@/app/(owner)/(training)/sessions/actions";
 import { Button } from "@/components/ui/button";
 
 /** Two-step delete (no browser confirm dialog): first click asks, second deletes. */

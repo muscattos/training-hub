@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Battery, Brain, ChevronDown, Flame, Moon, Trash2, X, Zap, type LucideIcon } from "lucide-react";
-import { deleteCheckin, saveCheckin, type CheckinActionState } from "@/app/(owner)/checkin/actions";
+import { deleteCheckin, saveCheckin, type CheckinActionState } from "@/app/(owner)/(today)/checkin/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
