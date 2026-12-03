@@ -19,10 +19,10 @@ async function session() {
  * Create (id null) or update a session. The editor sends the whole session as plain data
  * (not FormData), because the item list is dynamic; validation still happens here on the server.
  */
-export async function saveSession(id: string | null, raw: Record<string, unknown>): Promise<SessionFormState> {
+export async function saveSession(id: string | null, raw: object): Promise<SessionFormState> {
   const s = await session();
   if (!s) return { errors: {}, message: "Nejsi přihlášený." };
-  const v = validateSession(raw);
+  const v = validateSession(raw as Record<string, unknown>);
   if (!v.ok) return { errors: v.errors, message: "Oprav zvýrazněná pole." };
 
   const query = id

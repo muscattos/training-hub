@@ -108,8 +108,8 @@ Plán z 3. 12. 2026: cviky a jednotky jsou od začátku víceuživatelské (vlas
 **9b – Editor tréninkových jednotek**
 - [x] Šablony jednotek (`/sessions`): vytvořit, upravit, duplikovat, smazat; výběr cviku z knihovny nebo volný text, pořadí, supersérie (A, B1, B2), série/opakování/zátěž/pauza/tempo/poznámka, odhad délky
 - [x] Navigace „Trénink“ se záložkami Jednotky a Cviky
-- [ ] Vložení do kalendáře jako kopie (úprava jedné středy nemění šablonu)
-- [ ] Odcvičení v mobilním režimu (odpojit `workout_logs` od programu), předvyplnění „minule“ a návrh progrese
+- [x] Vložení do kalendáře jako kopie (úprava jedné středy nemění šablonu), stránka jednotky v kalendáři s úpravou jen pro ten den
+- [x] Odcvičení na mobilu (z jednotky „Odcvičit teď“ nebo z kalendáře): odškrtávání sérií, pauza se zvukem, „minule“ a návrh +2,5 kg (dvojitá progrese), poznámka; kalendář se po dokončení označí jako odcvičený
 
 ## Fáze 10 – Účty pro další lidi
 - [ ] `user_id` na všech tabulkách a RLS podle `auth.uid()` (migrace se zálohou)

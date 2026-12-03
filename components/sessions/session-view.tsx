@@ -4,7 +4,7 @@ import { label } from "@/lib/exercises/vocab";
 import { formatRest } from "@/lib/sessions/format";
 
 /** Read-only session: header, stats and the exercise lines with block labels (A, B1, B2…). */
-export function SessionView({ session: s }: { session: SessionRow }) {
+export function SessionView({ session: s, hideKind = false }: { session: SessionRow; hideKind?: boolean }) {
   const st = sessionStats(s.items);
   const lines = labelItems(s.items);
   return (
@@ -12,7 +12,7 @@ export function SessionView({ session: s }: { session: SessionRow }) {
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight break-words">{s.title}</h1>
         <p className="text-muted-foreground text-sm">
-          {label(SESSION_KINDS, s.kind)} · {st.exercises} cviků · {st.sets} sérií · {s.duration_min ? `${s.duration_min} min` : `odhad ~${st.estMin} min`}
+          {!hideKind && `${label(SESSION_KINDS, s.kind)} · `}{st.exercises} cviků · {st.sets} sérií · {s.duration_min ? `${s.duration_min} min` : `odhad ~${st.estMin} min`}
         </p>
       </header>
       {s.description && <p className="text-sm leading-relaxed whitespace-pre-line">{s.description}</p>}
