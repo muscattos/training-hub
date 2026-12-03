@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { ExerciseBrowser } from "@/components/exercises/exercise-browser";
+import { TrainingTabs } from "@/components/sessions/training-tabs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { loadExercises } from "@/lib/exercises/db";
@@ -17,6 +18,7 @@ export default async function ExercisesPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <TrainingTabs active="exercises" />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Knihovna cviků</h1>

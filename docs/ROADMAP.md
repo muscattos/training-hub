@@ -106,7 +106,8 @@ Plán z 3. 12. 2026: cviky a jednotky jsou od začátku víceuživatelské (vlas
 - [ ] Volitelně: import free-exercise-db (volné dílo, anglicky, s obrázky)
 
 **9b – Editor tréninkových jednotek**
-- [ ] Šablony jednotek: vytvořit, upravit, duplikovat, smazat; bloky, supersérie, pořadí
+- [x] Šablony jednotek (`/sessions`): vytvořit, upravit, duplikovat, smazat; výběr cviku z knihovny nebo volný text, pořadí, supersérie (A, B1, B2), série/opakování/zátěž/pauza/tempo/poznámka, odhad délky
+- [x] Navigace „Trénink“ se záložkami Jednotky a Cviky
 - [ ] Vložení do kalendáře jako kopie (úprava jedné středy nemění šablonu)
 - [ ] Odcvičení v mobilním režimu (odpojit `workout_logs` od programu), předvyplnění „minule“ a návrh progrese
 

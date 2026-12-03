@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BookOpen, CalendarDays, Dumbbell, LayoutDashboard, Settings, Sunrise, type LucideIcon } from "lucide-react";
+import { Activity, ClipboardList, CalendarDays, Dumbbell, LayoutDashboard, Settings, Sunrise, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Icons by name, so server layouts can pass plain (serializable) nav items.
@@ -12,7 +12,7 @@ const ICONS = {
   calendar: CalendarDays,
   activities: Activity,
   programs: Dumbbell,
-  exercises: BookOpen,
+  exercises: ClipboardList,
   settings: Settings,
 } satisfies Record<
   string,
@@ -27,7 +27,7 @@ export const OWNER_NAV: NavItem[] = [
   { href: "/calendar", label: "Kalendář", icon: "calendar" },
   { href: "/activities", label: "Aktivity", icon: "activities" },
   { href: "/programs", label: "Programy", icon: "programs" },
-  { href: "/exercises", label: "Cviky", icon: "exercises" },
+  { href: "/sessions", label: "Trénink", icon: "exercises" },
   { href: "/settings", label: "Nastavení", icon: "settings" },
 ];
 
@@ -37,7 +37,10 @@ function useActive() {
   return (item: NavItem) =>
     item.exact
       ? pathname === item.href
-      : pathname.startsWith(item.href) || (item.href.endsWith("/activities") && pathname.includes("/activity/"));
+      : pathname.startsWith(item.href) ||
+        (item.href.endsWith("/activities") && pathname.includes("/activity/")) ||
+        // the exercise library is the second tab of "Trénink"
+        (item.href === "/sessions" && pathname.startsWith("/exercises"));
 }
 
 /** Pill navigation in the header (tablet and desktop). */
