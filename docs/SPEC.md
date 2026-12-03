@@ -16,6 +16,10 @@ Sdílecí odkaz jde kdykoli zrušit a vygenerovat nový.
 ### 2.0 Dnes (`/`, jen owner)
 Ranní obrazovka: připravenost z check-inu (nebo tlačítko „Vyplnit“), plán na dnes ze všech zdrojů (běh od trenéra, jednotka programu, vlastní jednotka) s tlačítkem „Odcvičit“, náhled zítřka, nové komentáře trenéra za 7 dní, poslední tréninky a nahrání FIT.
 
+### 2.0b Výkon → Síla a Zdraví (`/performance/strength`, `/performance/health`, sdíleně `/s/<token>/strength|health`)
+- **Síla:** tréninky, série a tonáž za 28 dní, tonáž po týdnech (12 týdnů) a seznam všech odcvičených cviků (z programu i vlastních jednotek) s posledním odhadem 1RM a změnou za 4 týdny; klepnutí otevře graf cviku.
+- **Zdraví:** 90 dní připravenosti z check-inu a dat z hodinek (HRV, klidový tep, spánek, skóre spánku, Body Battery, váha), průměr 7 dní proti 28 dnům barevně podle toho, jestli je změna dobrá. Trenér váhu nevidí.
+
 ### 2.1 Přehled (`/performance` v sekci Výkon a `/s/<token>`)
 - **Tento týden vs. plán:** objem (km, čas, převýšení), počet tréninků, splněno/nesplněno z plánu.
 - **Zátěž:** graf Fitness / Únava / Forma (CTL / ATL / TSB) za posledních 90 dní a týdenní objemy za 12 týdnů (sloupce podle sportu).

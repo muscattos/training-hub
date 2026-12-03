@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, Trash2 } from "lucide-react";
 import { deleteGateStatus, deleteTestResult } from "@/app/(owner)/(training)/programs/[id]/progress/actions";
 import { ExerciseProgress } from "@/components/programs/exercise-progress";
-import { LineChart } from "@/components/programs/line-chart";
+import { LineChart } from "@/components/charts/line-chart";
 import { GateForm, TestResultForm } from "@/components/programs/progress-forms";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ProgressData } from "@/lib/programs/progress-db";

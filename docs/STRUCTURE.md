@@ -11,13 +11,13 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 | **Dnes** | – | `/`, `/checkin` | `(today)/` | `today/`, `checkin/` | `today/`, `checkin/`, `comments/` |
 | **Kalendář** | – | `/calendar` | `(plan)/calendar/` | `calendar/` | `calendar/`, `plan/` |
 | **Trénink** | Programy · Jednotky · Cviky | `/programs`, `/sessions`, `/exercises` | `(training)/` | `programs/`, `sessions/`, `exercises/` | `programs/`, `sessions/`, `exercises/` |
-| **Výkon** | Přehled · Aktivity | `/performance`, `/activities`, `/activity/<id>` | `(performance)/` | `overview/`, `activity/`, `charts/`, `map/` | `overview/`, `activities/`, `analytics/`, `fit/` |
+| **Výkon** | Přehled · Aktivity · Síla · Zdraví | `/performance`, `/activities`, `/activity/<id>`, `/performance/strength`, `/performance/health` | `(performance)/` | `overview/`, `activity/`, `strength/`, `health/`, `charts/`, `map/` | `overview/`, `activities/`, `strength/`, `health/`, `analytics/`, `fit/` |
 | **Profil** | – | `/settings` | `(profile)/settings/` | `settings/` | `settings/`, `garmin/`, `share/` |
 
 Složky v závorkách jsou *route groups* Next.js: v URL se neobjeví, jen třídí stránky podle sekce.
 
 **Sdílený pohled pro trenéra** (`/s/<token>`, jen čtení) je v `app/s/[token]/` a používá stejné komponenty.
-Jeho navigace je `sharedSections()` v `lib/navigation.ts`.
+Jeho navigace je `sharedSections()` v `lib/navigation.ts`: Přehled (s podzáložkami Síla a Zdraví, bez váhy), Kalendář, Program.
 
 ## Pravidla, ať to zůstane přehledné
 - **Stránka (`page.tsx`) jen načte data a poskládá komponenty.** Výpočty patří do `lib/`, vzhled do `components/`.

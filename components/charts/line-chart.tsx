@@ -13,7 +13,20 @@ const short = (d: string) => {
 };
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString("cs-CZ");
 
-export function LineChart({ points, refs = [], unit = "", title }: { points: ChartPoint[]; refs?: ChartRef[]; unit?: string; title: string }) {
+export function LineChart({
+  points,
+  refs = [],
+  unit = "",
+  title,
+  dots = true,
+}: {
+  points: ChartPoint[];
+  refs?: ChartRef[];
+  unit?: string;
+  title: string;
+  /** Draw a dot per point (off for long daily series, where only the hover targets stay). */
+  dots?: boolean;
+}) {
   if (!points.length) return null;
   const values = [...points.map((p) => p.value), ...refs.map((r) => r.value)];
   let lo = Math.min(...values);
@@ -64,9 +77,9 @@ export function LineChart({ points, refs = [], unit = "", title }: { points: Cha
       <path d={path} fill="none" className="stroke-primary" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       {points.map((p, i) => (
         <g key={i}>
-          <circle cx={x(p.date)} cy={y(p.value)} r={4} className="fill-primary stroke-background" strokeWidth={2} />
+          {dots && <circle cx={x(p.date)} cy={y(p.value)} r={4} className="fill-primary stroke-background" strokeWidth={2} />}
           {/* bigger invisible hit target with a native tooltip */}
-          <circle cx={x(p.date)} cy={y(p.value)} r={10} fill="transparent">
+          <circle cx={x(p.date)} cy={y(p.value)} r={dots ? 10 : 4} fill="transparent">
             <title>{`${short(p.date)}: ${p.label ?? `${fmt(p.value)} ${unit}`.trim()}`}</title>
           </circle>
         </g>

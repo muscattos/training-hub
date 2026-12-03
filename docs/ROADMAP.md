@@ -54,7 +54,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 ## Fáze 6 – Rozšíření (podle chuti)
 - [x] Health data z hodinek (spánek s fázemi a skóre, klidový tep, HRV, Body Battery, stres, váha) do `daily_health` a předvyplnění check-inu
 - [x] HRV a Body Battery jako vstup skóre připravenosti (a klidový tep z hodinek do průměru)
-- [ ] Health data v přehledu a ve sdíleném pohledu (trend HRV, klidového tepu a spánku)
+- [x] Health data v přehledu a ve sdíleném pohledu (trend HRV, klidového tepu a spánku) → Výkon → Zdraví
 - [x] Komentáře k tréninkům (chat Jakub ↔ trenér přes sdílený odkaz, ikonka s počtem v seznamech a kalendáři)
 - [x] Ranní check-in: posuvníky, nálada smajlíky, mapa bolesti na postavě, skóre připravenosti se semaforem, 7denní trend a upozornění, tečka v kalendáři
 - [ ] Týdenní souhrn e-mailem (plán vs. realita, zátěž, check-in, komentáře)
@@ -115,7 +115,7 @@ Plán z 3. 12. 2026: cviky a jednotky jsou od začátku víceuživatelské (vlas
 Návrh z 3. 12. 2026: méně samostatných záložek, související věci pohromadě. Mapa v [`STRUCTURE.md`](STRUCTURE.md).
 - [x] 5 sekcí místo 7: Dnes, Kalendář, Trénink (Programy · Jednotky · Cviky), Výkon (Přehled · Aktivity), Profil; navigace z jednoho souboru `lib/navigation.ts`, stránky po sekcích v route groups
 - [x] Stránka Dnes: připravenost, plán na dnes ze všech zdrojů s „Odcvičit“, zítřek, komentáře trenéra, poslední tréninky, nahrání FIT
-- [ ] Výkon → Síla (progrese cviků z programu i vlastních jednotek) a Zdraví (trend check-inu, HRV, spánku), i ve sdíleném pohledu
+- [x] Výkon → Síla (tonáž po týdnech, všechny cviky z programu i vlastních jednotek s odhadem 1RM a trendem za 4 týdny) a Zdraví (90denní trend připravenosti, HRV, klidového tepu, spánku, Body Battery, váhy), i ve sdíleném pohledu (bez váhy)
 - [ ] Jeden režim odcvičení pro jednotky programu i vlastní jednotky
 
 ## Fáze 10 – Účty pro další lidi
