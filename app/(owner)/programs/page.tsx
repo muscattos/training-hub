@@ -77,8 +77,8 @@ export default async function ProgramsPage() {
                 Progrese a testy
               </Link>{" "}
               ·{" "}
-              <Link href="/exercises" className="text-primary">
-                Knihovna cviků
+              <Link href="/exercises/program" className="text-primary">
+                Cviky programu
               </Link>
             </CardDescription>
           </CardHeader>

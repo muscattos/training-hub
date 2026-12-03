@@ -94,3 +94,27 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 - [x] Testy (zápis výsledku, graf proti C1–C4) a stav bran G0–G3
 - [x] Sdílený pohled pro strýce: program, plnění a testy (jen čtení)
 - **Hotovo, když:** `program-template.xlsx` se naimportuje bez chyb, rozbitý soubor ukáže chyby s listem a řádkem, na telefonu jde odcvičit celá jednotka bez horizontálního scrollu a PDF obsahuje všechny týdny a celou knihovnu.
+
+## Fáze 9 – Knihovna cviků a editor jednotek
+Plán z 3. 12. 2026: cviky a jednotky jsou od začátku víceuživatelské (vlastník + viditelnost), aby je fáze 10 nemusela předělávat.
+
+**9a – Knihovna cviků**
+- [x] Tabulka `exercises` (vlastník, soukromý/veřejný, kopie), RLS podle `auth.uid()`
+- [x] Základní knihovna 76 cviků s vlastními českými popisy, seed SQL generovaný z kódu
+- [x] `/exercises`: hledání a filtry (vzor, sval, vybavení, základní/moje), detail cviku
+- [x] Přidat, upravit, smazat vlastní cvik; zkopírovat základní cvik do svých a upravit
+- [ ] Volitelně: import free-exercise-db (volné dílo, anglicky, s obrázky)
+
+**9b – Editor tréninkových jednotek**
+- [ ] Šablony jednotek: vytvořit, upravit, duplikovat, smazat; bloky, supersérie, pořadí
+- [ ] Vložení do kalendáře jako kopie (úprava jedné středy nemění šablonu)
+- [ ] Odcvičení v mobilním režimu (odpojit `workout_logs` od programu), předvyplnění „minule“ a návrh progrese
+
+## Fáze 10 – Účty pro další lidi
+- [ ] `user_id` na všech tabulkách a RLS podle `auth.uid()` (migrace se zálohou)
+- [ ] Registrace heslem s pozvánkovým kódem (bez potvrzovacího e-mailu, vestavěný SMTP Supabase posílá jen členům týmu)
+- [ ] Úvodní nastavení (tepovky, zóny), data přes nahrání FIT; Garmin sync jen pro vlastníka
+
+## Fáze 11 – Komunita
+- [ ] Zveřejnit cvik nebo jednotku, procházet veřejné, „Kopírovat do mých“ s počítadlem, oblíbené, řazení podle oblíbenosti
+- [ ] Nahlášení nevhodného obsahu
