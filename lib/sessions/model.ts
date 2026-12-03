@@ -22,6 +22,9 @@ export type SessionItem = {
   note: string | null;
 };
 
+/** Key under which a line's sets are stored: the exercise uuid, or the name for free-text lines. */
+export const itemKey = (it: Pick<SessionItem, "exercise_id" | "name">) => it.exercise_id ?? `text:${it.name}`;
+
 export type SessionInput = {
   title: string;
   kind: SessionKind;

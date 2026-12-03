@@ -2,23 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Check, ChevronLeft, History, Minus, Plus, Timer, TrendingUp } from "lucide-react";
+import { Check, ChevronLeft } from "lucide-react";
 import { finishRun, logRunSet, unlogRunSet } from "@/app/(owner)/(training)/sessions/run-actions";
-import { beep } from "@/components/programs/workout-mode";
+import { LastTimeHint } from "@/components/workout/last-time-hint";
+import { RestTimerBar } from "@/components/workout/rest-timer-bar";
+import { useRestTimer } from "@/components/workout/use-rest-timer";
+import { useWakeLock } from "@/components/workout/use-wake-lock";
+import { WorkoutProgress } from "@/components/workout/workout-progress";
 import { Button } from "@/components/ui/button";
-import { formatClock, nudgeRest, planDefaults } from "@/lib/programs/workout";
-import { labelItems } from "@/lib/sessions/model";
-import { lastTimeText, suggestLoad } from "@/lib/sessions/run";
-import { itemKey, type RunContext } from "@/lib/sessions/run-db";
+import { formatClock, planDefaults } from "@/lib/programs/workout";
+import { itemKey, labelItems } from "@/lib/sessions/model";
+import type { RunContext } from "@/lib/sessions/run-db";
+import { suggestLoad } from "@/lib/workout/progression";
 import { cn } from "@/lib/utils";
 
 type SetState = { done: boolean; loadKg: string; reps: string };
 const k = (order: number, setNo: number) => `${order}-${setNo}`;
-/** A rest that ends `seconds` from now (wall clock, so it survives a locked phone). */
-function restFrom(seconds: number, label: string) {
-  const startedAt = Date.now();
-  return { startedAt, endAt: startedAt + seconds * 1000, label };
-}
 const str = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
 
 /**
@@ -46,8 +45,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
   const [logId, setLogId] = useState<string | null>(ctx.log?.id ?? null);
   const [finished, setFinished] = useState(!!ctx.log?.finished_at);
   const [sets, setSets] = useState(() => initialSets(ctx));
-  const [rest, setRest] = useState<{ endAt: number; label: string } | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const timer = useRestTimer();
   const [note, setNote] = useState(ctx.log?.note ?? "");
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
@@ -62,27 +60,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
   const done = Object.values(sets).filter((s) => s.done).length;
   const target = { templateId: ctx.templateId, plannedId: ctx.plannedId };
 
-  // Keep the screen on while training (where the browser supports it).
-  useEffect(() => {
-    let lock: { release: () => Promise<void> } | null = null;
-    const nav = navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } };
-    nav.wakeLock?.request("screen").then((l) => (lock = l)).catch(() => {});
-    return () => void lock?.release().catch(() => {});
-  }, []);
-
-  // Rest countdown by wall-clock end time, so it is right even after the phone was locked.
-  useEffect(() => {
-    if (!rest) return;
-    const t = setInterval(() => {
-      const n = Date.now();
-      setNow(n);
-      if (n >= rest.endAt) {
-        beep();
-        setRest(null);
-      }
-    }, 250);
-    return () => clearInterval(t);
-  }, [rest]);
+  useWakeLock();
 
   function save(i: number, setNo: number, s: SetState) {
     const it = ctx.items[i];
@@ -120,11 +98,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
       // In a superset the rest comes after the last exercise of the round.
       const nextIsSameSuperset = ctx.items[i + 1]?.superset === true;
       const restS = nextIsSameSuperset ? 0 : (ctx.items[i].rest_s ?? 0);
-      if (restS > 0) {
-        const r = restFrom(restS, ctx.items[i].name);
-        setNow(r.startedAt);
-        setRest(r);
-      }
+      if (restS > 0) timer.start(restS, ctx.items[i].name);
     } else {
       setSets((p) => ({ ...p, [k(i, setNo)]: { ...s, done: false } }));
       if (logIdRef.current)
@@ -143,14 +117,13 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
       if (!res.ok) return setError(`Uložení selhalo: ${res.error}`);
       logIdRef.current = res.logId;
       setLogId(res.logId);
-      setRest(null);
+      timer.stop();
       setFinished(true);
     });
     queue.current = run.catch(() => {});
     start(() => run);
   }
 
-  const restLeft = rest ? Math.max(0, (rest.endAt - now) / 1000) : 0;
   const dateText = new Date(`${ctx.date}T12:00:00Z`).toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "numeric" });
 
   return (
@@ -171,24 +144,13 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
           </p>
         </div>
       ) : (
-        <div className="bg-background/90 sticky top-[57px] z-10 -mx-4 flex items-center gap-2 border-b px-4 py-2 backdrop-blur">
-          <div className="min-w-0 flex-1">
-            <div className="bg-secondary h-1.5 overflow-hidden rounded-full">
-              <div className="bg-primary h-full transition-all" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
-            </div>
-            <div className="text-muted-foreground mt-1 text-xs tabular-nums">
-              {done}/{total} sérií
-            </div>
-          </div>
-        </div>
+        <WorkoutProgress done={done} total={total} />
       )}
 
       {error && <p className="text-destructive text-sm">{error}</p>}
 
       {lines.map((it) => {
         const i = it.index;
-        const last = ctx.last[itemKey(it)];
-        const suggestion = suggestLoad(it.reps, last);
         const input = "h-10 w-full min-w-0 rounded-md border bg-transparent px-1 text-center text-base tabular-nums disabled:opacity-60";
         return (
           <section key={i} className={cn("bg-card rounded-2xl border p-3", it.superset && "border-l-primary/60 -mt-2 border-l-4")}>
@@ -211,16 +173,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
               {it.rest_s ? <span className="bg-secondary rounded-full px-2 py-0.5">pauza {formatClock(it.rest_s)}</span> : null}
             </div>
             {it.note && <p className="text-muted-foreground mt-1.5 text-sm">{it.note}</p>}
-            {last && (
-              <p className="text-muted-foreground mt-1.5 flex items-center gap-1.5 text-xs">
-                <History className="size-3.5" /> Minule ({new Date(`${last.date}T12:00:00Z`).toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric" })}): {lastTimeText(last)}
-                {suggestion?.up && (
-                  <span className="text-primary flex items-center gap-0.5 font-medium">
-                    <TrendingUp className="size-3.5" /> zkus {String(suggestion.load_kg).replace(".", ",")} kg
-                  </span>
-                )}
-              </p>
-            )}
+            <LastTimeHint last={ctx.last[itemKey(it)]} targetReps={it.reps} />
 
             <div className="mt-2 grid grid-cols-[1.25rem_1fr_1fr_2.75rem] items-center gap-1.5 text-sm">
               <span />
@@ -286,24 +239,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
         </div>
       )}
 
-      {rest && (
-        <div className="bg-card fixed inset-x-3 bottom-20 z-30 mx-auto flex max-w-xl items-center gap-2 rounded-2xl border p-3 shadow-lg sm:bottom-4" role="timer">
-          <Timer className="text-primary size-5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <div className="text-2xl font-semibold tabular-nums">{formatClock(restLeft)}</div>
-            <div className="text-muted-foreground truncate text-xs">Pauza po: {rest.label}</div>
-          </div>
-          <Button variant="outline" size="icon" aria-label="O 15 s méně" onClick={() => setRest({ ...rest, endAt: Date.now() + nudgeRest(restLeft, -15) * 1000 })}>
-            <Minus />
-          </Button>
-          <Button variant="outline" size="icon" aria-label="O 15 s více" onClick={() => setRest({ ...rest, endAt: Date.now() + nudgeRest(restLeft, 15) * 1000 })}>
-            <Plus />
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setRest(null)}>
-            Přeskočit
-          </Button>
-        </div>
-      )}
+      <RestTimerBar timer={timer} />
     </div>
   );
 }
