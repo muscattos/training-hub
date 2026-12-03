@@ -16,18 +16,20 @@ export type ImportResult =
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Turn a FIT file that the browser already uploaded to Storage (`fit/<activityId>.fit`)
- * into rows in `activities` + `laps` and a streams file. Runs as the signed-in owner (RLS).
+ * Turn a FIT file that the browser already uploaded to Storage (`fit/<userId>/<activityId>.fit`)
+ * into rows in `activities` + `laps` and a streams file. Runs as the signed-in user (RLS),
+ * or as the Garmin cron with a client scoped to the owner.
  */
 export async function importUploadedFit(
   supabase: SupabaseClient,
+  userId: string,
   activityId: string,
   fileName: string,
   opts: { source?: "fit_upload" | "garmin_api"; garminId?: number } = {},
 ): Promise<ImportResult> {
   if (!UUID_RE.test(activityId)) return { status: "error", fileName, message: "Neplatné ID." };
 
-  const path = fitPath(activityId);
+  const path = fitPath(userId, activityId);
   const { data: blob, error: dlError } = await supabase.storage.from("fit").download(path);
   if (dlError || !blob) {
     return { status: "error", fileName, message: `Soubor se nepodařilo načíst: ${dlError?.message ?? "?"}` };
@@ -66,7 +68,7 @@ export async function importUploadedFit(
     isManual: parsed.isManual,
   };
   const gz = gzipSync(Buffer.from(JSON.stringify(streamsFile)));
-  const sPath = streamsPath(activityId);
+  const sPath = streamsPath(userId, activityId);
   const { error: upError } = await supabase.storage
     .from("streams")
     .upload(sPath, gz, { contentType: "application/gzip", upsert: true });
@@ -137,13 +139,14 @@ export async function importUploadedFit(
 /** Store FIT bytes (e.g. downloaded from Garmin) in Storage and import them like an upload. */
 export async function importFitBytes(
   supabase: SupabaseClient,
+  userId: string,
   bytes: Uint8Array,
   opts: { fileName: string; source: "fit_upload" | "garmin_api"; garminId?: number },
 ): Promise<ImportResult> {
   const activityId = crypto.randomUUID();
   const { error } = await supabase.storage
     .from("fit")
-    .upload(fitPath(activityId), bytes, { contentType: "application/octet-stream", upsert: false });
+    .upload(fitPath(userId, activityId), bytes, { contentType: "application/octet-stream", upsert: false });
   if (error) return { status: "error", fileName: opts.fileName, message: `FIT se nepodařilo uložit: ${error.message}` };
-  return importUploadedFit(supabase, activityId, opts.fileName, { source: opts.source, garminId: opts.garminId });
+  return importUploadedFit(supabase, userId, activityId, opts.fileName, { source: opts.source, garminId: opts.garminId });
 }

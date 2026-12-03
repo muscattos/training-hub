@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getOwnerCheck } from "@/lib/auth";
+import { getMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; ok?: number } | null;
 
-async function ownerClient() {
-  if ((await getOwnerCheck()).status !== "owner") return null;
+async function memberClient() {
+  if (!(await getMember())) return null;
   return createClient();
 }
 
@@ -23,7 +23,7 @@ const done = (programId: string): FormState => {
 
 /** Saves one test result. A number goes to `value`, anything else (pass/fail…) to `value_text`. */
 export async function addTestResult(_: FormState, form: FormData): Promise<FormState> {
-  const supabase = await ownerClient();
+  const supabase = await memberClient();
   if (!supabase) return { error: "Nejsi přihlášený jako vlastník." };
   const programId = String(form.get("program_id") ?? "");
   const testId = String(form.get("test_id") ?? "");
@@ -46,7 +46,7 @@ export async function addTestResult(_: FormState, form: FormData): Promise<FormS
 }
 
 export async function deleteTestResult(form: FormData) {
-  const supabase = await ownerClient();
+  const supabase = await memberClient();
   if (!supabase) return;
   const programId = String(form.get("program_id") ?? "");
   await supabase.from("test_results").delete().eq("id", String(form.get("id") ?? "")).eq("program_id", programId);
@@ -55,7 +55,7 @@ export async function deleteTestResult(form: FormData) {
 
 /** Records that a gate was reached on a day (G1–G3; G0 always holds). */
 export async function addGateStatus(_: FormState, form: FormData): Promise<FormState> {
-  const supabase = await ownerClient();
+  const supabase = await memberClient();
   if (!supabase) return { error: "Nejsi přihlášený jako vlastník." };
   const programId = String(form.get("program_id") ?? "");
   const gateId = String(form.get("gate_id") ?? "");
@@ -70,7 +70,7 @@ export async function addGateStatus(_: FormState, form: FormData): Promise<FormS
 }
 
 export async function deleteGateStatus(form: FormData) {
-  const supabase = await ownerClient();
+  const supabase = await memberClient();
   if (!supabase) return;
   const programId = String(form.get("program_id") ?? "");
   await supabase.from("gate_status").delete().eq("id", String(form.get("id") ?? "")).eq("program_id", programId);

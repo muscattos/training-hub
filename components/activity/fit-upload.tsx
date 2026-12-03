@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { importFit } from "@/app/(owner)/(performance)/activities/actions";
+import { fitPath } from "@/lib/activities/streams-file";
 import { cn } from "@/lib/utils";
 
 type Item = {
@@ -45,13 +46,19 @@ export function FitUpload() {
     setBusy(true);
 
     const supabase = createClient();
+    // Files go to the user's own folder (Storage only allows that); the server checks it again.
+    const userId = (await supabase.auth.getSession()).data.session?.user.id;
     // One at a time: keeps the free tier happy and the progress readable.
     for (const { file, key } of batch) {
       const activityId = crypto.randomUUID();
       update(key, { state: "uploading" });
+      if (!userId) {
+        update(key, { state: "error", message: "Nejsi přihlášený, obnov stránku." });
+        continue;
+      }
       const { error } = await supabase.storage
         .from("fit")
-        .upload(`${activityId}.fit`, file, { contentType: "application/octet-stream", upsert: false });
+        .upload(fitPath(userId, activityId), file, { contentType: "application/octet-stream", upsert: false });
       if (error) {
         update(key, { state: "error", message: error.message });
         continue;

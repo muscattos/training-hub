@@ -4,10 +4,10 @@ import { Brand } from "@/components/layout/brand";
 import { BottomNav, MainNav } from "@/components/layout/main-nav";
 import { SectionTabs } from "@/components/layout/section-tabs";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { getOwnerCheck } from "@/lib/auth";
+import { getAccess } from "@/lib/auth";
 
 export default async function OwnerLayout({ children }: LayoutProps<"/">) {
-  const check = await getOwnerCheck();
+  const check = await getAccess();
 
   return (
     <div className="flex flex-1 flex-col">
@@ -27,16 +27,11 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pb-10 print:max-w-none print:p-0">
-        {check.status === "owner" && (
+        {check.status === "ok" && (
           <>
             <SectionTabs />
             {children}
           </>
-        )}
-        {check.status === "not_owner" && (
-          <Notice title="Nemáš přístup">
-            Účet {check.email} není vlastníkem této aplikace.
-          </Notice>
         )}
         {check.status === "db_not_ready" && (
           <Notice title="Databáze ještě není nastavená">
@@ -45,7 +40,7 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
           </Notice>
         )}
       </main>
-      {check.status === "owner" && <BottomNav />}
+      {check.status === "ok" && <BottomNav />}
     </div>
   );
 }

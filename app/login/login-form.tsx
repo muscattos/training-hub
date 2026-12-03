@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,6 +52,12 @@ function PasswordForm({ onUseLink }: { onUseLink: () => void }) {
       >
         Nemám heslo, pošlete mi odkaz na e-mail
       </button>
+      <Link
+        href="/signup"
+        className="text-muted-foreground hover:text-foreground text-center text-sm underline-offset-4 hover:underline"
+      >
+        Mám pozvánku, založit účet
+      </Link>
     </form>
   );
 }

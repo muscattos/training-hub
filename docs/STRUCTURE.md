@@ -12,11 +12,15 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 | **Kalendář** | – | `/calendar` | `(plan)/calendar/` | `calendar/` | `calendar/`, `plan/` |
 | **Trénink** | Programy · Jednotky · Cviky | `/programs`, `/sessions`, `/exercises` | `(training)/` | `programs/`, `sessions/`, `exercises/` | `programs/`, `sessions/`, `exercises/` |
 | **Výkon** | Přehled · Aktivity · Síla · Zdraví | `/performance`, `/activities`, `/activity/<id>`, `/performance/strength`, `/performance/health` | `(performance)/` | `overview/`, `activity/`, `strength/`, `health/`, `charts/`, `map/` | `overview/`, `activities/`, `strength/`, `health/`, `analytics/`, `fit/` |
-| **Profil** | – | `/settings` | `(profile)/settings/` | `settings/` | `settings/`, `garmin/`, `share/` |
+| **Profil** | – | `/settings` | `(profile)/settings/` | `settings/` | `settings/`, `garmin/`, `share/`, `invites/` |
 
 **Odcvičení jednotky** má dvě obrazovky: jednotka programu (`components/programs/workout-mode.tsx`, navíc brány, koleno, výměna cviku, RIR) a vlastní jednotka (`components/sessions/session-run.tsx`). Společné díly (pauza se zvukem, průběh, „minule“ a návrh zátěže, nezhasínání obrazovky) jsou v `components/workout/` a `lib/workout/`, takže se obě chovají stejně.
 
 Složky v závorkách jsou *route groups* Next.js: v URL se neobjeví, jen třídí stránky podle sekce.
+
+**Registrace s pozvánkou** je `app/signup/` (veřejná stránka), pozvánky a jméno se spravují v Profilu.
+
+**Kdo co vidí:** každý uživatel jen svoje data (RLS). Kód s tajným klíčem (sdílený pohled, Garmin cron) jde vždy přes `scopeToUser` v `lib/supabase/scoped.ts`.
 
 **Sdílený pohled pro trenéra** (`/s/<token>`, jen čtení) je v `app/s/[token]/` a používá stejné komponenty.
 Jeho navigace je `sharedSections()` v `lib/navigation.ts`: Přehled (s podzáložkami Síla a Zdraví, bez váhy), Kalendář, Program.
@@ -30,5 +34,5 @@ Jeho navigace je `sharedSections()` v `lib/navigation.ts`: Přehled (s podzálo�
 - **Nová sekce:** záměrně ne. Spodní lišta na mobilu unese 5 položek. Nové věci patří jako podzáložka do existující sekce.
 
 ## Výhled
-- **Fáze 10 (trenér a svěřenci):** trenér dostane místo „Dnes“ sekci *Svěřenci*. Kalendář a Výkon svěřence uvidí se stejnými komponentami.
+- **Později (trenér a svěřenci):** trenér dostane místo „Dnes“ sekci *Svěřenci*. Kalendář a Výkon svěřence uvidí se stejnými komponentami.
 - **Fáze 11 (komunita):** podzáložka Trénink → *Objevit*, žádná nová sekce.

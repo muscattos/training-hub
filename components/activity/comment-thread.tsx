@@ -4,7 +4,6 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AUTHOR_LABEL,
   COMMENT_MAX_LENGTH,
   formatCommentTime,
   type ActivityComment,
@@ -21,15 +20,19 @@ import { cn } from "@/lib/utils";
 export function CommentThread({
   comments,
   viewer,
+  athleteName,
   addAction,
   deleteAction,
 }: {
   comments: ActivityComment[];
   viewer: CommentAuthor;
+  /** Whose training this is: the label of "owner" comments. */
+  athleteName: string;
   addAction: (prev: CommentState, form: FormData) => Promise<CommentState>;
   /** Only the owner can delete. */
   deleteAction?: (commentId: string) => Promise<{ error: string | null }>;
 }) {
+  const label: Record<CommentAuthor, string> = { owner: athleteName, coach: "Trenér" };
   const [state, action, pending] = useActionState(addAction, { ok: false, error: null, sentAt: 0 });
   const [text, setText] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -62,7 +65,7 @@ export function CommentThread({
     <div className="flex flex-col gap-3">
       {comments.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          Zatím žádné komentáře. {viewer === "coach" ? "Napiš Jakubovi, co si o tréninku myslíš." : "Napiš poznámku pro trenéra."}
+          Zatím žádné komentáře. {viewer === "coach" ? `Napiš, co si o tréninku myslíš (${athleteName} to uvidí).` : "Napiš poznámku pro trenéra."}
         </p>
       ) : (
         <div ref={listRef} className="flex max-h-96 flex-col gap-2 overflow-y-auto pr-1">
@@ -72,7 +75,7 @@ export function CommentThread({
               <div key={c.id} className={cn("group flex max-w-[85%] flex-col gap-0.5", mine ? "items-end self-end" : "items-start")}>
                 <div className="text-muted-foreground flex items-center gap-1.5 px-1 text-xs">
                   <span className={cn("font-semibold", c.author === "coach" ? "text-sky-500" : "text-primary")}>
-                    {AUTHOR_LABEL[c.author]}
+                    {label[c.author]}
                   </span>
                   <span>{formatCommentTime(c.created_at)}</span>
                   {deleteAction && (
@@ -118,7 +121,7 @@ export function CommentThread({
           }}
           rows={2}
           maxLength={COMMENT_MAX_LENGTH}
-          placeholder={`Píšeš jako ${AUTHOR_LABEL[viewer]}…`}
+          placeholder={`Píšeš jako ${label[viewer]}…`}
           aria-label="Nový komentář"
           className="placeholder:text-muted-foreground border-input focus-visible:border-ring focus-visible:ring-ring/50 min-h-10 flex-1 resize-y rounded-xl border bg-transparent px-3 py-2 text-base outline-none focus-visible:ring-[3px] md:text-sm"
         />
@@ -129,7 +132,7 @@ export function CommentThread({
       {(state.error || deleteError) && <p className="text-destructive text-sm">{state.error ?? deleteError}</p>}
       <p className="text-muted-foreground text-xs">
         Enter odešle, Shift+Enter nový řádek.
-        {viewer === "coach" ? " Komentáře uvidí Jakub; smazat je může jen on." : " Trenér vidí a píše komentáře přes sdílený odkaz."}
+        {viewer === "coach" ? ` Komentáře uvidí ${athleteName}, smazat je může jen ${athleteName}.` : " Trenér vidí a píše komentáře přes sdílený odkaz."}
       </p>
     </div>
   );

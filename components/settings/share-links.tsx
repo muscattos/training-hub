@@ -33,7 +33,7 @@ export function ShareLinks({ links, origin }: { links: ShareLinkRow[]; origin: s
   return (
     <div className="flex flex-col gap-4">
       {active.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Žádný aktivní odkaz. Vytvoř ho a pošli strýci.</p>
+        <p className="text-muted-foreground text-sm">Žádný aktivní odkaz. Vytvoř ho a pošli trenérovi.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {active.map((l) => {
