@@ -18,11 +18,11 @@ const hasData = (r: DailyHealth) => Object.entries(r).some(([k, v]) => k !== "da
 export async function saveDailyHealth(supabase: SupabaseClient, rows: DailyHealth[]): Promise<HealthSyncResult> {
   const data = rows.filter(hasData);
   if (!data.length) return { ok: true, days: 0, partial: false };
-  const { error } = await supabase.from("daily_health").upsert(data, { onConflict: "date" });
+  const { error } = await supabase.from("daily_health").upsert(data, { onConflict: "user_id,date" });
   if (!error) return { ok: true, days: data.length, partial: false };
   if (!/column/i.test(error.message)) return { ok: false, message: error.message };
   const base = data.map((r) => Object.fromEntries(BASE_COLUMNS.map((k) => [k, r[k]])));
-  const retry = await supabase.from("daily_health").upsert(base, { onConflict: "date" });
+  const retry = await supabase.from("daily_health").upsert(base, { onConflict: "user_id,date" });
   return retry.error ? { ok: false, message: retry.error.message } : { ok: true, days: data.length, partial: true };
 }
 

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getOwnerCheck } from "@/lib/auth";
+import { getMember } from "@/lib/auth";
 import { isIsoDay } from "@/lib/calendar/dates";
 import { isUuid, parsePlanForm } from "@/lib/plan/form";
 import { pairPlans } from "@/lib/plan/pairing-db";
@@ -13,8 +13,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export type PlanActionState = { ok: boolean; errors: string[] } | null;
 
-async function ownerClient() {
-  if ((await getOwnerCheck()).status !== "owner") return null;
+async function memberClient() {
+  if (!(await getMember())) return null;
   return createClient();
 }
 
@@ -22,8 +22,8 @@ async function ownerClient() {
 export async function savePlannedWorkout(_prev: PlanActionState, form: FormData): Promise<PlanActionState> {
   const parsed = parsePlanForm(form);
   if (!parsed.value) return { ok: false, errors: parsed.errors };
-  const supabase = await ownerClient();
-  if (!supabase) return { ok: false, errors: ["Jen pro majitele."] };
+  const supabase = await memberClient();
+  if (!supabase) return { ok: false, errors: ["Nejsi přihlášený."] };
 
   const { id, ...row } = parsed.value;
   if (id) {
@@ -46,8 +46,8 @@ export async function savePlannedWorkout(_prev: PlanActionState, form: FormData)
 
 export async function deletePlannedWorkout(id: string): Promise<PlanActionState> {
   if (!isUuid(id)) return { ok: false, errors: ["Neplatné ID."] };
-  const supabase = await ownerClient();
-  if (!supabase) return { ok: false, errors: ["Jen pro majitele."] };
+  const supabase = await memberClient();
+  if (!supabase) return { ok: false, errors: ["Nejsi přihlášený."] };
   // activities.planned_workout_id is "on delete set null", so paired activities stay.
   const { error } = await supabase.from("planned_workouts").delete().eq("id", id);
   if (error) return { ok: false, errors: [`Smazání selhalo: ${error.message}`] };
@@ -58,8 +58,8 @@ export async function deletePlannedWorkout(id: string): Promise<PlanActionState>
 /** Drag & drop: move a planned workout to another day. */
 export async function movePlannedWorkout(id: string, date: string): Promise<PlanActionState> {
   if (!isUuid(id) || !isIsoDay(date)) return { ok: false, errors: ["Neplatný požadavek."] };
-  const supabase = await ownerClient();
-  if (!supabase) return { ok: false, errors: ["Jen pro majitele."] };
+  const supabase = await memberClient();
+  if (!supabase) return { ok: false, errors: ["Nejsi přihlášený."] };
   const { error } = await supabase.from("planned_workouts").update({ date }).eq("id", id);
   if (error) return { ok: false, errors: [`Přesun selhal: ${error.message}`] };
   await relinkMovedPlan(supabase, id);
@@ -111,8 +111,8 @@ async function existingKeys(supabase: Awaited<ReturnType<typeof createClient>>, 
  * as an existing one are skipped, so importing the same sheet twice is harmless.
  */
 export async function importPlan(_prev: ImportActionState, form: FormData): Promise<ImportActionState> {
-  const supabase = await ownerClient();
-  if (!supabase) return { stage: "error", message: "Jen pro majitele." };
+  const supabase = await memberClient();
+  if (!supabase) return { stage: "error", message: "Nejsi přihlášený." };
   const file = form.get("file");
   const parsed = await readPlanFile(file);
   if (typeof parsed === "string") return { stage: "error", message: parsed };

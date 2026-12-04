@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getOwnerCheck } from "@/lib/auth";
+import { getMember } from "@/lib/auth";
 import { isMissingTable, saveProgramVersion, setActiveVersion, syncProgramToCalendar } from "@/lib/programs/db";
 import { parseProgramWorkbook } from "@/lib/programs/parse";
 import { summarizeProgram, type ProgramSummary } from "@/lib/programs/summary";
@@ -24,15 +24,15 @@ export type ProgramImportState =
     }
   | { stage: "done"; title: string; versionNo: number; calendar: number | null; calendarError: string | null };
 
-async function ownerClient() {
-  if ((await getOwnerCheck()).status !== "owner") return null;
+async function memberClient() {
+  if (!(await getMember())) return null;
   return createClient();
 }
 
 /** Step "preview" validates and summarises the workbook; step "commit" sends the same file again and saves it. */
 export async function importProgram(_prev: ProgramImportState, form: FormData): Promise<ProgramImportState> {
-  const supabase = await ownerClient();
-  if (!supabase) return { stage: "error", message: "Jen pro majitele." };
+  const supabase = await memberClient();
+  if (!supabase) return { stage: "error", message: "Nejsi přihlášený." };
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { stage: "error", message: "Vyber soubor .xlsx." };
   if (file.size > MAX_BYTES) return { stage: "error", message: "Soubor je větší než 4 MB." };
@@ -89,7 +89,7 @@ export async function importProgram(_prev: ProgramImportState, form: FormData): 
 
 /** Make a version active and (re)write its sessions into the calendar. */
 export async function activateVersion(form: FormData): Promise<void> {
-  const supabase = await ownerClient();
+  const supabase = await memberClient();
   if (!supabase) return;
   const programId = String(form.get("programId") ?? "");
   const versionId = String(form.get("versionId") ?? "");

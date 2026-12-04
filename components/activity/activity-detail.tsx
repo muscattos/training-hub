@@ -43,7 +43,18 @@ export type SharedMode = { token: string; base: string; privacyZoneM: number };
  * Activity detail used by the owner page and the shared view. In shared mode it
  * renders nothing that writes and hides GPS points inside the privacy zone.
  */
-export async function ActivityDetail({ supabase, id, shared }: { supabase: SupabaseClient; id: string; shared?: SharedMode }) {
+export async function ActivityDetail({
+  supabase,
+  id,
+  athleteName,
+  shared,
+}: {
+  supabase: SupabaseClient;
+  id: string;
+  /** Whose activity it is (label of their comments). */
+  athleteName: string;
+  shared?: SharedMode;
+}) {
   if (!UUID_RE.test(id)) notFound();
 
   const result = await getActivity(supabase, id);
@@ -258,11 +269,12 @@ export async function ActivityDetail({ supabase, id, shared }: { supabase: Supab
           </CardHeader>
           <CardContent>
             {shared ? (
-              <CommentThread comments={comments} viewer="coach" addAction={addCoachComment.bind(null, shared.token, a.id)} />
+              <CommentThread comments={comments} viewer="coach" athleteName={athleteName} addAction={addCoachComment.bind(null, shared.token, a.id)} />
             ) : (
               <CommentThread
                 comments={comments}
                 viewer="owner"
+                athleteName={athleteName}
                 addAction={addOwnerComment.bind(null, a.id)}
                 deleteAction={deleteComment.bind(null, a.id)}
               />

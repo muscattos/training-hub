@@ -4,6 +4,7 @@ import { isPublicPath } from "./proxy";
 describe("isPublicPath", () => {
   it("allows login, auth callbacks and share links", () => {
     expect(isPublicPath("/login")).toBe(true);
+    expect(isPublicPath("/signup")).toBe(true);
     expect(isPublicPath("/auth/callback")).toBe(true);
     expect(isPublicPath("/s/abc123")).toBe(true);
     expect(isPublicPath("/api/cron/garmin-sync")).toBe(true);

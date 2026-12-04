@@ -16,7 +16,6 @@ export const COMMENT_MAX_LENGTH = 2000;
 /** A share link may add at most this many comments per hour (stops a leaked link from spamming). */
 export const COACH_COMMENTS_PER_HOUR = 30;
 
-export const AUTHOR_LABEL: Record<CommentAuthor, string> = { owner: "Jakub", coach: "Trenér" };
 
 export function isCommentAuthor(v: unknown): v is CommentAuthor {
   return v === "owner" || v === "coach";

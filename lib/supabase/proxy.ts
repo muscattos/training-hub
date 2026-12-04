@@ -5,7 +5,7 @@ import { supabaseEnv } from "./env";
 /** Paths reachable without signing in. */
 // /api/cron/ routes check their own bearer secret. Manifest and icons must load
 // before sign-in, or "Add to home screen" gets the login redirect instead.
-const PUBLIC_PATHS = ["/login", "/auth/", "/s/", "/api/cron/", "/manifest.webmanifest", "/icon/", "/apple-icon"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth/", "/s/", "/api/cron/", "/manifest.webmanifest", "/icon/", "/apple-icon"];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => (p.endsWith("/") ? pathname.startsWith(p) : pathname === p));
@@ -48,7 +48,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (signedIn && pathname === "/login") {
+  if (signedIn && (pathname === "/login" || pathname === "/signup")) {
     const homeUrl = request.nextUrl.clone();
     homeUrl.pathname = "/";
     homeUrl.search = "";

@@ -25,7 +25,7 @@ export default async function ExercisesPage() {
             {!!programExercises && (
               <>
                 {" "}
-                Cviky Projektu 102 jsou v{" "}
+                Cviky z tvého programu jsou v{" "}
                 <Link href="/exercises/program" className="text-primary">
                   knihovně programu
                 </Link>

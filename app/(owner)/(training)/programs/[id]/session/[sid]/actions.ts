@@ -1,17 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getOwnerCheck } from "@/lib/auth";
+import { getMember } from "@/lib/auth";
 import { pragueToday } from "@/lib/overview/queries";
 import { KNEE_STOP_SIGNALS, stopNote } from "@/lib/programs/workout";
 import { createClient } from "@/lib/supabase/server";
 
-async function ownerClient() {
-  if ((await getOwnerCheck()).status !== "owner") return null;
+async function memberClient() {
+  if (!(await getMember())) return null;
   return createClient();
 }
 
-type Supabase = NonNullable<Awaited<ReturnType<typeof ownerClient>>>;
+type Supabase = NonNullable<Awaited<ReturnType<typeof memberClient>>>;
 
 const num = (v: unknown, min: number, max: number): number | null => {
   if (v === null || v === undefined || v === "") return null;
@@ -56,8 +56,8 @@ export type ActionResult = { ok: true; logId: string } | { ok: false; error: str
 
 /** Save (or overwrite) one done set. */
 export async function logSet(input: SetInput): Promise<ActionResult> {
-  const supabase = await ownerClient();
-  if (!supabase) return { ok: false, error: "Jen pro majitele." };
+  const supabase = await memberClient();
+  if (!supabase) return { ok: false, error: "Nejsi přihlášený." };
   try {
     const logId = await ensureLog(supabase, input.programId, input.versionId, input.sessionId, input.logId);
     const { error } = await supabase.from("set_logs").upsert(
@@ -84,8 +84,8 @@ export async function logSet(input: SetInput): Promise<ActionResult> {
 
 /** Untick a set. */
 export async function unlogSet(logId: string, itemOrder: number, setNo: number): Promise<{ ok: boolean; error?: string }> {
-  const supabase = await ownerClient();
-  if (!supabase) return { ok: false, error: "Jen pro majitele." };
+  const supabase = await memberClient();
+  if (!supabase) return { ok: false, error: "Nejsi přihlášený." };
   const { error } = await supabase
     .from("set_logs")
     .delete()
@@ -104,8 +104,8 @@ export async function finishWorkout(input: {
   note: string | null;
   stopSignals: string[];
 }): Promise<ActionResult> {
-  const supabase = await ownerClient();
-  if (!supabase) return { ok: false, error: "Jen pro majitele." };
+  const supabase = await memberClient();
+  if (!supabase) return { ok: false, error: "Nejsi přihlášený." };
   try {
     const logId = await ensureLog(supabase, input.programId, input.versionId, input.sessionId, input.logId);
     const signals = input.stopSignals.filter((s) => KNEE_STOP_SIGNALS.some((k) => k.id === s));

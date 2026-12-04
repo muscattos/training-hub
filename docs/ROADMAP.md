@@ -119,9 +119,11 @@ Návrh z 3. 12. 2026: méně samostatných záložek, související věci pohrom
 - [x] Společné díly odcvičení pro jednotky programu i vlastní jednotky (`components/workout`, `lib/workout`): pauza, průběh, nezhasínání obrazovky; „minule“ a návrh +2,5 kg teď i v jednotkách programu
 
 ## Fáze 10 – Účty pro další lidi
-- [ ] `user_id` na všech tabulkách a RLS podle `auth.uid()` (migrace se zálohou)
-- [ ] Registrace heslem s pozvánkovým kódem (bez potvrzovacího e-mailu, vestavěný SMTP Supabase posílá jen členům týmu)
-- [ ] Úvodní nastavení (tepovky, zóny), data přes nahrání FIT; Garmin sync jen pro vlastníka
+- [x] `user_id` na všech tabulkách a RLS podle `auth.uid()` (migrace se zálohou do schématu `backup_20261204`), indexy začínající `user_id`
+- [x] Registrace heslem s pozvánkovým kódem (bez potvrzovacího e-mailu, vestavěný SMTP Supabase posílá jen členům týmu); pozvánky vytváří vlastník v Profilu
+- [x] Uvítání po registraci (tepovky, zóny), data přes nahrání FIT; Garmin sync jen pro vlastníka
+- [x] Jméno v Profilu (u komentářů a pro trenéra místo napevno „Jakub“)
+- [ ] Později: `programs.id` je zatím společné pro všechny (dva lidé nemůžou mít program se stejným `program_id`)
 
 ## Fáze 11 – Komunita
 - [ ] Zveřejnit cvik nebo jednotku, procházet veřejné, „Kopírovat do mých“ s počítadlem, oblíbené, řazení podle oblíbenosti

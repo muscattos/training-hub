@@ -60,7 +60,13 @@ export async function saveProgramVersion(
 ): Promise<{ versionId: string; versionNo: number }> {
   const { meta } = d;
   const { error: upErr } = await supabase.from("programs").upsert({ id: meta.program_id, title: meta.title });
-  if (upErr) throw new Error(`programs: ${upErr.message}`);
+  if (upErr) {
+    // program ids are global: another user's program with the same id is invisible but blocks the upsert (RLS)
+    if (/row-level security/i.test(upErr.message)) {
+      throw new Error(`Program s ID „${meta.program_id}“ už v aplikaci má jiný uživatel. Změň program_id v listu Meta a nahraj znovu.`);
+    }
+    throw new Error(`programs: ${upErr.message}`);
+  }
 
   const { data: last } = await supabase
     .from("program_versions")

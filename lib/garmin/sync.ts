@@ -15,17 +15,19 @@ const PAGE = 50;
 
 /**
  * Pull new activities from Garmin and import their FIT files.
- * Runs as the signed-in owner (RLS). At most `maxImports` per run so one run
+ * Runs as the signed-in owner (RLS) or as the cron with a client scoped to the owner. At most `maxImports` per run so one run
  * fits into a Vercel function; the next run continues where this one stopped.
  */
 export type SyncOptions = {
+  /** Whose account the activities go to (the owner: the Garmin key is theirs). */
+  userId: string;
   maxImports?: number;
   /** Backfill: list from this local date (YYYY-MM-DD) instead of "latest activity − 3 days". */
   startDate?: string;
   endDate?: string;
 };
 
-export async function runGarminSync(supabase: SupabaseClient, apiKey: string, opts: SyncOptions = {}): Promise<SyncResult> {
+export async function runGarminSync(supabase: SupabaseClient, apiKey: string, opts: SyncOptions): Promise<SyncResult> {
   const maxImports = opts.maxImports ?? 10;
   const now = new Date();
   const { data: last } = await supabase
@@ -80,7 +82,7 @@ export async function runGarminSync(supabase: SupabaseClient, apiKey: string, op
         }
         try {
           const fit = await downloadActivityFit(token, id);
-          const r = await importFitBytes(supabase, fit, { fileName: `${id}_ACTIVITY.fit`, source: "garmin_api", garminId: id });
+          const r = await importFitBytes(supabase, opts.userId, fit, { fileName: `${id}_ACTIVITY.fit`, source: "garmin_api", garminId: id });
           if (r.status === "imported") imported++;
           else if (r.status === "duplicate") {
             duplicates++;

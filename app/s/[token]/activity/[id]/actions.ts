@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { COACH_COMMENTS_PER_HOUR, parseCommentBody, type CommentState } from "@/lib/comments/comments";
 import { resolveShare } from "@/lib/share/resolve";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { scopeToUser } from "@/lib/supabase/scoped";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -36,7 +38,8 @@ export async function addCoachComment(
     .gte("created_at", hourAgo);
   if ((count ?? 0) >= COACH_COMMENTS_PER_HOUR) return fail("Moc komentářů za poslední hodinu, zkus to později.");
 
-  const { error } = await supabase
+  // The only write: a client limited to the link owner's rows (user_id also comes from the activity, see the migration).
+  const { error } = await scopeToUser(createAdminClient(), share.userId)
     .from("activity_comments")
     .insert({ activity_id: activityId, author: "coach", body: parsed.body, share_token: token });
   if (error) return fail("Odeslání selhalo, zkus to znovu.");
