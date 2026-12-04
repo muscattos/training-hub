@@ -37,7 +37,8 @@ Garmin Connect ──(Personal API, pull)──► /api/cron/garmin-sync  (GitHu
 ## Datový model (Postgres)
 Skutečné schéma je v `supabase/migrations/`. Navíc oproti návrhu níže:
 - **Víc uživatelů (fáze 10, migrace `20261204000000_multi_user.sql`):** každá tabulka má `user_id` a RLS `user_id = auth.uid()`. Hlavní tabulky ho berou ze session (`default auth.uid()`), podřízené (kola, metriky, komentáře, série, části programu) ho triggerem kopírují z rodiče, takže dítě nemůže patřit někomu jinému než rodič. Klíče „jeden řádek na den“ jsou teď na uživatele a den.
-- `app_owner (user_id)` + `is_owner()`: vlastník aplikace (Jakub). Jen on má Garmin synchronizaci a vytváří pozvánky (`invites`).
+- `app_owner (user_id)` + `is_owner()`: vlastník aplikace (Jakub). Vytváří pozvánky (`invites`); jeho Garmin klíč může zůstat ve Vercel env (`GARMIN_API_KEY`).
+- `garmin_connections`: každý uživatel si propojí vlastní Garmin klíčem Personal API, který si sám vytvoří v Garmin Connect. Server ho před uložením ověří a zašifruje (AES-256-GCM, klíč odvozený z `GARMIN_KEY_SECRET`, jinak ze `SUPABASE_SECRET_KEY`, `lib/garmin/key-crypto.ts`). Hodinový cron projde všechny propojené uživatele, každého přes `scopeToUser`. Pozor na podmínky Garminu: osobní klíč je určený pro vlastní použití; až bude aplikace veřejná, patří sem Garmin Starter program (OAuth).
 - `created_at`/`updated_at` s triggerem, CHECK omezení na výčtové sloupce, `laps (activity_id, idx)` unikátní.
 
 ```sql

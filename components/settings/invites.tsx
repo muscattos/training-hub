@@ -80,7 +80,7 @@ export function Invites({ invites, origin, now }: { invites: InviteRow[]; origin
       {state && <p className={`text-sm ${state.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>{state.message}</p>}
       <p className="text-muted-foreground text-xs">
         Pozvánka platí 14 dní pro jeden účet. Kamarád otevře odkaz, vyplní jméno, e-mail a heslo a hned se přihlásí. Jeho data vidí jen on,
-        ty je neuvidíš (a on tvoje taky ne). Garmin synchronizace zůstává jen u tvého účtu, ostatní nahrávají FIT soubory.
+        ty je neuvidíš (a on tvoje taky ne). Svůj Garmin si propojí sám vlastním klíčem v Profilu.
       </p>
     </div>
   );

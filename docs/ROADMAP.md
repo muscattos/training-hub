@@ -121,7 +121,9 @@ Návrh z 3. 12. 2026: méně samostatných záložek, související věci pohrom
 ## Fáze 10 – Účty pro další lidi
 - [x] `user_id` na všech tabulkách a RLS podle `auth.uid()` (migrace se zálohou do schématu `backup_20261204`), indexy začínající `user_id`
 - [x] Registrace heslem s pozvánkovým kódem (bez potvrzovacího e-mailu, vestavěný SMTP Supabase posílá jen členům týmu); pozvánky vytváří vlastník v Profilu
-- [x] Uvítání po registraci (tepovky, zóny), data přes nahrání FIT; Garmin sync jen pro vlastníka
+- [x] Uvítání po registraci (tepovky, zóny), data přes nahrání FIT
+- [x] Vlastní Garmin pro každého: klíč Personal API vložený v Profilu (šifrovaně), hodinová synchronizace všech propojených
+- [ ] Až bude veřejné: Garmin Starter program (přihlášení přes Garmin místo klíče)
 - [x] Jméno v Profilu (u komentářů a pro trenéra místo napevno „Jakub“)
 - [ ] Později: `programs.id` je zatím společné pro všechny (dva lidé nemůžou mít program se stejným `program_id`)
 
