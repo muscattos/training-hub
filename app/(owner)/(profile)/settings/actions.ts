@@ -8,6 +8,9 @@ import { getMember } from "@/lib/auth";
 import { runGarminSync, testGarminConnection, type SyncResult } from "@/lib/garmin/sync";
 import { backfillDateError } from "@/lib/garmin/sync-plan";
 import { getAccessToken } from "@/lib/garmin/client";
+import { deleteGarminKey, loadGarminKey, saveGarminKey } from "@/lib/garmin/connections-db";
+import { normalizePastedKey } from "@/lib/garmin/key-crypto";
+import { isIsoDay } from "@/lib/calendar/dates";
 import { syncDailyHealth } from "@/lib/garmin/health-db";
 import { addDays } from "@/lib/calendar/dates";
 import { pragueToday } from "@/lib/overview/queries";
@@ -37,36 +40,67 @@ export async function saveSettings(_prev: SaveSettingsState, form: FormData): Pr
 
 export type GarminActionState = { ok: boolean; message: string } | null;
 
-function garminKey() {
-  return process.env.GARMIN_API_KEY?.trim() || null;
+const NO_KEY = "Garmin není propojený. Vlož svůj klíč Garmin Personal API výše v kartě Garmin.";
+
+/** The signed-in member and their Garmin key (saved in Profil, or the owner's key in Vercel env). */
+type Member = NonNullable<Awaited<ReturnType<typeof getMember>>>;
+
+async function memberWithKey(): Promise<{ error: string } | { m: Member; key: string }> {
+  const m = await getMember();
+  if (!m) return { error: "Nejsi přihlášený." };
+  const { key, connection } = await loadGarminKey(m.supabase, m.isOwner);
+  if (connection && !connection.readable) return { error: "Uložený klíč nejde přečíst. Vlož ho prosím znovu." };
+  if (!key) return { error: NO_KEY };
+  return { m, key };
 }
 
-const NO_KEY = "Klíč GARMIN_API_KEY není nastavený ve Vercelu (nebo v .env.local).";
+/** Save the user's own Garmin Personal API key after checking that Garmin accepts it. */
+export async function connectGarmin(_prev: GarminActionState, form: FormData): Promise<GarminActionState> {
+  const m = await getMember();
+  if (!m) return { ok: false, message: "Nejsi přihlášený." };
+  const key = normalizePastedKey(form.get("key"));
+  if (!key) return { ok: false, message: "Tohle nevypadá jako klíč. Zkopíruj ho celý z Garmin Connect." };
+  const expires = String(form.get("expires_on") ?? "");
+  const expiresOn = isIsoDay(expires) ? expires : null;
+  const test = await testGarminConnection(key);
+  if (!test.ok) return { ok: false, message: `Garmin klíč nepřijal: ${test.message}` };
+  const err = await saveGarminKey(m.supabase, key, expiresOn);
+  if (err) return { ok: false, message: `Uložení selhalo: ${err}` };
+  revalidatePath("/settings");
+  return { ok: true, message: "Garmin je propojený. Nové tréninky se budou stahovat samy každou hodinu; starší dotáhneš níže." };
+}
+
+/** Forget the saved key (data already downloaded stays). */
+export async function disconnectGarmin(): Promise<GarminActionState> {
+  const m = await getMember();
+  if (!m) return { ok: false, message: "Nejsi přihlášený." };
+  const err = await deleteGarminKey(m.supabase);
+  if (err) return { ok: false, message: `Odpojení selhalo: ${err}` };
+  revalidatePath("/settings");
+  return { ok: true, message: "Garmin je odpojený. Stažené tréninky zůstaly." };
+}
 
 /** Verify the API key and the activity list call without importing anything. */
 export async function testGarminConnectionAction(): Promise<GarminActionState> {
-  const key = garminKey();
-  if (!key) return { ok: false, message: NO_KEY };
-  if (!(await getMember())?.isOwner) return { ok: false, message: "Garmin je propojený jen s účtem vlastníka." };
-  return testGarminConnection(key);
+  const r = await memberWithKey();
+  if ("error" in r) return { ok: false, message: r.error };
+  return testGarminConnection(r.key);
 }
-
 
 /** Download the last HEALTH_BACKFILL_DAYS days of health data (sleep, resting HR, HRV, Body Battery, stress, weight). */
 export async function backfillGarminHealth(): Promise<GarminActionState> {
-  const key = garminKey();
-  if (!key) return { ok: false, message: NO_KEY };
-  if (!(await getMember())?.isOwner) return { ok: false, message: "Garmin je propojený jen s účtem vlastníka." };
+  const r = await memberWithKey();
+  if ("error" in r) return { ok: false, message: r.error };
   const today = pragueToday();
   try {
-    const token = await getAccessToken(key);
-    const r = await syncDailyHealth(await createClient(), token, addDays(today, -(HEALTH_BACKFILL_DAYS - 1)), today);
-    if (!r.ok) return { ok: false, message: `Uložení selhalo: ${r.message}` };
+    const token = await getAccessToken(r.key);
+    const h = await syncDailyHealth(r.m.supabase, token, addDays(today, -(HEALTH_BACKFILL_DAYS - 1)), today);
+    if (!h.ok) return { ok: false, message: `Uložení selhalo: ${h.message}` };
     revalidatePath("/checkin");
-    const note = r.partial
+    const note = h.partial
       ? " Uložil se jen základ (spánek, tep, HRV, Body Battery, stres). Pro fáze spánku, skóre a váhu spusť migraci 20261201020000_daily_health_garmin.sql."
       : "";
-    return { ok: true, message: `Uloženo ${r.days} dní zdravotních dat.${note}` };
+    return { ok: true, message: `Uloženo ${h.days} dní zdravotních dat.${note}` };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Chyba při volání Garminu." };
   }
@@ -74,25 +108,21 @@ export async function backfillGarminHealth(): Promise<GarminActionState> {
 
 /** Pull new activities from Garmin now (at most 10 per click). */
 export async function syncGarminNow(): Promise<GarminActionState> {
-  const key = garminKey();
-  if (!key) return { ok: false, message: NO_KEY };
-  const m = await getMember();
-  if (!m?.isOwner) return { ok: false, message: "Garmin je propojený jen s účtem vlastníka." };
-  return syncMessage(await runGarminSync(m.supabase, key, { userId: m.userId }));
+  const r = await memberWithKey();
+  if ("error" in r) return { ok: false, message: r.error };
+  return syncMessage(await runGarminSync(r.m.supabase, r.key, { userId: r.m.userId }));
 }
 
 /** Download older history from the given date (at most 10 per click; click again to continue). */
 export async function backfillGarmin(_prev: GarminActionState, form: FormData): Promise<GarminActionState> {
-  const key = garminKey();
-  if (!key) return { ok: false, message: NO_KEY };
-  const m = await getMember();
-  if (!m?.isOwner) return { ok: false, message: "Garmin je propojený jen s účtem vlastníka." };
+  const r = await memberWithKey();
+  if ("error" in r) return { ok: false, message: r.error };
   const from = String(form.get("from") ?? "");
   const err = backfillDateError(from, new Date());
   if (err) return { ok: false, message: err };
-  const r = syncMessage(await runGarminSync(m.supabase, key, { userId: m.userId, startDate: from }));
-  if (r?.ok && !r.message.includes("klikni znovu")) return { ok: true, message: `${r.message} Historie od ${from} je kompletní.` };
-  return r;
+  const res = syncMessage(await runGarminSync(r.m.supabase, r.key, { userId: r.m.userId, startDate: from }));
+  if (res?.ok && !res.message.includes("klikni znovu")) return { ok: true, message: `${res.message} Historie od ${from} je kompletní.` };
+  return res;
 }
 
 function syncMessage(r: SyncResult): GarminActionState {

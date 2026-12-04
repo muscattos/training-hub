@@ -1,6 +1,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PhysiologyForm } from "@/components/settings/physiology-form";
 import { GarminSync } from "@/components/settings/garmin-sync";
+import { GarminConnect } from "@/components/settings/garmin-connect";
+import { loadGarminKey } from "@/lib/garmin/connections-db";
+import { pragueToday } from "@/lib/overview/queries";
 import { MetricsRecompute } from "@/components/settings/metrics-recompute";
 import { ShareLinks, type ShareLinkRow } from "@/components/settings/share-links";
 import { PasswordForm } from "@/components/settings/password-form";
@@ -31,7 +34,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const isOwner = access.status === "ok" && access.isOwner;
   const { welcome } = await searchParams;
   // Independent queries: one round trip instead of several in a row
-  const [versions, { data: syncRuns }, { count: activityCount }, { count: metricsCount }, { data: shareLinks }, { data: invites }] =
+  const [versions, { data: syncRuns }, { count: activityCount }, { count: metricsCount }, { data: shareLinks }, { data: invites }, garmin] =
     await Promise.all([
       listSettings(supabase),
       supabase
@@ -45,9 +48,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       isOwner
         ? supabase.from("invites").select("code, note, uses, max_uses, expires_at, created_at").order("created_at", { ascending: false }).limit(20)
         : Promise.resolve({ data: null }),
+      loadGarminKey(supabase, isOwner),
     ]);
   const current = versions[0];
-  const hasGarminKey = Boolean(process.env.GARMIN_API_KEY?.trim());
   const missingMetrics = Math.max(0, (activityCount ?? 0) - (metricsCount ?? 0));
   const email = access.status === "ok" ? access.email : null;
   const h = await headers();
@@ -62,8 +65,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           <CardHeader>
             <CardTitle>Vítej v Training Hubu!</CardTitle>
             <CardDescription>
-              Na začátek vyplň níže tepovou frekvenci (max. a klidovou), ať sedí tepové zóny. Pak můžeš nahrát tréninky z hodinek jako FIT
-              soubory v <Link href="/activities" className="underline">Výkon → Aktivity</Link>, poskládat si jednotku v{" "}
+              Na začátek vyplň níže tepovou frekvenci (max. a klidovou), ať sedí tepové zóny, a v kartě Garmin propoj své hodinky: tréninky se
+              pak budou stahovat samy. Pak si můžeš poskládat jednotku v{" "}
               <Link href="/sessions" className="underline">Trénink → Jednotky</Link> a ráno vyplnit, jak se cítíš, na stránce Dnes.
             </CardDescription>
           </CardHeader>
@@ -133,65 +136,61 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </CardContent>
       </Card>
 
-      {isOwner ? (
-        <>
-          <Card>
-            <CardHeader>
-              <CardTitle>Garmin</CardTitle>
-              <CardDescription>
-                {hasGarminKey
-                  ? "Klíč Garmin Personal API je nastavený na serveru. Synchronizace stáhne nové aktivity (max. 10 na jedno kliknutí)."
-                  : "Klíč Garmin Personal API zatím není nastavený. Přidej GARMIN_API_KEY do Vercel env a znovu nasaď."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <GarminSync hasKey={hasGarminKey} />
-              {syncRuns && syncRuns.length > 0 && (
-                <table className="w-full text-sm tabular-nums">
-                  <thead className="text-muted-foreground text-left text-xs">
-                    <tr>
-                      <th className="py-1 pr-3 font-medium">Spuštěno</th>
-                      <th className="py-1 pr-3 font-medium">Stav</th>
-                      <th className="py-1 pr-3 text-right font-medium">Nové</th>
-                      <th className="py-1 font-medium">Chyba</th>
+      <Card>
+        <CardHeader>
+          <CardTitle>Garmin</CardTitle>
+          <CardDescription>
+            Propoj svůj Garmin a nové tréninky i zdravotní data (spánek, HRV, klidový tep) se budou stahovat samy každou hodinu.
+            Bez propojení můžeš tréninky nahrát jako FIT soubory v{" "}
+            <Link href="/activities" className="underline">
+              Výkon → Aktivity
+            </Link>
+            .
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <GarminConnect connection={garmin.connection} today={pragueToday()} />
+          {garmin.key && (
+            <div className="border-t pt-4">
+              <GarminSync hasKey />
+            </div>
+          )}
+            {syncRuns && syncRuns.length > 0 && (
+              <table className="w-full text-sm tabular-nums">
+                <thead className="text-muted-foreground text-left text-xs">
+                  <tr>
+                    <th className="py-1 pr-3 font-medium">Spuštěno</th>
+                    <th className="py-1 pr-3 font-medium">Stav</th>
+                    <th className="py-1 pr-3 text-right font-medium">Nové</th>
+                    <th className="py-1 font-medium">Chyba</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {syncRuns.map((r) => (
+                    <tr key={r.id} className="border-t align-top">
+                      <td className="py-1 pr-3 whitespace-nowrap">{formatLocalDateTime(r.started_at, null)}</td>
+                      <td className="py-1 pr-3">{SYNC_STATUS[r.status as keyof typeof SYNC_STATUS] ?? r.status}</td>
+                      <td className="py-1 pr-3 text-right">{r.new_activities}</td>
+                      <td className="text-muted-foreground max-w-md truncate py-1" title={r.error ?? undefined}>
+                        {r.error ?? ""}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {syncRuns.map((r) => (
-                      <tr key={r.id} className="border-t align-top">
-                        <td className="py-1 pr-3 whitespace-nowrap">{formatLocalDateTime(r.started_at, null)}</td>
-                        <td className="py-1 pr-3">{SYNC_STATUS[r.status as keyof typeof SYNC_STATUS] ?? r.status}</td>
-                        <td className="py-1 pr-3 text-right">{r.new_activities}</td>
-                        <td className="text-muted-foreground max-w-md truncate py-1" title={r.error ?? undefined}>
-                          {r.error ?? ""}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </CardContent>
-          </Card>
+                  ))}
+                </tbody>
+              </table>
+            )}
+        </CardContent>
+      </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Pozvánky</CardTitle>
-              <CardDescription>Účet pro kamaráda: každý má svoje data, nikdo nevidí cizí.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Invites invites={(invites ?? []) as InviteRow[]} origin={origin} now={new Date().toISOString()} />
-            </CardContent>
-          </Card>
-        </>
-      ) : (
+      {isOwner && (
         <Card>
           <CardHeader>
-            <CardTitle>Tréninky z hodinek</CardTitle>
-            <CardDescription>
-              Automatické stahování z Garminu je propojené jen s účtem majitele aplikace. Své tréninky nahraješ jako FIT soubory v{" "}
-              <Link href="/activities" className="underline">Výkon → Aktivity</Link> (v Garmin Connect: aktivita → ⚙ → Export Original).
-            </CardDescription>
+            <CardTitle>Pozvánky</CardTitle>
+            <CardDescription>Účet pro kamaráda: každý má svoje data, nikdo nevidí cizí.</CardDescription>
           </CardHeader>
+          <CardContent>
+            <Invites invites={(invites ?? []) as InviteRow[]} origin={origin} now={new Date().toISOString()} />
+          </CardContent>
         </Card>
       )}
 
