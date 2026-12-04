@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState, useTransition } from "react";
-import { AlertTriangle, ArrowLeftRight, Check, ChevronLeft, Info, ShieldAlert } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { AlertTriangle, ArrowLeftRight, Check, ChevronLeft, Hourglass, Info, ShieldAlert } from "lucide-react";
 import { finishWorkout, logSet, unlogSet } from "@/app/(owner)/(training)/programs/[id]/session/[sid]/actions";
 import { Button } from "@/components/ui/button";
 import { ExerciseDetail } from "@/components/programs/exercise-detail";
 import { Sheet } from "@/components/programs/sheet";
 import { LastTimeHint } from "@/components/workout/last-time-hint";
+import { HoldTimerBar } from "@/components/workout/hold-timer-bar";
 import { RestTimerBar } from "@/components/workout/rest-timer-bar";
+import { useHoldTimer } from "@/components/workout/use-hold-timer";
+import { holdSteps, parseHold, perSide, stepsTotal } from "@/lib/workout/hold";
 import { useRestTimer } from "@/components/workout/use-rest-timer";
 import { useWakeLock } from "@/components/workout/use-wake-lock";
 import { WorkoutProgress } from "@/components/workout/workout-progress";
@@ -64,6 +67,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
   });
   const [error, setError] = useState<string | null>(null);
   const timer = useRestTimer();
+  const hold = useHoldTimer();
   const [detail, setDetail] = useState<string | null>(null);
   const [swapFor, setSwapFor] = useState<WorkoutItem | null>(null);
   const [kneeOpen, setKneeOpen] = useState(false);
@@ -112,6 +116,17 @@ export function WorkoutMode({ view }: { view: SessionView }) {
     [swaps, view.programId, view.versionId, view.session.session_id],
   );
 
+  /** Runs the countdown for the next unchecked set of a timed line; the set is checked when it ends. */
+  function startHold(it: WorkoutItem, items: WorkoutItem[], seconds: number) {
+    const n = Array.from({ length: it.sets }, (_, i) => i + 1).find((no) => !sets[key(it.item_order, no)]?.done);
+    if (!n) return;
+    timer.stop();
+    const name = view.exercises[actualId(it)]?.name_cs ?? it.exercise_id;
+    hold.start(holdSteps(seconds, perSide(it.side, it.reps)), `${name} · série ${n}`, () => {
+      if (!setsRef.current[key(it.item_order, n)]?.done) toggleRef.current(it, n, items);
+    });
+  }
+
   function toggle(it: WorkoutItem, setNo: number, groupItems: WorkoutItem[]) {
     const k = key(it.item_order, setNo);
     const s = sets[k];
@@ -132,6 +147,14 @@ export function WorkoutMode({ view }: { view: SessionView }) {
         });
     }
   }
+
+  // Latest sets and toggle for the hold countdown, which finishes after later renders.
+  const setsRef = useRef(sets);
+  const toggleRef = useRef(toggle);
+  useEffect(() => {
+    setsRef.current = sets;
+    toggleRef.current = toggle;
+  });
 
   function edit(it: WorkoutItem, setNo: number, field: "loadKg" | "reps" | "rir", value: string) {
     setSets((prev) => ({ ...prev, [key(it.item_order, setNo)]: { ...prev[key(it.item_order, setNo)], [field]: value } }));
@@ -251,6 +274,23 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                     </div>
                     {it.note && <p className="text-muted-foreground mt-1.5 text-sm">{it.note}</p>}
                     <LastTimeHint last={view.last[exId]} targetReps={it.reps} />
+                    {(() => {
+                      const holdS = parseHold(it.reps);
+                      if (!holdS || finished) return null;
+                      const sides = perSide(it.side, it.reps);
+                      const left = Array.from({ length: it.sets }, (_, i) => i + 1).some((no) => !sets[key(it.item_order, no)]?.done);
+                      return (
+                        <Button
+                          variant="secondary"
+                          className="mt-2 w-full"
+                          disabled={!left || !!hold.run}
+                          onClick={() => startHold(it, g.items, holdS)}
+                        >
+                          <Hourglass /> {left ? `Spustit výdrž ${formatClock(holdS)}${sides ? " L → P" : ""}` : "Všechny série hotové"}
+                          {left && sides && <span className="text-muted-foreground text-xs">({formatClock(stepsTotal(holdSteps(holdS, true)))})</span>}
+                        </Button>
+                      );
+                    })()}
 
                     <div className="mt-2 grid grid-cols-[1.25rem_1fr_1fr_1fr_2.75rem] items-center gap-1.5 text-sm">
                       <span />
@@ -319,7 +359,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
         </section>
       ))}
 
-      <RestTimerBar timer={timer} />
+      {hold.run ? <HoldTimerBar timer={hold} /> : <RestTimerBar timer={timer} />}
 
       <Sheet open={!!detail} onClose={() => setDetail(null)} title={detail ? (view.exercises[detail]?.name_cs ?? detail) : ""}>
         {detail && view.exercises[detail] && <ExerciseDetail ex={view.exercises[detail]} exercises={view.exercises} />}

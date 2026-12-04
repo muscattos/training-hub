@@ -7,6 +7,7 @@ import { GateForm, TestResultForm } from "@/components/programs/progress-forms";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ProgressData } from "@/lib/programs/progress-db";
 import { targetReached } from "@/lib/programs/progress";
+import { asymmetry, asymmetryLimit, isBilateral, overLimit, pairBySide, SIDE_LABEL } from "@/lib/programs/sides";
 
 const day = (d: string) => {
   const [y, m, dd] = d.split("-");
@@ -15,9 +16,11 @@ const day = (d: string) => {
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString("cs-CZ");
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : "–");
 
-function Chip({ children, tone = "muted" }: { children: React.ReactNode; tone?: "muted" | "primary" | "good" }) {
+function Chip({ children, tone = "muted" }: { children: React.ReactNode; tone?: "muted" | "primary" | "good" | "warn" }) {
   const cls =
-    tone === "good"
+    tone === "warn"
+      ? "bg-red-500/15 text-red-700 dark:text-red-300"
+      : tone === "good"
       ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
       : tone === "primary"
         ? "bg-primary/15 text-primary"
@@ -160,6 +163,7 @@ export function ProgressView({
         <CardContent className="flex flex-col gap-2">
           {tests.map((t) => {
             const rs = resultsOf(t.test_id);
+            if (isBilateral(t.protocol)) return <SidesTest key={t.test_id} t={t} rs={rs} data={data} today={today} edit={edit} />;
             const last = rs[rs.length - 1];
             const targets = [t.target_c1, t.target_c2, t.target_c3, t.target_c4];
             const refs = targets.flatMap((v, i) => (v === null ? [] : [{ label: `C${i + 1}`, value: v }]));
@@ -188,27 +192,7 @@ export function ProgressView({
                   </p>
                   {t.protocol && <p className="text-sm">{t.protocol}</p>}
                   {numeric.length > 0 && <LineChart points={numeric} refs={refs} unit={t.unit ?? ""} title={t.name} />}
-                  {rs.length > 0 && (
-                    <ul className="flex flex-col gap-1 text-sm">
-                      {[...rs].reverse().map((r) => (
-                        <li key={r.id} className="flex items-center gap-2 tabular-nums">
-                          <span>
-                            {day(r.date)}: <span className="font-medium">{r.value !== null ? fmt(r.value) : r.value_text}</span>
-                            {r.note ? <span className="text-muted-foreground"> · {r.note}</span> : null}
-                          </span>
-                          {edit && (
-                            <form action={deleteTestResult}>
-                              <input type="hidden" name="program_id" value={data.programId} />
-                              <input type="hidden" name="id" value={r.id} />
-                              <button className="text-muted-foreground hover:text-destructive p-1" aria-label="Smazat výsledek">
-                                <Trash2 className="size-3.5" />
-                              </button>
-                            </form>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <ResultList rs={rs} programId={data.programId} edit={edit} />
                   {edit && <TestResultForm programId={data.programId} testId={t.test_id} unit={t.unit} today={today} />}
                 </div>
               </details>
@@ -238,5 +222,86 @@ export function ProgressView({
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+type TestResults = ProgressData["results"];
+
+function ResultList({ rs, programId, edit }: { rs: TestResults; programId: string; edit: boolean }) {
+  if (!rs.length) return null;
+  return (
+    <ul className="flex flex-col gap-1 text-sm">
+      {[...rs].reverse().map((r) => (
+        <li key={r.id} className="flex items-center gap-2 tabular-nums">
+          <span>
+            {day(r.date)}
+            {r.side ? ` ${SIDE_LABEL[r.side]}` : ""}: <span className="font-medium">{r.value !== null ? fmt(r.value) : r.value_text}</span>
+            {r.note ? <span className="text-muted-foreground"> · {r.note}</span> : null}
+          </span>
+          {edit && (
+            <form action={deleteTestResult}>
+              <input type="hidden" name="program_id" value={programId} />
+              <input type="hidden" name="id" value={r.id} />
+              <button className="text-muted-foreground hover:text-destructive p-1" aria-label="Smazat výsledek">
+                <Trash2 className="size-3.5" />
+              </button>
+            </form>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A test measured on both sides: latest L and P, their asymmetry against the program's limit, both lines in one chart. */
+function SidesTest({
+  t,
+  rs,
+  data,
+  today,
+  edit,
+}: {
+  t: ProgressData["tests"][number];
+  rs: TestResults;
+  data: ProgressData;
+  today: string;
+  edit: boolean;
+}) {
+  const pairs = pairBySide(rs);
+  const last = pairs[pairs.length - 1];
+  const limit = asymmetryLimit(t.protocol);
+  const over = last ? overLimit(last, limit) : null;
+  const both = last && last.L !== null && last.R !== null ? asymmetry(last.L, last.R) : null;
+  const unit = t.unit ?? "";
+  const asym = both ? (limit?.kind === "absolute" ? `${fmt(both.absolute)} ${limit.unit}` : `${Math.round(both.percent)} %`) : null;
+  const series = (side: "L" | "R") => pairs.flatMap((p) => (p[side] === null ? [] : [{ date: p.date, value: p[side]! }]));
+  const val = (v: number | null) => (v === null ? "–" : fmt(v));
+
+  return (
+    <details className="group rounded-xl border p-3">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
+        <span className="min-w-0 font-medium break-words">{t.name}</span>
+        <span className="flex items-center gap-2 text-sm tabular-nums">
+          {last ? (
+            <>
+              L {val(last.L)} · P {val(last.R)} {unit}
+              {asym && <Chip tone={over ? "warn" : over === false ? "good" : "muted"}>rozdíl {asym}</Chip>}
+            </>
+          ) : (
+            <span className="text-muted-foreground">bez výsledku</span>
+          )}
+        </span>
+      </summary>
+      <div className="mt-3 flex flex-col gap-3">
+        <p className="text-muted-foreground text-xs">
+          {t.better === "lower" ? "Lepší je méně." : "Lepší je víc."} Měří se levá (L) i pravá (P) strana.
+          {limit && ` Rozdíl stran do výběru nejvýš ${fmt(limit.value)} ${limit.unit}.`}
+        </p>
+        {t.protocol && <p className="text-sm">{t.protocol}</p>}
+        <LineChart points={series("L")} second={{ label: "P", points: series("R") }} label="L" unit={unit} title={t.name} />
+        <ResultList rs={rs} programId={data.programId} edit={edit} />
+        {edit && <TestResultForm programId={data.programId} testId={t.test_id} unit={t.unit} today={today} sides />}
+      </div>
+    </details>
   );
 }

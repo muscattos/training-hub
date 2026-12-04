@@ -127,6 +127,13 @@ Návrh z 3. 12. 2026: méně samostatných záložek, související věci pohrom
 - [x] Jméno v Profilu (u komentářů a pro trenéra místo napevno „Jakub“)
 - [ ] Později: `programs.id` je zatím společné pro všechny (dva lidé nemůžou mít program se stejným `program_id`)
 
+## Fáze 10b – Mobilita z Projektu 102
+Návrh ze 4. 12. 2026: mobilita je už celá v programu (mikrobloky A/B/C, hlavní mobilní jednotka, testy M0–M4 L/P, zdroje R161–R165). Aplikace ji jen měří a vede, nový plán nevymýšlí.
+- [x] Testy na obě strany: `test_results.side` (migrace `20261204020000_test_result_sides.sql`), zápis L a P zvlášť, pozná se podle „L/P“ v protokolu testu
+- [x] Graf L a P v jednom, rozdíl stran proti limitu z protokolu (≤10 %, kotník ≤1 cm), červeně nad limitem; i ve sdíleném pohledu
+- [x] Odpočet výdrží v obou tréninkových režimech: „60s“, „2 min/strana“ → levá, 5 s přepnutí, pravá, zvuk, série se odškrtne sama
+- [x] Dnes → „Mobilita tento týden“: dny se strečinkem proti cíli 5 dní (pravidlo programu, R164)
+
 ## Fáze 11 – Komunita
 - [ ] Zveřejnit cvik nebo jednotku, procházet veřejné, „Kopírovat do mých“ s počítadlem, oblíbené, řazení podle oblíbenosti
 - [ ] Nahlášení nevhodného obsahu

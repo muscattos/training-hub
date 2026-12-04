@@ -1,4 +1,7 @@
-/** Small single-series line chart in plain SVG (no chart library). Dashed reference lines for targets. */
+/**
+ * Small line chart in plain SVG (no chart library). Dashed reference lines for targets.
+ * An optional second series (e.g. the right side next to the left) is drawn in amber with a small legend.
+ */
 
 export type ChartPoint = { date: string; value: number; label?: string };
 export type ChartRef = { label: string; value: number };
@@ -19,6 +22,8 @@ export function LineChart({
   unit = "",
   title,
   dots = true,
+  label,
+  second,
 }: {
   points: ChartPoint[];
   refs?: ChartRef[];
@@ -26,9 +31,15 @@ export function LineChart({
   title: string;
   /** Draw a dot per point (off for long daily series, where only the hover targets stay). */
   dots?: boolean;
+  /** Legend name of the main series, shown only together with `second`. */
+  label?: string;
+  second?: { label: string; points: ChartPoint[] };
 }) {
+  const extra = second?.points.length ? second : null;
+  if (!points.length && extra) return <LineChart points={extra.points} refs={refs} unit={unit} title={title} dots={dots} />;
   if (!points.length) return null;
-  const values = [...points.map((p) => p.value), ...refs.map((r) => r.value)];
+  const all = extra ? [...points, ...extra.points] : points;
+  const values = [...all.map((p) => p.value), ...refs.map((r) => r.value)];
   let lo = Math.min(...values);
   let hi = Math.max(...values);
   if (lo === hi) {
@@ -39,11 +50,16 @@ export function LineChart({
   lo -= span * 0.08;
   hi += span * 0.08;
 
-  const t0 = Date.parse(points[0].date);
-  const t1 = Date.parse(points[points.length - 1].date);
+  const times = all.map((p) => Date.parse(p.date));
+  const t0 = Math.min(...times);
+  const t1 = Math.max(...times);
+  const first = all.find((p) => Date.parse(p.date) === t0)!;
+  const latest = all.find((p) => Date.parse(p.date) === t1)!;
   const x = (d: string) => (t1 === t0 ? (PAD.l + W - PAD.r) / 2 : PAD.l + ((Date.parse(d) - t0) / (t1 - t0)) * (W - PAD.l - PAD.r));
-  const y = (v: number) => PAD.t + (1 - (v - lo) / (hi - lo)) * (H - PAD.t - PAD.b);
-  const path = points.map((p, i) => `${i ? "L" : "M"}${x(p.date).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
+  const top = extra ? PAD.t + 10 : PAD.t;
+  const y = (v: number) => top + (1 - (v - lo) / (hi - lo)) * (H - top - PAD.b);
+  const line = (ps: ChartPoint[]) => ps.map((p, i) => `${i ? "L" : "M"}${x(p.date).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
+  const path = line(points);
   const last = points[points.length - 1];
 
   return (
@@ -67,12 +83,34 @@ export function LineChart({
         </g>
       ))}
       <text x={PAD.l} y={H - 4} className="fill-muted-foreground text-[9px]">
-        {short(points[0].date)}
+        {short(first.date)}
       </text>
-      {points.length > 1 && (
+      {t1 !== t0 && (
         <text x={W - PAD.r} y={H - 4} textAnchor="end" className="fill-muted-foreground text-[9px]">
-          {short(last.date)}
+          {short(latest.date)}
         </text>
+      )}
+      {extra && (
+        <g className="text-[9px]">
+          <circle cx={PAD.l + 4} cy={6} r={3} className="fill-primary" />
+          <text x={PAD.l + 10} y={9} className="fill-muted-foreground">
+            {label}
+          </text>
+          <circle cx={PAD.l + 44} cy={6} r={3} className="fill-amber-500" />
+          <text x={PAD.l + 50} y={9} className="fill-muted-foreground">
+            {extra.label}
+          </text>
+        </g>
+      )}
+      {extra && (
+        <>
+          <path d={line(extra.points)} fill="none" className="stroke-amber-500" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          {extra.points.map((p, i) => (
+            <circle key={i} cx={x(p.date)} cy={y(p.value)} r={4} className="fill-amber-500 stroke-background" strokeWidth={2}>
+              <title>{`${extra.label} ${short(p.date)}: ${p.label ?? `${fmt(p.value)} ${unit}`.trim()}`}</title>
+            </circle>
+          ))}
+        </>
       )}
       <path d={path} fill="none" className="stroke-primary" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       {points.map((p, i) => (
@@ -80,7 +118,7 @@ export function LineChart({
           {dots && <circle cx={x(p.date)} cy={y(p.value)} r={4} className="fill-primary stroke-background" strokeWidth={2} />}
           {/* bigger invisible hit target with a native tooltip */}
           <circle cx={x(p.date)} cy={y(p.value)} r={dots ? 10 : 4} fill="transparent">
-            <title>{`${short(p.date)}: ${p.label ?? `${fmt(p.value)} ${unit}`.trim()}`}</title>
+            <title>{`${extra ? `${label} ` : ""}${short(p.date)}: ${p.label ?? `${fmt(p.value)} ${unit}`.trim()}`}</title>
           </circle>
         </g>
       ))}

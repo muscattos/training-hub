@@ -1,0 +1,47 @@
+"use client";
+
+import { Hourglass, SkipForward, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatClock } from "@/lib/programs/workout";
+import { stepLabel } from "@/lib/workout/hold";
+import { cn } from "@/lib/utils";
+import type { HoldTimer } from "./use-hold-timer";
+
+/** Big countdown of a timed hold with the current side, readable from the floor. */
+export function HoldTimerBar({ timer }: { timer: HoldTimer }) {
+  const r = timer.run;
+  if (!r) return null;
+  const step = r.steps[r.index];
+  const holds = r.steps.filter((s) => s.kind === "hold").length;
+  const nth = r.steps.slice(0, r.index + 1).filter((s) => s.kind === "hold").length;
+  return (
+    <div
+      className={cn(
+        "fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-2xl border p-4 shadow-lg sm:bottom-4",
+        step.kind === "switch" ? "bg-secondary" : "bg-card",
+      )}
+      role="timer"
+      aria-live="polite"
+    >
+      <div className="flex items-center gap-2">
+        <Hourglass className="text-primary size-5 shrink-0" />
+        <div className="min-w-0 flex-1 truncate text-sm font-medium">{r.label}</div>
+        <Button variant="ghost" size="icon" aria-label="Zrušit výdrž" onClick={timer.stop}>
+          <X />
+        </Button>
+      </div>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <div className="text-muted-foreground text-sm">
+            {stepLabel(step)}
+            {holds > 1 && step.kind === "hold" ? ` (${nth}/${holds})` : ""}
+          </div>
+          <div className="text-5xl font-semibold tabular-nums">{formatClock(timer.left)}</div>
+        </div>
+        <Button variant="outline" onClick={timer.next}>
+          <SkipForward /> {r.index === r.steps.length - 1 ? "Hotovo" : "Další"}
+        </Button>
+      </div>
+    </div>
+  );
+}
