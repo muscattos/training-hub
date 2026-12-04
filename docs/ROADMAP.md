@@ -26,7 +26,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] Nastavení fyziologie a verzované zóny (+ čas v zónách v detailu, ověřeno proti Garminu ±60 s)
 - [x] Time in zones, TRIMP, hrTSS, decoupling, EF, cardiac drift, zotavení tepu, best efforts, GAP
 - [x] Unit testy (Vitest) na všechny výpočty
-- [ ] Přepočet všech aktivit po změně zón
+- [x] Přepočet všech aktivit po změně zón (Profil → „Přepočítat vše“)
 - **Hotovo, když:** hodnoty zhruba sedí s Garmin Connect (čas v zónách ±1 min) a testy procházejí.
 
 ## Fáze 3 – Automatický Garmin sync
@@ -60,7 +60,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [ ] Týdenní souhrn e-mailem (plán vs. realita, zátěž, check-in, komentáře)
 - [ ] Účet pro trenéra: úpravy plánu
 - [ ] Export týdenního reportu (PDF), propojení s KNOWLEDGE
-- [ ] Moduly pro silový trénink a karate (RPE, objem, typ jednotky)
+- [x] ~~Moduly pro silový trénink a karate~~ Silový trénink pokrývají fáze 8 a 9 (programy, jednotky, Výkon → Síla); karate Jakub od 4. 12. 2026 netrénuje, cílem je výběr do armády
 
 ## Fáze 7 – Vizuál a interaktivita
 - [x] Tmavé sportovní téma (výchozí) s přepínačem světlé/tmavé, navigace s ikonami, spodní lišta na mobilu, dlaždice s ikonami

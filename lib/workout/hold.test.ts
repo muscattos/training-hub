@@ -49,7 +49,8 @@ describe("holdSteps", () => {
 
 const REAL = join(__dirname, "../../fixtures/program-102-v2.1.xlsx");
 describe.runIf(existsSync(REAL))("holds in the real program", () => {
-  const items = parseProgramWorkbook(new Uint8Array(readFileSync(REAL))).data!.items;
+  // describe.runIf still runs this body when the file is missing, so read it only if it exists.
+  const items = existsSync(REAL) ? parseProgramWorkbook(new Uint8Array(readFileSync(REAL))).data!.items : [];
   const holds = items.filter((i) => parseHold(i.reps) !== null);
 
   it("finds the timed lines of the mobility blocks", () => {
