@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Check, ChevronLeft } from "lucide-react";
+import { Check, ChevronLeft, Hourglass } from "lucide-react";
 import { finishRun, logRunSet, unlogRunSet } from "@/app/(owner)/(training)/sessions/run-actions";
 import { LastTimeHint } from "@/components/workout/last-time-hint";
+import { HoldTimerBar } from "@/components/workout/hold-timer-bar";
 import { RestTimerBar } from "@/components/workout/rest-timer-bar";
+import { useHoldTimer } from "@/components/workout/use-hold-timer";
+import { holdSteps, parseHold, perSide } from "@/lib/workout/hold";
 import { useRestTimer } from "@/components/workout/use-rest-timer";
 import { useWakeLock } from "@/components/workout/use-wake-lock";
 import { WorkoutProgress } from "@/components/workout/workout-progress";
@@ -46,6 +49,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
   const [finished, setFinished] = useState(!!ctx.log?.finished_at);
   const [sets, setSets] = useState(() => initialSets(ctx));
   const timer = useRestTimer();
+  const hold = useHoldTimer();
   const [note, setNote] = useState(ctx.log?.note ?? "");
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
@@ -107,6 +111,25 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
           if (!r.ok) setError(`Nepodařilo se odškrtnout: ${r.error}`);
         });
     }
+  }
+
+  // Latest sets and toggle for the hold countdown, which finishes after later renders.
+  const setsRef = useRef(sets);
+  const toggleRef = useRef(toggle);
+  useEffect(() => {
+    setsRef.current = sets;
+    toggleRef.current = toggle;
+  });
+
+  /** Countdown for the next unchecked set of a timed line ("30 s"); the set is checked when it ends. */
+  function startHold(i: number, seconds: number) {
+    const it = ctx.items[i];
+    const n = Array.from({ length: it.sets }, (_, x) => x + 1).find((no) => !sets[k(i, no)]?.done);
+    if (!n) return;
+    timer.stop();
+    hold.start(holdSteps(seconds, perSide(null, it.reps)), `${it.name} · série ${n}`, () => {
+      if (!setsRef.current[k(i, n)]?.done) toggleRef.current(i, n);
+    });
   }
 
   const edit = (i: number, n: number, field: "loadKg" | "reps", v: string) => setSets((p) => ({ ...p, [k(i, n)]: { ...p[k(i, n)], [field]: v } }));
@@ -174,6 +197,16 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
             </div>
             {it.note && <p className="text-muted-foreground mt-1.5 text-sm">{it.note}</p>}
             <LastTimeHint last={ctx.last[itemKey(it)]} targetReps={it.reps} />
+            {(() => {
+              const holdS = parseHold(it.reps);
+              if (!holdS || finished) return null;
+              const left = Array.from({ length: it.sets }, (_, x) => x + 1).some((no) => !sets[k(i, no)]?.done);
+              return (
+                <Button variant="secondary" className="mt-2 w-full" disabled={!left || !!hold.run} onClick={() => startHold(i, holdS)}>
+                  <Hourglass /> {left ? `Spustit výdrž ${formatClock(holdS)}${perSide(null, it.reps) ? " L → P" : ""}` : "Všechny série hotové"}
+                </Button>
+              );
+            })()}
 
             <div className="mt-2 grid grid-cols-[1.25rem_1fr_1fr_2.75rem] items-center gap-1.5 text-sm">
               <span />
@@ -239,7 +272,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
         </div>
       )}
 
-      <RestTimerBar timer={timer} />
+      {hold.run ? <HoldTimerBar timer={hold} /> : <RestTimerBar timer={timer} />}
     </div>
   );
 }

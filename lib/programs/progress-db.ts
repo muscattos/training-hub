@@ -3,7 +3,7 @@ import { pages, loadLoggedSets } from "./library-db";
 import { complianceByWeek, type LoggedSet, type WeekRow } from "./progress";
 import type { Gate, ProgramTest } from "./types";
 
-export type TestResult = { id: string; test_id: string; date: string; value: number | null; value_text: string | null; note: string | null };
+export type TestResult = { id: string; test_id: string; date: string; value: number | null; value_text: string | null; note: string | null; side: "L" | "R" | null };
 export type GateRecord = { id: string; gate_id: string; achieved_on: string; note: string | null };
 
 export type ProgressData = {
@@ -17,6 +17,19 @@ export type ProgressData = {
   sets: LoggedSet[];
   names: Record<string, string>;
 };
+
+/** Test results with their side. Falls back to rows without sides while the side migration is not applied yet. */
+async function loadTestResults(supabase: SupabaseClient, programId: string): Promise<TestResult[]> {
+  const load = (cols: string) =>
+    pages<TestResult>((f, t) =>
+      supabase.from("test_results").select(cols).eq("program_id", programId).order("date").order("created_at").range(f, t) as never,
+    );
+  try {
+    return await load("id, test_id, date, value, value_text, note, side");
+  } catch {
+    return (await load("id, test_id, date, value, value_text, note")).map((r) => ({ ...r, side: null }));
+  }
+}
 
 /** Everything the progress page needs for one program's active version. Works with the owner or the share client. */
 export async function loadProgress(supabase: SupabaseClient, programId: string, today: string): Promise<ProgressData | null> {
@@ -44,15 +57,7 @@ export async function loadProgress(supabase: SupabaseClient, programId: string, 
         .eq("version_id", v)
         .range(f, t) as never,
     ),
-    pages<TestResult>((f, t) =>
-      supabase
-        .from("test_results")
-        .select("id, test_id, date, value, value_text, note")
-        .eq("program_id", programId)
-        .order("date")
-        .order("created_at")
-        .range(f, t) as never,
-    ),
+    loadTestResults(supabase, programId),
     pages<Gate>((f, t) => supabase.from("program_gates").select("gate_id, unlocks, criteria, evidence").eq("version_id", v).order("gate_id").range(f, t) as never),
     pages<GateRecord>((f, t) =>
       supabase.from("gate_status").select("id, gate_id, achieved_on, note").eq("program_id", programId).order("achieved_on").range(f, t) as never,

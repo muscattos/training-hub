@@ -14,7 +14,9 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 | **Výkon** | Přehled · Aktivity · Síla · Zdraví | `/performance`, `/activities`, `/activity/<id>`, `/performance/strength`, `/performance/health` | `(performance)/` | `overview/`, `activity/`, `strength/`, `health/`, `charts/`, `map/` | `overview/`, `activities/`, `strength/`, `health/`, `analytics/`, `fit/` |
 | **Profil** | – | `/settings` | `(profile)/settings/` | `settings/` | `settings/`, `garmin/`, `share/`, `invites/` |
 
-**Odcvičení jednotky** má dvě obrazovky: jednotka programu (`components/programs/workout-mode.tsx`, navíc brány, koleno, výměna cviku, RIR) a vlastní jednotka (`components/sessions/session-run.tsx`). Společné díly (pauza se zvukem, průběh, „minule“ a návrh zátěže, nezhasínání obrazovky) jsou v `components/workout/` a `lib/workout/`, takže se obě chovají stejně.
+**Odcvičení jednotky** má dvě obrazovky: jednotka programu (`components/programs/workout-mode.tsx`, navíc brány, koleno, výměna cviku, RIR) a vlastní jednotka (`components/sessions/session-run.tsx`). Společné díly (pauza se zvukem, odpočet výdrží L → P, průběh, „minule“ a návrh zátěže, nezhasínání obrazovky) jsou v `components/workout/` a `lib/workout/`, takže se obě chovají stejně.
+
+**Testy na obě strany** (mobilitní testy M0–M4): `lib/programs/sides.ts` pozná test podle „L/P“ v protokolu, ukládá se jeden řádek na stranu (`test_results.side`), zobrazení v `components/programs/progress-view.tsx`.
 
 Složky v závorkách jsou *route groups* Next.js: v URL se neobjeví, jen třídí stránky podle sekce.
 
