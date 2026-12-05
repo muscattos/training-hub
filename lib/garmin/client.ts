@@ -47,15 +47,56 @@ export function describeShape(body: unknown): string {
   return `objekt s poli: ${Object.keys(body as object).join(", ") || "žádná"}`;
 }
 
-export async function getAccessToken(apiKey: string, f: Fetch = fetch): Promise<string> {
-  const res = await f(GARMIN_BASE_URL + TOKEN_PATH, {
-    method: "POST",
-    // Official client (github.com/garmin/connect-personal-api-python) sends Accept */*; the body is a plain-text JWT.
-    headers: { Authorization: `ApiKey ${apiKey}`, Accept: "*/*" },
-    cache: "no-store",
-  });
+/** Short reason from an error body like {"error":"...","status":500}; never the whole body. */
+export function garminErrorReason(text: string): string | null {
+  try {
+    const o = JSON.parse(text) as Record<string, unknown>;
+    for (const k of ["error", "message", "errorMessage"]) {
+      const v = o?.[k];
+      if (typeof v === "string" && v.trim()) return v.trim().slice(0, 120);
+    }
+  } catch {
+    // not JSON
+  }
+  return null;
+}
+
+/** What the user should do for a status from the token endpoint. */
+export function tokenErrorMessage(status: number, reason: string | null): string {
+  const detail = reason ? ` Garmin: „${reason}“.` : "";
+  if (status === 401 || status === 403)
+    return `Garmin klíč nezná (HTTP ${status}). Zkopíruj ho znovu celý z Garmin Connect.${detail}`;
+  if (status >= 500)
+    return (
+      `Garmin odmítl klíč (HTTP ${status}). Garmin takhle odpovídá hlavně tehdy, když klíč zná, ale už neplatí ` +
+      `(smazaný, nahrazený novým nebo vypršelý). V Garmin Connect zkontroluj stav klíče, případně vytvoř nový a vlož ho sem.${detail}`
+    );
+  return `Garmin odmítl klíč (HTTP ${status}).${detail}`;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function getAccessToken(apiKey: string, f: Fetch = fetch, retryDelayMs = 1500): Promise<string> {
+  const request = () =>
+    f(GARMIN_BASE_URL + TOKEN_PATH, {
+      method: "POST",
+      // Official client (github.com/garmin/connect-personal-api-python) sends Accept */*; the body is a plain-text JWT.
+      headers: { Authorization: `ApiKey ${apiKey}`, Accept: "*/*" },
+      cache: "no-store",
+    });
+  let res = await request();
+  // A 5xx may be a passing outage on Garmin's side: try once more before calling the key bad.
+  if (res.status >= 500) {
+    await res.text().catch(() => "");
+    await sleep(retryDelayMs);
+    res = await request();
+  }
   const text = await res.text();
-  if (!res.ok) throw new GarminApiError(`Garmin odmítl klíč (HTTP ${res.status}).`, res.status);
+  if (!res.ok) {
+    // Server log only (Vercel runtime logs): status and the start of Garmin's answer, never the key.
+    console.error(`[garmin] token endpoint HTTP ${res.status}: ${text.slice(0, 300)}`);
+    throw new GarminApiError(tokenErrorMessage(res.status, garminErrorReason(text)), res.status);
+  }
   let body: unknown = text;
   try {
     body = JSON.parse(text);
