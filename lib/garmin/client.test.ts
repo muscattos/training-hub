@@ -43,6 +43,25 @@ describe("getAccessToken", () => {
     const f = async () => res("nope", 401);
     await expect(getAccessToken("KEY", f as unknown as typeof fetch)).rejects.toThrow("HTTP 401");
   });
+  it("retries a 5xx once and succeeds when Garmin recovers", async () => {
+    const f = vi.fn().mockResolvedValueOnce(res("", 500)).mockResolvedValueOnce(res(JSON.stringify({ access_token: "tok" })));
+    await expect(getAccessToken("KEY", f as unknown as typeof fetch, 0)).resolves.toBe("tok");
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+  it("explains a repeated 500 and quotes Garmin's short reason", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const f = vi.fn(async () => res(JSON.stringify({ error: "Internal error", status: 500 }), 500));
+    const p = getAccessToken("KEY", f as unknown as typeof fetch, 0);
+    await expect(p).rejects.toThrow("HTTP 500");
+    await expect(getAccessToken("KEY", f as unknown as typeof fetch, 0)).rejects.toThrow("„Internal error“");
+    await expect(getAccessToken("KEY", f as unknown as typeof fetch, 0)).rejects.toThrow("vytvoř nový");
+    expect(f).toHaveBeenCalledTimes(6);
+  });
+  it("does not retry a 401", async () => {
+    const f = vi.fn(async () => res("", 401));
+    await expect(getAccessToken("KEY", f as unknown as typeof fetch, 0)).rejects.toThrow("nezná");
+    expect(f).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("listActivities", () => {
