@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { importPlan, type ImportActionState } from "@/app/(owner)/(plan)/calendar/actions";
 import { Button } from "@/components/ui/button";
 import { categoryLabel } from "@/lib/calendar/category";
@@ -13,20 +13,33 @@ function dayText(d: string) {
 export function PlanImport({ onImported }: { onImported: () => void }) {
   const [state, action, pending] = useActionState<ImportActionState, FormData>(importPlan, null);
   const form = useRef<HTMLFormElement>(null);
+  // React resets a form after a form action, which would empty the file input between "preview" and "import"
+  // (the import button then did nothing). So the file is kept here and the action is called by hand.
+  const file = useRef<File | null>(null);
 
   useEffect(() => {
     if (state?.stage === "done") {
       form.current?.reset();
+      file.current = null;
       onImported();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const fd = new FormData();
+    fd.set("step", submitter?.value ?? "preview");
+    if (file.current) fd.set("file", file.current);
+    startTransition(() => action(fd));
+  }
+
   const preview = state?.stage === "preview" ? state : null;
   const newCount = preview ? preview.preview.plans.length - preview.duplicates : 0;
 
   return (
-    <form ref={form} action={action} className="flex flex-col gap-3">
+    <form ref={form} onSubmit={submit} className="flex flex-col gap-3">
       <p className="text-muted-foreground text-sm">
         Nahraj plán jako .xlsx (list „Plan“) nebo .csv. Nejdřív uvidíš náhled, nic se neuloží, dokud import nepotvrdíš.
         Šablona:{" "}
@@ -44,6 +57,7 @@ export function PlanImport({ onImported }: { onImported: () => void }) {
           name="file"
           type="file"
           required
+          onChange={(e) => (file.current = e.target.files?.[0] ?? null)}
           accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
           className="file:border-input file:bg-secondary max-w-full text-sm file:mr-3 file:rounded-md file:border file:px-3 file:py-1.5"
         />

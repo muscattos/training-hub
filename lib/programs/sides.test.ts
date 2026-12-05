@@ -68,7 +68,8 @@ describe("overLimit", () => {
 
 const REAL = join(__dirname, "../../fixtures/program-102-v2.1.xlsx");
 describe.runIf(existsSync(REAL))("mobility tests of the real program", () => {
-  const tests = parseProgramWorkbook(new Uint8Array(readFileSync(REAL))).data!.tests;
+  // describe.runIf still runs this body when the file is missing, so read it only if it exists.
+  const tests = existsSync(REAL) ? parseProgramWorkbook(new Uint8Array(readFileSync(REAL))).data!.tests : [];
   const bilateral = tests.filter((t) => isBilateral(t.protocol)).map((t) => t.test_id);
 
   it("marks the side-by-side mobility tests and nothing else", () => {

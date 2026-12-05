@@ -6,7 +6,7 @@
 ## Co stavíme
 Osobní webový dashboard pro tréninková data z hodinek Garmin Fenix 6X Pro a hrudního pásu Garmin HRM-Pro Plus.
 
-**Majitel / editor:** Jakub. Je student tělovýchovy, karatista a budoucí S&C trenér. Programoval na střední (Unity), teď se k tomu po 4–5 letech vrací a projekt staví formou „vibe codingu“ s Claude Code.
+**Majitel / editor:** Jakub. Je student tělovýchovy a budoucí S&C trenér. Připravuje se naplno na výběr do armády (karate už netrénuje). Programoval na střední (Unity), teď se k tomu po 4–5 letech vrací a projekt staví formou „vibe codingu“ s Claude Code.
 
 **Hlavní čtenář:** Jakubův strýc. Je zkušený kondiční trenér zaměřený na běh a sestavuje Jakubovi běžecký plán na přípravu na výběr. Dostane odkaz jen pro čtení: uvidí přehled, kalendář a libovolný trénink do detailu.
 
@@ -29,7 +29,8 @@ Osobní webový dashboard pro tréninková data z hodinek Garmin Fenix 6X Pro a 
 - Tepové zóny se dají počítat z %HRmax, %HRR (Karvonen) nebo %LTHR. Model zón je konfigurovatelný a verzovaný podle data: trénink se vyhodnocuje se zónami platnými v den tréninku.
 - Běžecká dynamika z HRM-Pro Plus: kontaktní doba (GCT), vertikální oscilace, vertikální poměr, délka kroku a balance GCT. Je ve FIT záznamech `record` a zobrazuje se, jen když je k dispozici.
 - Fenix 6X Pro nativně neměří běžecký výkon (power). Výkon zobraz jen tehdy, když je ve FIT souboru.
-- Jakub nosí hodinky i na karate a posilovnu. Aktivity bez GPS musí fungovat stejně dobře, jen bez mapy.
+- Jakub nosí hodinky i do posilovny a na další tréninky bez GPS (mobilita, kruhový trénink). Aktivity bez GPS musí fungovat stejně dobře, jen bez mapy. Ruční typ „karate“ v kódu zůstává kvůli starým aktivitám.
+- Pro výběr je klíčový běh a pochod se zátěží (rucking: zátěž, % tělesné váhy, kg·km, Pandolf). Silovou a mobilní přípravu vede Projekt 102 v modulu Programy.
 
 ## Technické poznámky
 - Next.js 16: místo `middleware.ts` se používá `proxy.ts`. `cacheComponents` je záměrně vypnuté (stránky jsou per-uživatel a dynamické, jednodušší model).
