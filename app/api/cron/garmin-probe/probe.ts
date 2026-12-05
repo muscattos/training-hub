@@ -7,6 +7,10 @@ export async function probe(region: string): Promise<Response> {
     ["node-default", { Authorization: "ApiKey dummy-key-for-diagnostics-0000", Accept: "*/*" }],
     ["with-ua", { Authorization: "ApiKey dummy-key-for-diagnostics-0000", Accept: "*/*", "User-Agent": "curl/8.5.0" }],
     ["no-auth", { Accept: "*/*" }],
+    ["uuid", { Authorization: "ApiKey 3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c", Accept: "*/*" }],
+    ["hex64", { Authorization: "ApiKey " + "a1".repeat(32), Accept: "*/*" }],
+    ["b64-long", { Authorization: "ApiKey " + "QWxhZGRpbjpvcGVuIHNlc2FtZQ".repeat(4), Accept: "*/*" }],
+    ["jwt-like", { Authorization: "ApiKey eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJlLXNpZ25hdHVyZQ", Accept: "*/*" }],
   ] as const) {
     try {
       const r = await fetch(URL_, { method: "POST", headers, cache: "no-store" });
