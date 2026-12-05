@@ -1,0 +1,14 @@
+name: Garmin probe (temporary)
+on:
+  push:
+    branches: [claude/project-thread-zcsg0i]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          for h in "Authorization: ApiKey dummy-key-for-diagnostics-0000" "X-None: 1"; do
+            curl -s -i -X POST -H "$h" -H "Accept: */*" https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token | head -c 1200; echo; echo ----
+          done
