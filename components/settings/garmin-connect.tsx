@@ -92,20 +92,23 @@ export function GarminConnect({ connection, today }: { connection: GarminConnect
       )}
       <Result state={state} />
 
-      {saved && !replacing && (
+      {connection?.readable && !replacing && (
         <div className="flex flex-wrap gap-2">
+          {/* Also for the server (Vercel) key: a key saved here takes precedence over it. */}
           <Button type="button" size="sm" variant="outline" onClick={() => setReplacing(true)}>
             Vložit nový klíč
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={disconnecting}
-            onClick={() => startDisconnect(async () => setDisc(await disconnectGarmin()))}
-          >
-            Odpojit Garmin
-          </Button>
+          {saved && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={disconnecting}
+              onClick={() => startDisconnect(async () => setDisc(await disconnectGarmin()))}
+            >
+              Odpojit Garmin
+            </Button>
+          )}
         </div>
       )}
       <Result state={disc} />
