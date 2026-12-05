@@ -44,7 +44,12 @@ export async function loadGarminKey(
   if (error && !missingTable(error)) throw new Error(`garmin_connections: ${error.message}`);
   const row = (data ?? null) as Row | null;
   if (row) {
-    const key = decryptGarminKey(row.key_encrypted, encryptionSecret());
+    let key: string | null = null;
+    try {
+      key = decryptGarminKey(row.key_encrypted, encryptionSecret());
+    } catch {
+      // no server secret (preview deployment): treat the saved key as unreadable rather than crash
+    }
     return {
       key,
       connection: {
@@ -66,9 +71,16 @@ export async function loadGarminKey(
 
 /** Save (or replace) the user's key, encrypted. RLS: only their own row. */
 export async function saveGarminKey(supabase: SupabaseClient, key: string, expiresOn: string | null): Promise<string | null> {
+  let secret: string;
+  try {
+    secret = encryptionSecret();
+  } catch {
+    // Preview deployments don't get the server secrets: say so instead of crashing the page.
+    return "Na tomhle náhledu chybí serverový klíč pro šifrování. Ulož Garmin klíč na hlavní adrese aplikace.";
+  }
   const { error } = await supabase.from("garmin_connections").upsert(
     {
-      key_encrypted: encryptGarminKey(key, encryptionSecret()),
+      key_encrypted: encryptGarminKey(key, secret),
       key_hint: keyHint(key),
       expires_on: expiresOn,
       last_status: null,
