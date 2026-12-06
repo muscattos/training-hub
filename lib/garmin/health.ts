@@ -8,6 +8,7 @@
  */
 import { addDays } from "@/lib/calendar/dates";
 import { authedGet, GARMIN_BASE_URL } from "./client";
+import { garminFetch } from "./relay";
 
 type Fetch = typeof fetch;
 
@@ -66,7 +67,7 @@ export function shapeTree(body: unknown, depth = 0, maxDepth = 4, name = ""): st
 export type ProbeResult = { key: string; label: string; status: number | "error"; shape: string[] };
 
 /** Call every health endpoint for one date and describe what came back. Never throws per endpoint. */
-export async function probeHealth(token: string, date: string, f: Fetch = fetch): Promise<ProbeResult[]> {
+export async function probeHealth(token: string, date: string, f: Fetch = garminFetch): Promise<ProbeResult[]> {
   return Promise.all(
     HEALTH_ENDPOINTS.map(async (e): Promise<ProbeResult> => {
       try {
@@ -232,7 +233,7 @@ export function parseHealthRange(
 }
 
 /** Fetch and parse health data for [from, to] (at most HEALTH_RANGE_DAYS days). A failed source just leaves its fields null. */
-export async function fetchHealthRange(token: string, from: string, to: string, f: Fetch = fetch): Promise<DailyHealth[]> {
+export async function fetchHealthRange(token: string, from: string, to: string, f: Fetch = garminFetch): Promise<DailyHealth[]> {
   const paths = healthRangePaths(from, to);
   const entries = await Promise.all(
     Object.entries(paths).map(async ([k, p]) => {
