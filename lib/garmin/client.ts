@@ -11,6 +11,7 @@
  * standard); `testConnection` reports exactly what the API answered so this can be confirmed.
  */
 import { isZip, unzip } from "@/lib/zip/unzip";
+import { garminFetch } from "./relay";
 
 export const GARMIN_BASE_URL = "https://personal.connectapi.garmin.com";
 const TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
@@ -76,7 +77,7 @@ export function tokenErrorMessage(status: number, reason: string | null): string
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function getAccessToken(apiKey: string, f: Fetch = fetch, retryDelayMs = 1500): Promise<string> {
+export async function getAccessToken(apiKey: string, f: Fetch = garminFetch, retryDelayMs = 1500): Promise<string> {
   const request = () =>
     f(GARMIN_BASE_URL + TOKEN_PATH, {
       method: "POST",
@@ -135,7 +136,7 @@ export async function authedGet(url: string, token: string, f: Fetch, accept = "
 export async function listActivities(
   token: string,
   opts: { startDate?: string; endDate?: string; start?: number; limit?: number },
-  f: Fetch = fetch,
+  f: Fetch = garminFetch,
 ): Promise<GarminActivitySummary[]> {
   const res = await authedGet(activityListUrl(opts), token, f);
   const body = (await res.json()) as unknown;
@@ -160,7 +161,7 @@ export function fitFromDownload(bytes: Uint8Array): Uint8Array {
   throw new GarminApiError("Stažený soubor není FIT ani ZIP.");
 }
 
-export async function downloadActivityFit(token: string, activityId: number, f: Fetch = fetch): Promise<Uint8Array> {
+export async function downloadActivityFit(token: string, activityId: number, f: Fetch = garminFetch): Promise<Uint8Array> {
   const res = await authedGet(`${GARMIN_BASE_URL}${DOWNLOAD_PATH}${activityId}`, token, f, "application/zip, application/x-zip-compressed, application/octet-stream");
   return fitFromDownload(new Uint8Array(await res.arrayBuffer()));
 }
