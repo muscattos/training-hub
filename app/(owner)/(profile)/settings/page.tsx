@@ -128,6 +128,24 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
       <Card>
         <CardHeader>
+          <CardTitle>Týdenní souhrn e-mailem</CardTitle>
+          <CardDescription>
+            Každé pondělí ráno: týden v číslech, plán vs. realita, zátěž, síla, připravenost a mobilita, komentáře trenéra a plán na
+            další týden.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          <a href="/api/weekly-summary/preview" target="_blank" rel="noopener" className="underline">
+            Náhled za minulý týden
+          </a>
+          <a href={`/api/weekly-summary/preview?week=${pragueToday()}`} target="_blank" rel="noopener" className="underline">
+            Tento týden (zatím)
+          </a>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Zátěž a metriky</CardTitle>
           <CardDescription>TRIMP, hrTSS a čas v zónách pro přehled (fitness, únava, forma).</CardDescription>
         </CardHeader>

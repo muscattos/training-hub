@@ -62,7 +62,8 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] Health data v přehledu a ve sdíleném pohledu (trend HRV, klidového tepu a spánku) → Výkon → Zdraví
 - [x] Komentáře k tréninkům (chat Jakub ↔ trenér přes sdílený odkaz, ikonka s počtem v seznamech a kalendáři)
 - [x] Ranní check-in: posuvníky, nálada smajlíky, mapa bolesti na postavě, skóre připravenosti se semaforem, 7denní trend a upozornění, tečka v kalendáři
-- [ ] Týdenní souhrn e-mailem (plán vs. realita, zátěž, check-in, komentáře)
+- [x] Týdenní souhrn e-mailem každé pondělí (týden v číslech, plán vs. realita, zátěž, síla, připravenost a mobilita, komentáře trenéra, příští týden), HTML v barvách tmavého tématu, Resend, náhled v Profilu; zatím jen vlastníkovi (`WEEKLY_SUMMARY_USER_ID`)
+- [ ] Týdenní souhrn i pro trenéra (adresu si nastaví na své trenérské stránce)
 - [ ] Účet pro trenéra: úpravy plánu
 - [ ] Export týdenního reportu (PDF), propojení s KNOWLEDGE
 - [x] ~~Moduly pro silový trénink a karate~~ Silový trénink pokrývají fáze 8 a 9 (programy, jednotky, Výkon → Síla); karate Jakub od 4. 12. 2026 netrénuje, cílem je výběr do armády
@@ -154,7 +155,7 @@ Požadavek ze 7. 12. 2026: méně klikání, nic se neztratí, grafy pro trenér
 
 ## Backlog (priority)
 Seřazeno podle přínosu pro přípravu na výběr (stav 7. 12. 2026). Karate se už neřeší.
-1. **Týdenní e-mailový souhrn** (Fáze 6): nejdřív s Jakubem rozepsat obsah, pak vybrat odesílání (nová závislost a možná tabulka, obojí se schvaluje předem).
+1. ~~Týdenní e-mailový souhrn~~ hotovo 7. 12. 2026 (Resend přes `fetch`, bez nové závislosti a beze změny schématu). Další krok: posílat i trenérovi.
 2. **Silový plán** a 3. **strečink/mobilita v plánu**: rozsah upřesní Jakub. Část už pokrývají Programy (Fáze 8) a Mobilita z Projektu 102 (Fáze 10b).
 4. **Účet pro trenéra: úpravy plánu** (Fáze 6): dnes trenér jen čte a komentuje přes `/s/<token>`.
 5. **Export týdenního reportu (PDF)** (Fáze 6): možná ho nahradí e-mailový souhrn.
