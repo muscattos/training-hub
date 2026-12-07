@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, Hourglass } from "lucide-react";
 import { finishRun, logRunSet, unlogRunSet } from "@/app/(owner)/(training)/sessions/run-actions";
 import { LastTimeHint } from "@/components/workout/last-time-hint";
@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { ExerciseView } from "@/components/exercises/exercise-view";
 import { Sheet } from "@/components/programs/sheet";
 import { useWorkoutDraft } from "@/components/workout/use-workout-draft";
+import { SaveStatus } from "@/components/workout/save-status";
+import { useSaveQueue } from "@/components/workout/use-save-queue";
 import { formatClock, planDefaults } from "@/lib/programs/workout";
 import { itemKey, labelItems } from "@/lib/sessions/model";
 import type { RunContext } from "@/lib/sessions/run-db";
@@ -55,10 +57,9 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
   const hold = useHoldTimer();
   const [note, setNote] = useState(ctx.log?.note ?? "");
   const [error, setError] = useState<string | null>(null);
-  const [, start] = useTransition();
   const [detail, setDetail] = useState<string | null>(null);
   const logIdRef = useRef(logId);
-  const queue = useRef<Promise<void>>(Promise.resolve());
+  const saves = useSaveQueue();
   useEffect(() => {
     logIdRef.current = logId;
   }, [logId]);
@@ -73,8 +74,10 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
 
   function save(i: number, setNo: number, s: SetState) {
     const it = ctx.items[i];
-    // Saves run one after another, so two quick ticks can't both create a new workout log.
-    const run = queue.current.then(async () => {
+    const untick = () => setSets((p) => ({ ...p, [k(i, setNo)]: { ...p[k(i, setNo)], done: false } }));
+    // Saves run one after another (two quick ticks can't both create a new workout log) and are
+    // retried until they get through when there is no signal.
+    void saves.enqueue(async () => {
       const res = await logRunSet({
         ...target,
         logId: logIdRef.current,
@@ -91,11 +94,12 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
         setError(null);
       } else {
         setError(`Sérii se nepodařilo uložit: ${res.error}`);
-        setSets((p) => ({ ...p, [k(i, setNo)]: { ...p[k(i, setNo)], done: false } }));
+        untick();
       }
+    }, (e) => {
+      setError(`Sérii se nepodařilo uložit: ${e}`);
+      untick();
     });
-    queue.current = run.catch(() => {});
-    start(() => run);
   }
 
   function toggle(i: number, setNo: number) {
@@ -110,11 +114,14 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
       if (restS > 0) timer.start(restS, ctx.items[i].name);
     } else {
       setSets((p) => ({ ...p, [k(i, setNo)]: { ...s, done: false } }));
-      if (logIdRef.current)
-        start(async () => {
-          const r = await unlogRunSet(logIdRef.current!, i, setNo);
+      saves.enqueue(
+        async () => {
+          if (!logIdRef.current) return;
+          const r = await unlogRunSet(logIdRef.current, i, setNo);
           if (!r.ok) setError(`Nepodařilo se odškrtnout: ${r.error}`);
-        });
+        },
+        (e) => setError(`Nepodařilo se odškrtnout: ${e}`),
+      );
     }
   }
 
@@ -158,16 +165,17 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
   };
 
   function finish() {
-    const run = queue.current.then(async () => {
-      const res = await finishRun({ ...target, logId: logIdRef.current, note: note || null });
-      if (!res.ok) return setError(`Uložení selhalo: ${res.error}`);
-      logIdRef.current = res.logId;
-      setLogId(res.logId);
-      timer.stop();
-      setFinished(true);
-    });
-    queue.current = run.catch(() => {});
-    start(() => run);
+    void saves.enqueue(
+      async () => {
+        const res = await finishRun({ ...target, logId: logIdRef.current, note: note || null });
+        if (!res.ok) return setError(`Uložení selhalo: ${res.error}`);
+        logIdRef.current = res.logId;
+        setLogId(res.logId);
+        timer.stop();
+        setFinished(true);
+      },
+      (e) => setError(`Uložení selhalo: ${e}`),
+    );
   }
 
   const dateText = new Date(`${ctx.date}T12:00:00Z`).toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "numeric" });
@@ -193,6 +201,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
         <WorkoutProgress done={done} total={total} />
       )}
 
+      <SaveStatus pending={saves.pending} waiting={saves.waiting} />
       {error && <p className="text-destructive text-sm">{error}</p>}
 
       {lines.map((it) => {
@@ -295,7 +304,9 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
-          <Button onClick={finish}>Dokončit a zapsat</Button>
+          <Button onClick={finish} disabled={saves.waiting}>
+            {saves.waiting ? "Čeká na signál…" : "Dokončit a zapsat"}
+          </Button>
         </div>
       )}
 

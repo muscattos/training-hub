@@ -20,6 +20,8 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 
 **Rozepsaný trénink** drží `components/workout/use-workout-draft.ts` v `localStorage` (čisté funkce v `lib/workout/draft.ts`); odškrtnuté série jsou hned v databázi.
 
+**Ukládání bez signálu**: všechna ukládání při odcvičení (série, odškrtnutí, dokončení) jdou přes frontu `lib/workout/save-queue.ts` (hook `components/workout/use-save-queue.ts`). Běží jedno po druhém; když požadavek neprojde, zkouší se znovu (1 s, 2 s … 30 s, hned po návratu připojení). Offline čeká, dokud signál nebude; online to po 5 pokusech vzdá a ukáže chybu. `components/workout/save-status.tsx` ukáže „Bez signálu: N záznamů čeká“ a zavření stránky se s neuloženým zeptá.
+
 **Jednotky z plánu**: `lib/sessions/from-program.ts` (jedna jednotka na název, převod řádků programu) a `lib/sessions/program-db.ts`, stránka `/sessions/program/<program>/<session>`.
 
 **Pásmo v grafech**: `lib/analytics/band.ts` (čas pod / v / nad, zóny) a `components/charts/band-control.tsx` pod každým grafem v `stream-charts.tsx`.
