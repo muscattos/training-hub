@@ -3,12 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { planStatus } from "@/lib/plan/pairing";
 import { addDays } from "@/lib/calendar/dates";
 import { MOBILITY_KINDS, mobilityWeek, mondayOf, type MobilityWeek } from "./mobility";
-import type { TodayPlan } from "./plan";
+import { effectiveStatus, workoutStates, type TodayPlan } from "./plan";
+import type { WeekActivity } from "./week";
 
 const COLUMNS =
   "id, date, sport, title, description, planned_duration_s, planned_distance_m, status, source, program_session_id, program_versions(program_id)" as const;
 
-type Row = Omit<TodayPlan, "program_id" | "status"> & {
+type Row = Omit<TodayPlan, "program_id" | "status" | "workout"> & {
   status: TodayPlan["status"];
   program_versions: { program_id: string } | { program_id: string }[] | null;
 };
@@ -26,10 +27,14 @@ export async function loadPlansBetween(supabase: SupabaseClient, from: string, t
   const rows = (data ?? []) as unknown as Row[];
   if (!rows.length) return [];
 
-  const { data: linked } = await supabase
-    .from("activities")
-    .select("planned_workout_id, elapsed_s, distance_m")
-    .in("planned_workout_id", rows.map((r) => r.id));
+  const ids = rows.map((r) => r.id);
+  const sessionIds = [...new Set(rows.flatMap((r) => (r.program_session_id ? [r.program_session_id] : [])))];
+  const LOG = "planned_workout_id, program_id, session_id, finished_at";
+  const [{ data: linked }, byPlanLogs, bySessionLogs] = await Promise.all([
+    supabase.from("activities").select("planned_workout_id, elapsed_s, distance_m").in("planned_workout_id", ids),
+    supabase.from("workout_logs").select(LOG).in("planned_workout_id", ids),
+    sessionIds.length ? supabase.from("workout_logs").select(LOG).in("session_id", sessionIds) : Promise.resolve({ data: [] }),
+  ]);
   const byPlan = new Map<string, { elapsed_s: number | null; distance_m: number | null }[]>();
   for (const a of linked ?? []) {
     const list = byPlan.get(a.planned_workout_id as string) ?? [];
@@ -37,14 +42,30 @@ export async function loadPlansBetween(supabase: SupabaseClient, from: string, t
     byPlan.set(a.planned_workout_id as string, list);
   }
 
-  return rows.map(({ program_versions, ...r }) => {
+  const plans = rows.map(({ program_versions, ...r }) => {
     const version = Array.isArray(program_versions) ? program_versions[0] : program_versions;
-    return {
-      ...r,
-      program_id: version?.program_id ?? null,
-      status: planStatus(r, byPlan.get(r.id) ?? [], today),
-    };
+    return { ...r, program_id: version?.program_id ?? null };
   });
+  type LogRow = { planned_workout_id: string | null; program_id: string | null; session_id: string | null; finished_at: string | null };
+  // workout_logs reads must not break the page (e.g. before a migration): no logs = "none".
+  const logs = [...((byPlanLogs.data ?? []) as LogRow[]), ...((bySessionLogs.data ?? []) as LogRow[])];
+  const states = workoutStates(plans, logs);
+  return plans.map((p) => {
+    const workout = states.get(p.id) ?? "none";
+    return { ...p, workout, status: effectiveStatus(planStatus(p, byPlan.get(p.id) ?? [], today), workout) };
+  });
+}
+
+/** Activities whose local day may fall in [from, to]: UTC bounds with a day of margin, the caller filters by local day. */
+export async function loadActivitiesAround(supabase: SupabaseClient, from: string, to: string): Promise<WeekActivity[]> {
+  const { data, error } = await supabase
+    .from("activities")
+    .select("id, sport, sub_sport, activity_type, name, start_time, timezone, elapsed_s, distance_m, ascent_m, load_kg, planned_workout_id")
+    .gte("start_time", `${addDays(from, -1)}T00:00:00Z`)
+    .lt("start_time", `${addDays(to, 2)}T00:00:00Z`)
+    .order("start_time");
+  if (error) throw new Error(`Failed to load activities: ${error.message}`);
+  return (data ?? []) as WeekActivity[];
 }
 
 /**

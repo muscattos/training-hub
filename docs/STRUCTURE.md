@@ -22,6 +22,8 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 
 **Ukládání bez signálu**: všechna ukládání při odcvičení (série, odškrtnutí, dokončení) jdou přes frontu `lib/workout/save-queue.ts` (hook `components/workout/use-save-queue.ts`). Běží jedno po druhém; když požadavek neprojde, zkouší se znovu (1 s, 2 s … 30 s, hned po návratu připojení). Offline čeká, dokud signál nebude; online to po 5 pokusech vzdá a ukáže chybu. `components/workout/save-status.tsx` ukáže „Bez signálu: N záznamů čeká“ a zavření stránky se s neuloženým zeptá.
 
+**Stránka Dnes**: plán na dnes a stav odcvičení (`lib/today/plan.ts`: `workoutStates`, `planAction`), „Tento týden“ (`lib/today/week.ts`, `components/today/week-card.tsx`, součty sdílí s týdenním e-mailem přes `totalsFor` v `lib/weekly/build.ts`), mobilita (`lib/today/mobility.ts`). Data načítá `lib/today/queries.ts`.
+
 **Jednotky z plánu**: `lib/sessions/from-program.ts` (jedna jednotka na název, převod řádků programu) a `lib/sessions/program-db.ts`, stránka `/sessions/program/<program>/<session>`.
 
 **Bez signálu a chyby**: service worker (`lib/pwa/service-worker.ts`, servírovaný z `app/sw.js/route.ts`, registruje `components/pwa/register-sw.tsx`) nic necachuje, jen když se stránka nenačte, ukáže českou obrazovku „Jsi bez připojení“ a sám ji po návratu signálu znovu načte. Chyby stránek ukazují `app/(owner)/error.tsx`, `app/s/[token]/error.tsx`, `app/global-error.tsx` (společné `components/layout/error-view.tsx`), neznámá adresa `app/not-found.tsx`. Tlačítka obyčejných server-action formulářů: `components/ui/submit-button.tsx`.
