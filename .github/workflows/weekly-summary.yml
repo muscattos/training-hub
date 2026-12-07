@@ -1,0 +1,28 @@
+name: Weekly summary
+
+# Monday morning e-mail with last week's summary (Resend). Same secret as the Garmin sync.
+on:
+  schedule:
+    - cron: "7 5 * * 1" # Mondays 05:07 UTC = 6:07 in Prague in winter, 7:07 in summer
+  workflow_dispatch:
+    inputs:
+      week:
+        description: "Any day of the week to send (YYYY-MM-DD); empty = last week"
+        required: false
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call the weekly summary endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: https://training-hub-sigma-rose.vercel.app
+          WEEK: ${{ github.event.inputs.week }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -X POST -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL}/api/cron/weekly-summary${WEEK:+?week=${WEEK}}"
