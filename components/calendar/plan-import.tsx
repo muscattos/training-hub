@@ -10,8 +10,15 @@ function dayText(d: string) {
   return new Date(`${d}T12:00:00Z`).toLocaleDateString("cs-CZ", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" });
 }
 
-export function PlanImport({ onImported }: { onImported: () => void }) {
-  const [state, action, pending] = useActionState<ImportActionState, FormData>(importPlan, null);
+export function PlanImport({
+  onImported,
+  importAction = importPlan,
+}: {
+  onImported: () => void;
+  /** Defaults to the owner's import; the coach's share link passes its own, bound to the token. */
+  importAction?: (prev: ImportActionState, form: FormData) => Promise<ImportActionState>;
+}) {
+  const [state, action, pending] = useActionState<ImportActionState, FormData>(importAction, null);
   const form = useRef<HTMLFormElement>(null);
   // React resets a form after a form action, which would empty the file input between "preview" and "import"
   // (the import button then did nothing). So the file is kept here and the action is called by hand.

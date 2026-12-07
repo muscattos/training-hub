@@ -5,7 +5,7 @@
 |---|---|---|
 | **Owner** | Jakub (přihlášení přes Supabase Auth, e-mail + heslo, záložně magic link) | Vše: nahrávat, upravovat, mazat, plánovat, importovat, spravovat sdílení; navíc vytváří pozvánky pro další lidi |
 | **Člen** (fáze 10) | Kamarád s pozvánkovým kódem (`/signup?code=…`) | Totéž co owner, ale jen nad vlastními daty (RLS podle `auth.uid()`); vlastní Garmin klíč v Profilu nebo nahrání FIT |
-| **Viewer** | Strýc a kdokoli s odkazem | Číst: přehled, kalendář, detail tréninku. Jediný zápis: **přidat komentář** k tréninku (podepíše se jako „Trenér“). Bez přihlášení, přes tajný odkaz `/s/<token>` |
+| **Viewer** | Strýc a kdokoli s odkazem | Číst: přehled, kalendář, detail tréninku. Zápis: **přidat komentář** k tréninku (podepíše se jako „Trenér“). Odkaz s **právem úprav plánu** (Jakub ho zapne v Profilu) navíc v kalendáři přidá, upraví, přesune a smaže běhy a naimportuje plán z Excelu; jednotky programu a Jakubovy vlastní jednotky zůstanou jen pro čtení. Bez přihlášení, přes tajný odkaz `/s/<token>` |
 | *Coach (fáze 6)* | Strýc s vlastním účtem | Navíc úpravy plánu |
 
 Sdílecí odkaz jde kdykoli zrušit a vygenerovat nový.

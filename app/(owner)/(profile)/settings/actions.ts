@@ -160,16 +160,39 @@ export async function recomputeMetricsAction(prev: RecomputeState, form: FormDat
 
 export type ShareState = { ok: boolean; message: string } | null;
 
-/** Create a new read-only share link. */
+const MIGRATION_HINT = "Nejdřív spusť v Supabase SQL Editoru soubor 20261207000000_share_link_plan_edit.sql.";
+const missingColumn = (message: string) => message.includes("can_edit_plan");
+
+/** Create a new share link: read-only, or with the right to edit the plan ("can_edit_plan" checkbox). */
 export async function createShareLink(_prev: ShareState, form: FormData): Promise<ShareState> {
   if (!(await getMember())) return { ok: false, message: "Nejsi přihlášený." };
   const zone = parsePrivacyZone(form.get("privacy_zone_m"));
   if (zone == null) return { ok: false, message: "Privacy zóna musí být celé číslo 0–5000 m." };
   const supabase = await createClient();
-  const { error } = await supabase.from("share_links").insert({ token: generateShareToken(), privacy_zone_m: zone });
+  const canEditPlan = form.get("can_edit_plan") === "on";
+  // The column only exists after the migration: send it only when asked, so read-only links work before.
+  const row = { token: generateShareToken(), privacy_zone_m: zone, ...(canEditPlan ? { can_edit_plan: true } : {}) };
+  const { error } = await supabase.from("share_links").insert(row);
+  if (error && missingColumn(error.message)) return { ok: false, message: MIGRATION_HINT };
   if (error) return { ok: false, message: `Odkaz se nepodařilo vytvořit: ${error.message}` };
   revalidatePath("/settings");
   return { ok: true, message: "Odkaz vytvořen." };
+}
+
+/** Give or take away a link's right to edit the plan. Takes effect on the coach's next click. */
+export async function setSharePlanEditing(token: string, canEditPlan: boolean): Promise<ShareState> {
+  if (!(await getMember())) return { ok: false, message: "Nejsi přihlášený." };
+  if (!isShareTokenFormat(token)) return { ok: false, message: "Neplatný odkaz." };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("share_links")
+    .update({ can_edit_plan: canEditPlan })
+    .eq("token", token)
+    .is("revoked_at", null);
+  if (error && missingColumn(error.message)) return { ok: false, message: MIGRATION_HINT };
+  if (error) return { ok: false, message: `Změna selhala: ${error.message}` };
+  revalidatePath("/settings");
+  return { ok: true, message: canEditPlan ? "Trenér teď může upravovat plán." : "Odkaz je zase jen pro čtení." };
 }
 
 /** Revoke a share link. It stops working immediately and cannot be reactivated. */

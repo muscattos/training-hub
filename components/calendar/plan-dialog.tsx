@@ -27,15 +27,20 @@ export function PlanDialog({
   onClose,
   onSaved,
   onDeleted,
+  saveAction = savePlannedWorkout,
+  deleteAction = deletePlannedWorkout,
 }: {
   draft: PlanDraft | null;
   onClose: () => void;
   onSaved: () => void;
   /** After a delete; defaults to onSaved. */
   onDeleted?: () => void;
+  /** Server actions; default to the owner's. The coach's share link passes its own, bound to the token. */
+  saveAction?: (prev: PlanActionState, form: FormData) => Promise<PlanActionState>;
+  deleteAction?: (id: string) => Promise<PlanActionState>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [state, action, saving] = useActionState<PlanActionState, FormData>(savePlannedWorkout, null);
+  const [state, action, saving] = useActionState<PlanActionState, FormData>(saveAction, null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleting, startDelete] = useTransition();
   const plan = draft?.plan;
@@ -60,7 +65,7 @@ export function PlanDialog({
     if (!plan) return;
     if (!confirmDelete) return setConfirmFor(draft);
     startDelete(async () => {
-      const r = await deletePlannedWorkout(plan.id);
+      const r = await deleteAction(plan.id);
       if (r?.ok) (onDeleted ?? onSaved)();
       else setDeleteError(r?.errors.join(" ") ?? "Smazání selhalo.");
     });
