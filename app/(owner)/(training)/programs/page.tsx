@@ -113,14 +113,16 @@ export default async function ProgramsPage() {
         </Card>
       ))}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Import z Excelu</CardTitle>
-        </CardHeader>
-        <CardContent>
+      {/* Once a program exists, importing is rare: keep it folded so the page shows the training first. */}
+      <details className="group bg-card rounded-xl border" open={programs.length === 0}>
+        <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium select-none">
+          <span className="text-muted-foreground mr-1 inline-block transition-transform group-open:rotate-90">›</span> Import programu z Excelu
+          (nová verze)
+        </summary>
+        <div className="border-t p-4">
           <ProgramImport />
-        </CardContent>
-      </Card>
+        </div>
+      </details>
     </div>
   );
 }

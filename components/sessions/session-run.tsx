@@ -13,6 +13,9 @@ import { useRestTimer } from "@/components/workout/use-rest-timer";
 import { useWakeLock } from "@/components/workout/use-wake-lock";
 import { WorkoutProgress } from "@/components/workout/workout-progress";
 import { Button } from "@/components/ui/button";
+import { ExerciseView } from "@/components/exercises/exercise-view";
+import { Sheet } from "@/components/programs/sheet";
+import { useWorkoutDraft } from "@/components/workout/use-workout-draft";
 import { formatClock, planDefaults } from "@/lib/programs/workout";
 import { itemKey, labelItems } from "@/lib/sessions/model";
 import type { RunContext } from "@/lib/sessions/run-db";
@@ -53,6 +56,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
   const [note, setNote] = useState(ctx.log?.note ?? "");
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
+  const [detail, setDetail] = useState<string | null>(null);
   const logIdRef = useRef(logId);
   const queue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => {
@@ -65,6 +69,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
   const target = { templateId: ctx.templateId, plannedId: ctx.plannedId };
 
   useWakeLock();
+  useWorkoutDraft({ key: `th-draft:session:${ctx.plannedId ?? ctx.templateId}:${ctx.date}`, sets, setSets, note, setNote, finished });
 
   function save(i: number, setNo: number, s: SetState) {
     const it = ctx.items[i];
@@ -132,7 +137,25 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
     });
   }
 
-  const edit = (i: number, n: number, field: "loadKg" | "reps", v: string) => setSets((p) => ({ ...p, [k(i, n)]: { ...p[k(i, n)], [field]: v } }));
+  // A ticked set that gets corrected is saved again shortly after typing stops (and at once on leaving the field).
+  const pendingEdits = useRef<Record<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>>({});
+  const flush = (i: number, n: number) => {
+    const p = pendingEdits.current[k(i, n)];
+    if (!p) return;
+    clearTimeout(p.timer);
+    delete pendingEdits.current[k(i, n)];
+    p.run();
+  };
+  const edit = (i: number, n: number, field: "loadKg" | "reps", v: string) => {
+    const key = k(i, n);
+    const next = { ...sets[key], [field]: v };
+    setSets((p) => ({ ...p, [key]: { ...p[key], [field]: v } }));
+    if (!next.done) return;
+    const prev = pendingEdits.current[key];
+    if (prev) clearTimeout(prev.timer);
+    const run = () => save(i, n, next);
+    pendingEdits.current[key] = { run, timer: setTimeout(() => flush(i, n), 800) };
+  };
 
   function finish() {
     const run = queue.current.then(async () => {
@@ -179,10 +202,14 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
           <section key={i} className={cn("bg-card rounded-2xl border p-3", it.superset && "border-l-primary/60 -mt-2 border-l-4")}>
             <div className="flex items-start gap-2">
               <span className="bg-primary/15 text-primary flex h-7 min-w-9 items-center justify-center rounded-md px-1.5 text-sm font-semibold">{it.label}</span>
-              {it.exercise_id ? (
-                <Link href={`/exercises/${it.exercise_id}`} className="min-w-0 flex-1 pt-0.5 font-medium break-words">
+              {it.exercise_id && ctx.exercises[it.exercise_id] ? (
+                <button
+                  type="button"
+                  onClick={() => setDetail(it.exercise_id)}
+                  className="min-w-0 flex-1 pt-0.5 text-left font-medium break-words underline decoration-dotted underline-offset-4"
+                >
                   {it.name}
-                </Link>
+                </button>
               ) : (
                 <span className="min-w-0 flex-1 pt-0.5 font-medium break-words">{it.name}</span>
               )}
@@ -225,7 +252,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
                       value={st.loadKg}
                       disabled={finished}
                       onChange={(e) => edit(i, n, "loadKg", e.target.value)}
-                      onBlur={() => st.done && save(i, n, st)}
+                      onBlur={() => flush(i, n)}
                       aria-label={`${it.name}, série ${n}: zátěž kg`}
                     />
                     <input
@@ -235,7 +262,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
                       value={st.reps}
                       disabled={finished}
                       onChange={(e) => edit(i, n, "reps", e.target.value)}
-                      onBlur={() => st.done && save(i, n, st)}
+                      onBlur={() => flush(i, n)}
                       aria-label={`${it.name}, série ${n}: opakování`}
                     />
                     <button
@@ -273,6 +300,10 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
       )}
 
       {hold.run ? <HoldTimerBar timer={hold} /> : <RestTimerBar timer={timer} />}
+
+      <Sheet open={!!detail} onClose={() => setDetail(null)} title={detail ? (ctx.exercises[detail]?.name ?? "") : ""}>
+        {detail && ctx.exercises[detail] && <ExerciseView exercise={ctx.exercises[detail]} hideTitle />}
+      </Sheet>
     </div>
   );
 }

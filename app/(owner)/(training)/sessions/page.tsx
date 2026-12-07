@@ -3,8 +3,11 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { loadMySessions } from "@/lib/sessions/db";
+import { loadProgramSessionGroups } from "@/lib/sessions/program-db";
+import { pragueToday } from "@/lib/overview/queries";
 import { SESSION_KINDS, sessionStats } from "@/lib/sessions/model";
 import { label } from "@/lib/exercises/vocab";
+import { sessionKindFor } from "@/lib/sessions/from-program";
 import { createClient } from "@/lib/supabase/server";
 
 const dateFmt = new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric", timeZone: "Europe/Prague" });
@@ -13,14 +16,14 @@ export default async function SessionsPage() {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub ?? "";
-  const { sessions, error } = await loadMySessions(supabase, userId);
+  const [{ sessions, error }, programGroups] = await Promise.all([loadMySessions(supabase, userId), loadProgramSessionGroups(supabase, pragueToday())]);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Tréninkové jednotky</h1>
-          <p className="text-muted-foreground text-sm">Poskládej si jednotku z cviků a kdykoli ji uprav, zduplikuj nebo smaž.</p>
+          <p className="text-muted-foreground text-sm">Tvoje jednotky a jednotky z tréninkového plánu. Otevři, odcvič nebo vlož do kalendáře.</p>
         </div>
         {!error && (
           <Button asChild>
@@ -76,6 +79,35 @@ export default async function SessionsPage() {
           })}
         </ul>
       )}
+
+      {programGroups
+        .filter((g) => g.sessions.length > 0)
+        .map((g) => (
+          <section key={g.programId} className="flex flex-col gap-2">
+            <div>
+              <h2 className="text-lg font-semibold tracking-tight">Z tréninkového plánu</h2>
+              <p className="text-muted-foreground text-sm">
+                {g.programTitle}: každá jednotka jen jednou, i když se v plánu opakuje. Hodnoty jsou z nejbližšího týdne.
+              </p>
+            </div>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {g.sessions.map((s) => (
+                <li key={s.session_id}>
+                  <Link
+                    href={`/sessions/program/${encodeURIComponent(g.programId)}/${encodeURIComponent(s.session_id)}`}
+                    className="bg-card hover:border-primary/50 flex h-full flex-col gap-1 rounded-xl border p-3 transition-colors"
+                  >
+                    <span className="font-medium break-words">{s.title}</span>
+                    <span className="text-muted-foreground text-xs">
+                      {label(SESSION_KINDS, sessionKindFor(s.kind))}
+                      {s.duration_min ? ` · ${s.duration_min} min` : ""} · v plánu {s.count}×
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
     </div>
   );
 }

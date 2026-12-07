@@ -22,7 +22,18 @@ function kmText(m: number | null) {
   return String(Math.round(m / 100) / 10).replace(".", ",");
 }
 
-export function PlanDialog({ draft, onClose, onSaved }: { draft: PlanDraft | null; onClose: () => void; onSaved: () => void }) {
+export function PlanDialog({
+  draft,
+  onClose,
+  onSaved,
+  onDeleted,
+}: {
+  draft: PlanDraft | null;
+  onClose: () => void;
+  onSaved: () => void;
+  /** After a delete; defaults to onSaved. */
+  onDeleted?: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [state, action, saving] = useActionState<PlanActionState, FormData>(savePlannedWorkout, null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -41,11 +52,16 @@ export function PlanDialog({ draft, onClose, onSaved }: { draft: PlanDraft | nul
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
+  // Two taps to delete; remembered per opened draft, so reopening starts over.
+  const [confirmFor, setConfirmFor] = useState<PlanDraft | null>(null);
+  const confirmDelete = confirmFor !== null && confirmFor === draft;
+
   const remove = () => {
     if (!plan) return;
+    if (!confirmDelete) return setConfirmFor(draft);
     startDelete(async () => {
       const r = await deletePlannedWorkout(plan.id);
-      if (r?.ok) onSaved();
+      if (r?.ok) (onDeleted ?? onSaved)();
       else setDeleteError(r?.errors.join(" ") ?? "Smazání selhalo.");
     });
   };
@@ -58,24 +74,8 @@ export function PlanDialog({ draft, onClose, onSaved }: { draft: PlanDraft | nul
     >
       {draft && (
         <form key={plan?.id ?? draft.date} action={action} className="flex flex-col gap-4 p-5">
-          <h2 className="text-lg font-semibold">{plan ? "Upravit plánovaný trénink" : "Nový plánovaný trénink"}</h2>
+          <h2 className="text-lg font-semibold">{plan ? "Plánování" : "Nový plánovaný trénink"}</h2>
           {plan && <input type="hidden" name="id" value={plan.id} />}
-          {plan?.source === "template" && (
-            <a href={`/sessions/planned/${plan.id}`} className="bg-primary/10 text-primary rounded-md px-3 py-2 text-sm font-medium">
-              Otevřít jednotku: cviky, úprava pro tento den a odcvičení →
-            </a>
-          )}
-          {plan?.linked_activity_ids && plan.linked_activity_ids.length > 0 && (
-            <p className="text-sm">
-              Spárováno s odjetým tréninkem:{" "}
-              {plan.linked_activity_ids.map((id, i) => (
-                <a key={id} href={`/activity/${id}`} className="underline">
-                  {i === 0 ? "otevřít detail a porovnání" : `další (${i + 1})`}
-                </a>
-              ))}
-            </p>
-          )}
-
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="plan-date">Datum</Label>
@@ -144,7 +144,7 @@ export function PlanDialog({ draft, onClose, onSaved }: { draft: PlanDraft | nul
             <div>
               {plan && (
                 <Button type="button" variant="ghost" className="text-destructive" onClick={remove} disabled={deleting || saving}>
-                  {deleting ? "Mažu…" : "Smazat"}
+                  {deleting ? "Mažu…" : confirmDelete ? "Opravdu smazat?" : "Smazat"}
                 </Button>
               )}
             </div>

@@ -155,6 +155,30 @@
   cursor: pointer;
   padding: 1px 3px;
 }
+/* Phones: arrows + "Dnes" on one row, views on the right, the title on its own full row below. */
+@media (max-width: 640px) {
+  .th-calendar .fc .fc-header-toolbar {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    row-gap: 0.5rem;
+  }
+  .th-calendar .fc .fc-toolbar-chunk:nth-child(1) {
+    display: flex;
+    gap: 0.375rem;
+    white-space: nowrap;
+  }
+  .th-calendar .fc .fc-toolbar-chunk:nth-child(1) .fc-button {
+    margin: 0;
+  }
+  .th-calendar .fc .fc-toolbar-chunk:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .th-calendar .fc .fc-toolbar-title {
+    font-size: 1rem;
+  }
+}
 /* All events are all-day; the "Celý den" column in the list view only adds noise. */
 .th-calendar .fc-list-event-time {
   display: none;

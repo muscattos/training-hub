@@ -14,11 +14,11 @@ describe("planAction", () => {
     expect(a.workout).toBe(true);
   });
 
-  it("sends runs from the coach's plan to the calendar day", () => {
-    expect(planAction({ ...base, source: "excel" })).toEqual({ href: "/calendar?date=2026-12-04", label: "V kalendáři", workout: false });
+  it("opens the training page of a run from the coach's plan", () => {
+    expect(planAction({ ...base, source: "excel" })).toEqual({ href: "/calendar/p1", label: "Otevřít", workout: false });
   });
 
-  it("falls back to the calendar when a program link is incomplete", () => {
+  it("falls back to the training page when a program link is incomplete", () => {
     expect(planAction({ ...base, source: "program", program_id: "x" }).workout).toBe(false);
   });
 });

@@ -20,7 +20,7 @@ export type PlanAction = { href: string; label: string; /** opens the workout mo
 
 /**
  * Where a planned workout leads: strength sessions open the workout mode, everything else (runs from the
- * coach's plan, manual entries) opens the calendar on that day, where it is described and paired.
+ * coach's plan, manual entries) open their training page in the calendar.
  */
 export function planAction(p: Pick<TodayPlan, "id" | "date" | "source" | "program_id" | "program_session_id">): PlanAction {
   if (p.source === "template") return { href: `/sessions/planned/${p.id}/run`, label: "Odcvičit", workout: true };
@@ -31,5 +31,5 @@ export function planAction(p: Pick<TodayPlan, "id" | "date" | "source" | "progra
       workout: true,
     };
   }
-  return { href: `/calendar?date=${p.date}`, label: "V kalendáři", workout: false };
+  return { href: `/calendar/${p.id}`, label: "Otevřít", workout: false };
 }

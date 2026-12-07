@@ -14,6 +14,7 @@ import { useHoldTimer } from "@/components/workout/use-hold-timer";
 import { holdSteps, parseHold, perSide, stepsTotal } from "@/lib/workout/hold";
 import { useRestTimer } from "@/components/workout/use-rest-timer";
 import { useWakeLock } from "@/components/workout/use-wake-lock";
+import { useWorkoutDraft } from "@/components/workout/use-workout-draft";
 import { WorkoutProgress } from "@/components/workout/workout-progress";
 import type { SessionView } from "@/lib/programs/session-db";
 import { KIND_LABELS } from "@/lib/programs/summary";
@@ -76,7 +77,9 @@ export function WorkoutMode({ view }: { view: SessionView }) {
   const [note, setNote] = useState("");
   const [pending, startTransition] = useTransition();
   const logIdRef = useRef(logId);
-  logIdRef.current = logId;
+  useEffect(() => {
+    logIdRef.current = logId;
+  }, [logId]);
 
   const blocks = useMemo(() => groupItems(view.items), [view.items]);
   const blocked = gateBlocked(view.session.gate_required, view.achievedGates);
@@ -84,12 +87,16 @@ export function WorkoutMode({ view }: { view: SessionView }) {
   const done = Object.values(sets).filter((s) => s.done).length;
 
   useWakeLock();
+  useWorkoutDraft({ key: `th-draft:program:${view.programId}:${view.session.session_id}`, sets, setSets, note, setNote, finished: !!finished });
 
   const actualId = useCallback((it: WorkoutItem) => swaps[it.item_order] ?? it.exercise_id, [swaps]);
 
+  // Saves run one after another: two quick ticks before the first answer must not create two workout logs
+  // (the second set would then end up in a log the page never loads again).
+  const queue = useRef<Promise<void>>(Promise.resolve());
   const saveSet = useCallback(
     (it: WorkoutItem, setNo: number, s: SetState) => {
-      startTransition(async () => {
+      const run = queue.current.then(async () => {
         const res = await logSet({
           programId: view.programId,
           versionId: view.versionId,
@@ -105,6 +112,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
           rir: s.rir,
         });
         if (res.ok) {
+          logIdRef.current = res.logId;
           setLogId(res.logId);
           setError(null);
         } else {
@@ -112,6 +120,8 @@ export function WorkoutMode({ view }: { view: SessionView }) {
           setSets((prev) => ({ ...prev, [key(it.item_order, setNo)]: { ...prev[key(it.item_order, setNo)], done: false } }));
         }
       });
+      queue.current = run.catch(() => {});
+      startTransition(() => run);
     },
     [swaps, view.programId, view.versionId, view.session.session_id],
   );
@@ -156,12 +166,29 @@ export function WorkoutMode({ view }: { view: SessionView }) {
     toggleRef.current = toggle;
   });
 
+  // A ticked set that gets corrected is saved again shortly after typing stops (and at once on leaving the field).
+  const pendingEdits = useRef<Record<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>>({});
+  function flush(it: WorkoutItem, setNo: number) {
+    const k = key(it.item_order, setNo);
+    const p = pendingEdits.current[k];
+    if (!p) return;
+    clearTimeout(p.timer);
+    delete pendingEdits.current[k];
+    p.run();
+  }
+
   function edit(it: WorkoutItem, setNo: number, field: "loadKg" | "reps" | "rir", value: string) {
-    setSets((prev) => ({ ...prev, [key(it.item_order, setNo)]: { ...prev[key(it.item_order, setNo)], [field]: value } }));
+    const k = key(it.item_order, setNo);
+    const next = { ...sets[k], [field]: value };
+    setSets((prev) => ({ ...prev, [k]: { ...prev[k], [field]: value } }));
+    if (!next.done) return;
+    const prev = pendingEdits.current[k];
+    if (prev) clearTimeout(prev.timer);
+    pendingEdits.current[k] = { run: () => saveSet(it, setNo, next), timer: setTimeout(() => flush(it, setNo), 800) };
   }
 
   function finish(stop: boolean) {
-    startTransition(async () => {
+    const run = queue.current.then(async () => {
       const res = await finishWorkout({
         programId: view.programId,
         versionId: view.versionId,
@@ -177,6 +204,8 @@ export function WorkoutMode({ view }: { view: SessionView }) {
       setFinishOpen(false);
       setFinished(stop ? "Zastaveno kvůli varovným signálům kolene." : "Jednotka je zapsaná.");
     });
+    queue.current = run.catch(() => {});
+    startTransition(() => run);
   }
 
   const s = view.session;
@@ -311,7 +340,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                               value={st.loadKg}
                               disabled={!!finished}
                               onChange={(e) => edit(it, n, "loadKg", e.target.value)}
-                              onBlur={() => st.done && saveSet(it, n, st)}
+                              onBlur={() => flush(it, n)}
                               aria-label={`Série ${n}: zátěž kg`}
                             />
                             <input
@@ -321,7 +350,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                               value={st.reps}
                               disabled={!!finished}
                               onChange={(e) => edit(it, n, "reps", e.target.value)}
-                              onBlur={() => st.done && saveSet(it, n, st)}
+                              onBlur={() => flush(it, n)}
                               aria-label={`Série ${n}: opakování`}
                             />
                             <input
@@ -331,7 +360,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                               value={st.rir}
                               disabled={!!finished}
                               onChange={(e) => edit(it, n, "rir", e.target.value)}
-                              onBlur={() => st.done && saveSet(it, n, st)}
+                              onBlur={() => flush(it, n)}
                               aria-label={`Série ${n}: RIR`}
                             />
                             <button

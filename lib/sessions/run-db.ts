@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import "server-only";
 import { itemKey, type SessionItem } from "./model";
 import { loadLastTimes } from "@/lib/workout/last-time-db";
+import { EXERCISE_COLUMNS } from "@/lib/exercises/db";
+import type { ExerciseRow } from "@/lib/exercises/types";
 import type { LastTime } from "@/lib/workout/progression";
 
 export type RunSetLog = { item_order: number; set_no: number; reps: number | null; load_kg: number | null; load_text: string | null };
@@ -16,6 +18,8 @@ export type RunContext = {
   plannedId: string | null;
   log: RunLog | null;
   last: Record<string, LastTime>;
+  /** Library exercises used in the run, for the description sheet (no page change mid-workout). */
+  exercises: Record<string, ExerciseRow>;
 };
 
 const LOG_COLUMNS = "id, date, finished_at, note, sets:set_logs(item_order, set_no, reps, load_kg, load_text)";
@@ -23,6 +27,13 @@ const LOG_COLUMNS = "id, date, finished_at, note, sets:set_logs(item_order, set_
 
 function lastTimes(supabase: SupabaseClient, items: SessionItem[], currentLogId: string | null) {
   return loadLastTimes(supabase, items.map(itemKey), currentLogId);
+}
+
+async function runExercises(supabase: SupabaseClient, items: SessionItem[]): Promise<Record<string, ExerciseRow>> {
+  const ids = [...new Set(items.map((i) => i.exercise_id).filter((x): x is string => !!x))];
+  if (!ids.length) return {};
+  const { data } = await supabase.from("exercises").select(EXERCISE_COLUMNS).in("id", ids);
+  return Object.fromEntries(((data ?? []) as ExerciseRow[]).map((e) => [e.id, e]));
 }
 
 /** Run a template directly ("Odcvičit teď"): continue today's log of this template if there is one. */
@@ -40,7 +51,8 @@ export async function loadTemplateRun(supabase: SupabaseClient, templateId: stri
     .maybeSingle();
   const items = t.items as SessionItem[];
   const runLog = (log as RunLog | null) ?? null;
-  return { title: t.title, date: today, items, templateId, plannedId: null, log: runLog, last: await lastTimes(supabase, items, runLog?.id ?? null) };
+  const [last, exercises] = await Promise.all([lastTimes(supabase, items, runLog?.id ?? null), runExercises(supabase, items)]);
+  return { title: t.title, date: today, items, templateId, plannedId: null, log: runLog, last, exercises };
 }
 
 /** Run a session that was put into the calendar (its own copy of the items). */
@@ -60,6 +72,7 @@ export async function loadPlannedRun(supabase: SupabaseClient, plannedId: string
     .maybeSingle();
   const items = p.session_items as SessionItem[];
   const runLog = (log as RunLog | null) ?? null;
+  const [last, exercises] = await Promise.all([lastTimes(supabase, items, runLog?.id ?? null), runExercises(supabase, items)]);
   return {
     title: p.title,
     date: p.date,
@@ -67,7 +80,8 @@ export async function loadPlannedRun(supabase: SupabaseClient, plannedId: string
     templateId: p.session_template_id,
     plannedId,
     log: runLog,
-    last: await lastTimes(supabase, items, runLog?.id ?? null),
+    last,
+    exercises,
   };
 }
 

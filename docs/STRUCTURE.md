@@ -9,12 +9,20 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 | Sekce | Podzáložky | URL | Stránky (`app/(owner)/…`) | Komponenty | Logika (`lib/…`) |
 |---|---|---|---|---|---|
 | **Dnes** | – | `/`, `/checkin` | `(today)/` | `today/`, `checkin/` | `today/`, `checkin/`, `comments/` |
-| **Kalendář** | – | `/calendar` | `(plan)/calendar/` | `calendar/` | `calendar/`, `plan/` |
+| **Kalendář** | – | `/calendar`, `/calendar/<id>` (trénink z kalendáře) | `(plan)/calendar/` | `calendar/` | `calendar/`, `plan/` |
 | **Trénink** | Programy · Jednotky · Cviky | `/programs`, `/sessions`, `/exercises` | `(training)/` | `programs/`, `sessions/`, `exercises/` | `programs/`, `sessions/`, `exercises/` |
 | **Výkon** | Přehled · Aktivity · Síla · Zdraví | `/performance`, `/activities`, `/activity/<id>`, `/performance/strength`, `/performance/health` | `(performance)/` | `overview/`, `activity/`, `strength/`, `health/`, `charts/`, `map/` | `overview/`, `activities/`, `strength/`, `health/`, `analytics/`, `fit/` |
 | **Profil** | – | `/settings` | `(profile)/settings/` | `settings/` | `settings/`, `garmin/`, `share/`, `invites/` |
 
 **Odcvičení jednotky** má dvě obrazovky: jednotka programu (`components/programs/workout-mode.tsx`, navíc brány, koleno, výměna cviku, RIR) a vlastní jednotka (`components/sessions/session-run.tsx`). Společné díly (pauza se zvukem, odpočet výdrží L → P, průběh, „minule“ a návrh zátěže, nezhasínání obrazovky) jsou v `components/workout/` a `lib/workout/`, takže se obě chovají stejně.
+
+**Trénink z kalendáře** (`/calendar/<id>`) je jedna stránka pro každý záznam v kalendáři (jednotka, jednotka programu, běh od trenéra): obsah, „Odcvičit“, „Odcvičeno“ (`lib/workout/logged*.ts`, `components/workout/logged-workouts.tsx`), spárovaná aktivita a tlačítko „Plánování“ (`components/calendar/planning-button.tsx`). Stará adresa `/sessions/planned/<id>` sem přesměruje.
+
+**Rozepsaný trénink** drží `components/workout/use-workout-draft.ts` v `localStorage` (čisté funkce v `lib/workout/draft.ts`); odškrtnuté série jsou hned v databázi.
+
+**Jednotky z plánu**: `lib/sessions/from-program.ts` (jedna jednotka na název, převod řádků programu) a `lib/sessions/program-db.ts`, stránka `/sessions/program/<program>/<session>`.
+
+**Pásmo v grafech**: `lib/analytics/band.ts` (čas pod / v / nad, zóny) a `components/charts/band-control.tsx` pod každým grafem v `stream-charts.tsx`.
 
 **Testy na obě strany** (mobilitní testy M0–M4): `lib/programs/sides.ts` pozná test podle „L/P“ v protokolu, ukládá se jeden řádek na stranu (`test_results.side`), zobrazení v `components/programs/progress-view.tsx`.
 

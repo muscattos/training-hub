@@ -23,11 +23,11 @@ function Chips({ items, tone = "muted" }: { items: string[]; tone?: "primary" | 
 }
 
 /** Read-only exercise card: what, muscles, setup, steps, cues and errors. Empty sections are hidden. */
-export function ExerciseView({ exercise: e }: { exercise: ExerciseRow }) {
+export function ExerciseView({ exercise: e, hideTitle = false }: { exercise: ExerciseRow; /** In a sheet that already shows the name. */ hideTitle?: boolean }) {
   return (
     <article className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight break-words">{e.name}</h1>
+        {!hideTitle && <h1 className="text-2xl font-semibold tracking-tight break-words">{e.name}</h1>}
         <p className="text-muted-foreground text-sm">
           {[e.name_en, label(PATTERNS, e.pattern), label(LEVELS, e.level), e.unilateral ? "jednostranně" : null].filter(Boolean).join(" · ")}
         </p>

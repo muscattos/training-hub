@@ -97,10 +97,10 @@ export function ActivityExplorer({
               })}
             </div>
           )}
-          <StreamCharts t={t} series={visible} range={range} cursor={cursor} onHover={setHoverIdx} onRange={setRange} />
+          <StreamCharts t={t} series={visible} range={range} cursor={cursor} onHover={setHoverIdx} onRange={setRange} zoneBounds={zoneBounds} />
           <p className="text-muted-foreground text-xs">
-            Tažením v grafu vybereš úsek (ukáže se na mapě i s průměry), dvojklikem vrátíš celý trénink. Klik na trasu v mapě
-            ukáže dané místo v grafech, klik na kolo v tabulce vybere celé kolo.
+            Tažením v grafu vybereš úsek (ukáže se na mapě i s průměry), dvojklikem vrátíš celý trénink. Pod každým grafem můžeš
+            zadat pásmo (dvě hodnoty, u tepu i zóny): ukáže se jako zelený pruh, odchylky červeně a kolik času bylo mimo.
           </p>
         </>
       )}

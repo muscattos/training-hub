@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarPlus, Copy, Pencil, Play } from "lucide-react";
 import { duplicateSession } from "@/app/(owner)/(training)/sessions/actions";
-import { scheduleSession } from "@/app/(owner)/(training)/sessions/run-actions";
+import { runTemplateNow, scheduleSession } from "@/app/(owner)/(training)/sessions/run-actions";
 import { DeleteSessionButton } from "@/components/sessions/delete-button";
 import { SessionView } from "@/components/sessions/session-view";
 import { Button } from "@/components/ui/button";
@@ -26,18 +26,18 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[id]"
       <SessionView session={session} />
       {own && (
         <div className="bg-card flex flex-col gap-3 rounded-xl border p-3">
-          <Button asChild className="w-fit">
-            <Link href={`/sessions/${session.id}/run`}>
+          <form action={runTemplateNow.bind(null, session.id)}>
+            <Button type="submit" className="w-fit">
               <Play /> Odcvičit teď
-            </Link>
-          </Button>
+            </Button>
+          </form>
           <form action={scheduleSession.bind(null, session.id)} className="flex flex-wrap items-center gap-2">
             <Input type="date" name="date" required defaultValue={pragueToday()} className="w-auto" aria-label="Den v kalendáři" />
             <Button type="submit" variant="outline">
               <CalendarPlus /> Vložit do kalendáře
             </Button>
           </form>
-          <p className="text-muted-foreground text-xs">Do kalendáře se vloží kopie, kterou pak můžeš upravit jen pro ten den.</p>
+          <p className="text-muted-foreground text-xs">Do kalendáře se vloží kopie, kterou pak můžeš upravit jen pro ten den. „Odcvičit teď“ ji vloží na dnešek, aby se spárovala s aktivitou z hodinek.</p>
         </div>
       )}
       <div className="flex flex-wrap gap-2">

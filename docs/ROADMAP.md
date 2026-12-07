@@ -134,6 +134,15 @@ Návrh ze 4. 12. 2026: mobilita je už celá v programu (mikrobloky A/B/C, hlavn
 - [x] Odpočet výdrží v obou tréninkových režimech: „60s“, „2 min/strana“ → levá, 5 s přepnutí, pravá, zvuk, série se odškrtne sama
 - [x] Dnes → „Mobilita tento týden“: dny se strečinkem proti cíli 5 dní (pravidlo programu, R164)
 
+## Fáze 10c – Učesání tréninků, kalendáře a grafů
+Požadavek ze 7. 12. 2026: méně klikání, nic se neztratí, grafy pro trenéra.
+- [x] Klik na trénink v kalendáři otevře samotný trénink (`/calendar/<id>`): cviky nebo popis, „Odcvičit“, co bylo odcvičeno, spárovaná aktivita z hodinek; přesun, úprava a smazání jsou pod tlačítkem „Plánování“
+- [x] Průběžné ukládání při odcvičení: rozepsaná kila, opakování, RIR a poznámka se drží v prohlížeči (návrat po popisu cviku, zamknutý telefon), opravená série se uloží sama; popis cviku se otevře v panelu bez odchodu ze stránky; série programu se ukládají postupně (dvě rychlá odškrtnutí už nezaloží dva zápisy)
+- [x] Jednotky z tréninkového plánu v Trénink → Jednotky, každá jen jednou: odcvičit teď, vložit do kalendáře, uložit do mých a upravit
+- [x] Párování s hodinkami: „Odcvičit teď“ vloží jednotku do dnešního kalendáře, takže se aktivita z hodinek spáruje; detail aktivity ukazuje „Odcvičeno“ (série, kila, objem), i ve sdíleném pohledu
+- [x] Pásmo v grafech aktivity: dvě hodnoty (nebo tepové zóny Z1–Z5), zelený pruh, odchylky červeně, % času pod / v / nad pásmem pro celý trénink i vybraný úsek; funguje i pro trenéra (nic se neukládá do databáze)
+- [x] Grafické opravy: kroužek připravenosti (ořezaná záře, neviditelná dráha), hlavička kalendáře na mobilu, import programu sbalený
+
 ## Fáze 11 – Komunita
 - [ ] Zveřejnit cvik nebo jednotku, procházet veřejné, „Kopírovat do mých“ s počítadlem, oblíbené, řazení podle oblíbenosti
 - [ ] Nahlášení nevhodného obsahu

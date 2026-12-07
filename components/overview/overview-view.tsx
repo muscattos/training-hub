@@ -129,7 +129,10 @@ export function OverviewView({
               )}
             </>
           ) : (
-            <EmptyState title="Zatím bez dat">Zátěž se počítá z tepu, zatím tu žádná není.</EmptyState>
+            <EmptyState title="Zatím bez dat">
+              Zátěž (hrTSS) se počítá z tepu a potřebuje v Profilu vyplněný tep na prahu (LTHR), klidový a maximální tep. Bez nich se
+              ukáže jen TRIMP v detailu tréninku.
+            </EmptyState>
           )}
         </CardContent>
       </Card>
