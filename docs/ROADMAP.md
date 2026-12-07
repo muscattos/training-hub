@@ -2,6 +2,8 @@
 
 Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej `[x]`.
 
+> **Stav k 7. 12. 2026:** na `main` je 45 PR (#1–#45), poslední #45. Body níže jsou ověřené proti kódu (soubory, routy, testy), ne podle čísla fáze. Otevřené body a priority jsou v sekci [Backlog](#backlog-priority).
+
 ## Fáze 0 – Základ (1 večer)
 - [x] Next.js + TS + Tailwind + shadcn/ui, GitHub repozitář
 - [x] Supabase projekt, první migrace (tabulky z ARCHITECTURE.md), RLS
@@ -35,6 +37,9 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] Tlačítko „Synchronizovat teď“ + `sync_log`
 - [x] Plánovaný sync každou hodinu přes GitHub Actions (`CRON_SECRET` v GitHubu i Vercelu)
 - [x] Backfill historie: Nastavení → „Stáhnout historii od…“ (API filtruje podle `startDate`, 10 aktivit na kliknutí)
+- [x] Srozumitelná chyba a opakování při HTTP 500 od Garminu (#42)
+- [x] Vlastní klíč jde vložit i když je klíč ve Vercel env, hláška místo pádu na náhledu (#43)
+- [x] Všechna volání Garminu přes relay `/api/cron/garmin-relay` v `iad1`, protože Garmin z `dub1` vrací HTTP 500 (#44, `lib/garmin/relay.ts`); sync funguje od 6. 12. 2026
 - **Hotovo, když:** trénink se po synchronizaci hodinek s telefonem do hodiny sám objeví v dashboardu.
 
 ## Fáze 4 – Kalendář a plán
@@ -93,7 +98,7 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 - [x] Progrese cviku (e1RM, objem) a plnění plánu za týden
 - [x] Testy (zápis výsledku, graf proti C1–C4) a stav bran G0–G3
 - [x] Sdílený pohled pro strýce: program, plnění a testy (jen čtení)
-- **Hotovo, když:** `program-template.xlsx` se naimportuje bez chyb, rozbitý soubor ukáže chyby s listem a řádkem, na telefonu jde odcvičit celá jednotka bez horizontálního scrollu a PDF obsahuje všechny týdny a celou knihovnu.
+- **Hotovo, když:** `program-template.xlsx` se naimportuje bez chyb, rozbitý soubor ukáže chyby s listem a řádkem, na telefonu jde odcvičit celá jednotka bez horizontálního scrollu a online dokument programu obsahuje všechny týdny a celou knihovnu.
 
 ## Fáze 9 – Knihovna cviků a editor jednotek
 Plán z 3. 12. 2026: cviky a jednotky jsou od začátku víceuživatelské (vlastník + viditelnost), aby je fáze 10 nemusela předělávat.
@@ -146,3 +151,12 @@ Požadavek ze 7. 12. 2026: méně klikání, nic se neztratí, grafy pro trenér
 ## Fáze 11 – Komunita
 - [ ] Zveřejnit cvik nebo jednotku, procházet veřejné, „Kopírovat do mých“ s počítadlem, oblíbené, řazení podle oblíbenosti
 - [ ] Nahlášení nevhodného obsahu
+
+## Backlog (priority)
+Seřazeno podle přínosu pro přípravu na výběr (stav 7. 12. 2026). Karate se už neřeší.
+1. **Týdenní e-mailový souhrn** (Fáze 6): nejdřív s Jakubem rozepsat obsah, pak vybrat odesílání (nová závislost a možná tabulka, obojí se schvaluje předem).
+2. **Silový plán** a 3. **strečink/mobilita v plánu**: rozsah upřesní Jakub. Část už pokrývají Programy (Fáze 8) a Mobilita z Projektu 102 (Fáze 10b).
+4. **Účet pro trenéra: úpravy plánu** (Fáze 6): dnes trenér jen čte a komentuje přes `/s/<token>`.
+5. **Export týdenního reportu (PDF)** (Fáze 6): možná ho nahradí e-mailový souhrn.
+6. **Portfolio, až bude aplikace hotová:** CI na PR (testy, typy, lint, build; dnes je v `.github/workflows` jen hodinový Garmin sync) a rozšířené `README.md`.
+7. Menší: `programs.id` unikátní jen v rámci uživatele (Fáze 10), volitelný import free-exercise-db (9a), Garmin Starter program (10), Komunita (Fáze 11).

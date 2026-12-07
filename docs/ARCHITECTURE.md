@@ -6,7 +6,7 @@
 | Framework | **Next.js (App Router) + TypeScript** | Jeden jazyk na frontend i backend, snadné nasazení na Vercel |
 | UI | **Tailwind CSS + shadcn/ui** | Rychlý a konzistentní vzhled, dobré na mobilu |
 | DB + auth + soubory | **Supabase** (Postgres, Auth, Storage, RLS) | Hostovaná databáze se správou přímo v prohlížeči a přihlášením zdarma |
-| Hosting + cron | **Vercel** (Hobby) + Vercel Cron | Nasazení z GitHubu, automatická synchronizace s Garminem |
+| Hosting + cron | **Vercel** (Hobby) + **GitHub Actions** (hodinový sync) | Nasazení z GitHubu; Vercel Hobby Cron běží jen 1× denně, proto hodinový sync spouští GitHub Actions |
 | FIT parsing | **@garmin/fitsdk** (oficiální Garmin FIT SDK pro JS) | Oficiální dekodér, umí i developer fields |
 | Grafy | **uPlot** pro dlouhé časové řady, **Recharts** pro přehledové grafy | uPlot zvládne desetitisíce bodů plynule |
 | Mapa | **MapLibre GL** nebo **Leaflet** + OpenStreetMap dlaždice | Zdarma, bez API klíče. Mapy.cz API je volitelně možné nasadit později |
@@ -125,7 +125,7 @@ Navigace má 5 sekcí (Dnes, Kalendář, Trénink, Výkon, Profil), definovanýc
 
 ## Limity free tieru (ověřeno 2026-11-30)
 - **Vercel Hobby Cron** běží nejvýš 1× denně. Hodinový Garmin sync proto spouští GitHub Actions (`.github/workflows/garmin-sync.yml`, v :17 každou hodinu), které zavolá `POST /api/cron/garmin-sync` s `Authorization: Bearer <CRON_SECRET>`. Pro veřejný repozitář je to zdarma. GitHub naplánované workflow vypne po 60 dnech bez commitu, pak stačí v záložce Actions kliknout „Enable workflow“.
-- **Region funkcí:** `vercel.json` drží funkce v `dub1` (Dublin), hned vedle Supabase (`eu-west-1`, Irsko). Výchozí `iad1` (USA) by každý dotaz do databáze posílal přes Atlantik. Na Hobby jde jeden region, změna je zdarma.
+- **Region funkcí:** `vercel.json` drží funkce v `dub1` (Dublin), hned vedle Supabase (`eu-west-1`, Irsko). Výchozí `iad1` (USA) by každý dotaz do databáze posílal přes Atlantik. Na Hobby jde jeden region, změna je zdarma. **Výjimka:** `app/api/cron/garmin-relay/route.ts` je v `vercel.json` připnutý na `iad1` (viz Garmin relay níže).
 - **Odezva navigace:** každá stránka má `loading.tsx` se skeletonem (`components/layout/page-skeleton.tsx`). Next.js pak dynamické stránky přednačte až po tuto hranici a klik reaguje hned. Nezávislé dotazy na stránce se spouští naráz přes `Promise.all`, ne jeden po druhém.
 - **Vercel Functions** přijmou max. ~4,5 MB v těle požadavku. FIT soubory se proto nahrávají z prohlížeče přímo do Supabase Storage (podepsaná upload URL) a server je pak jen zpracuje.
 - **Supabase Free**: 500 MB databáze, 1 GB Storage, projekt se po týdnu nečinnosti uspí. Odhad 0,3–0,5 MB souborů na hodinový běh, ověří se na reálném FIT ve fázi 1.
@@ -137,6 +137,7 @@ Navigace má 5 sekcí (Dnes, Kalendář, Trénink, Výkon, Profil), definovanýc
 - FIT: `GET /download-service/files/activity/{activityId}` vrací ZIP s FIT souborem. Rozbalí ho vlastní malá čtečka `lib/zip` (Node `zlib`, bez nové závislosti).
 - Hlavičky podle oficiálního klienta Garminu (github.com/garmin/connect-personal-api-python): token `Accept: */*` a odpověď je holý JWT text; datová volání `Authorization: Bearer <JWT>` a `Accept: application/json`, stažení FIT `Accept: application/zip, application/x-zip-compressed, application/octet-stream`. Jiný `Accept` u tokenu vrací HTTP 406. Rate limity a hloubka historie nejsou zdokumentované.
 - **Sync** (`lib/garmin/sync.ts`): od posledního startu v DB mínus 3 dny (první běh 30 dní) vylistuje aktivity, přeskočí známá `garmin_activity_id`, stáhne FIT a importuje stejnou cestou jako ruční upload. Max. 10 importů na běh, aby se vešel do Vercel funkce (`maxDuration = 60`); další běh pokračuje. Běh se zapisuje do `sync_log`, souběžný běh se odmítne (zámek vyprší po 10 min). Spouští se tlačítkem v Nastavení (jako přihlášený majitel, RLS) a každou hodinu z GitHub Actions. Backfill používá stejný běh s pevným `startDate` (formulář v Nastavení); známá `garmin_activity_id` se přeskakují, takže opakované kliknutí pokračuje tam, kde skončilo. Cron route nemá session, proto používá tajný klíč Supabase (`service_role`, obchází RLS); jedinou bránou je `CRON_SECRET` (min. 16 znaků, porovnání v konstantním čase).
+- **Garmin relay** (`lib/garmin/relay.ts`, #44, ověřeno 4.–6. 12. 2026): token endpoint Garminu vrací z `dub1` HTTP 500 s prázdným tělem, i pro platný klíč, který odjinud funguje. V produkci proto všechna volání Garminu (`garminFetch`) jdou přes `POST /api/cron/garmin-relay`, funkci připnutou na `iad1`, autorizovanou `CRON_SECRET`. Relay pustí jen URL na Garmin, jen GET/POST a jen hlavičky `Authorization` a `Accept` (žádná otevřená proxy). Mimo produkci, v `iad1` nebo s `GARMIN_RELAY=off` se volá přímo; když relay neodpoví se značkou `x-garmin-relay`, klient zkusí volat přímo. Zbytek aplikace zůstává v `dub1` u databáze.
 - Dokumentace: https://developer.garmin.com/gc-developer-program/personal/personal-api
 
 ## Struktura repozitáře
