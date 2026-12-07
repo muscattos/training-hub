@@ -16,7 +16,6 @@ function summary(p: TodayPlan): string {
 
 function PlanRow({ plan }: { plan: TodayPlan }) {
   const action = planAction(plan);
-  const done = plan.status === "done";
   return (
     <li className="flex items-center gap-3 py-2.5">
       <span className="size-2.5 shrink-0 rounded-full" style={{ background: categoryColor(plan.sport) }} />
@@ -25,14 +24,20 @@ function PlanRow({ plan }: { plan: TodayPlan }) {
           {STATUS_ICON[plan.status]}
           {plan.title}
         </span>
-        {(summary(plan) || plan.description) && (
-          <span className="text-muted-foreground truncate text-xs">{summary(plan) || plan.description}</span>
+        {plan.workout === "started" ? (
+          <span className="text-xs font-medium text-amber-600 dark:text-amber-400">Rozcvičeno, série jsou uložené</span>
+        ) : plan.workout === "finished" ? (
+          <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Odcvičeno</span>
+        ) : (
+          (summary(plan) || plan.description) && (
+            <span className="text-muted-foreground truncate text-xs">{summary(plan) || plan.description}</span>
+          )
         )}
       </div>
-      <Button asChild size="sm" variant={action.workout && !done ? "default" : "outline"}>
+      <Button asChild size="sm" variant={action.workout ? "default" : "outline"}>
         <Link href={action.href}>
           {action.workout ? <Play /> : <CalendarDays />}
-          {done && action.workout ? "Znovu" : action.label}
+          {action.label}
         </Link>
       </Button>
     </li>

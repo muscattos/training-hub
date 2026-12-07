@@ -94,9 +94,12 @@ export function previousWeekStart(today: string): string {
   return addDays(weekStart(today), -7);
 }
 
-const RUN = new Set(["running", "trail_running"]);
+export const RUN = new Set(["running", "trail_running"]);
 
-function totalsFor(items: { a: WeeklyActivity; cat: string }[]): Totals {
+/** Totals of a set of activities (each with its category); shared with the "Tento týden" card on Dnes. */
+export function totalsFor(
+  items: { a: Pick<WeeklyActivity, "elapsed_s" | "ascent_m" | "distance_m" | "load_kg">; cat: string }[],
+): Totals {
   const t: Totals = { workouts: items.length, seconds: 0, runKm: 0, ruckKm: 0, ruckKgKm: 0, ascentM: 0 };
   for (const { a, cat } of items) {
     t.seconds += a.elapsed_s ?? 0;

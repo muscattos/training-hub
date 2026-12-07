@@ -15,7 +15,7 @@ Sdílecí odkaz jde kdykoli zrušit a vygenerovat nový.
 ## 2. Obrazovky
 
 ### 2.0 Dnes (`/`, jen owner)
-Ranní obrazovka: připravenost z check-inu (nebo tlačítko „Vyplnit“), plán na dnes ze všech zdrojů (běh od trenéra, jednotka programu, vlastní jednotka) s tlačítkem „Odcvičit“, náhled zítřka, nové komentáře trenéra za 7 dní, poslední tréninky a nahrání FIT.
+Ranní obrazovka: připravenost z check-inu (nebo tlačítko „Vyplnit“), plán na dnes ze všech zdrojů (běh od trenéra, jednotka programu, vlastní jednotka) s tlačítkem „Odcvičit“ (rozcvičená jednotka „Pokračovat“, dokončená „Zobrazit“ a počítá se jako splněná i bez hodinek), náhled zítřka, „Tento týden“ (Po–Ne s tečkami plánů podle stavu a tréninky navíc, splněno z plánu, km běhu proti plánu, rucking km a kg·km, čas; klepnutí na den otevře kalendář), nové komentáře trenéra za 7 dní, poslední tréninky a nahrání FIT.
 
 ### 2.0b Výkon → Síla a Zdraví (`/performance/strength`, `/performance/health`, sdíleně `/s/<token>/strength|health`)
 - **Síla:** tréninky, série a tonáž za 28 dní, tonáž po týdnech (12 týdnů) a seznam všech odcvičených cviků (z programu i vlastních jednotek) s posledním odhadem 1RM a změnou za 4 týdny; klepnutí otevře graf cviku.

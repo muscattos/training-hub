@@ -149,6 +149,11 @@ Požadavek ze 7. 12. 2026: méně klikání, nic se neztratí, grafy pro trenér
 - [x] Pásmo v grafech aktivity: dvě hodnoty (nebo tepové zóny Z1–Z5), zelený pruh, odchylky červeně, % času pod / v / nad pásmem pro celý trénink i vybraný úsek; funguje i pro trenéra (nic se neukládá do databáze)
 - [x] Grafické opravy: kroužek připravenosti (ořezaná záře, neviditelná dráha), hlavička kalendáře na mobilu, import programu sbalený
 
+## Fáze 10d – Lepší stránka Dnes
+Požadavek ze 7. 12. 2026 (po offline ukládání #50–#53).
+- [x] Plán na dnes ukazuje stav odcvičení: rozcvičená jednotka má „Pokračovat“, dokončená „Zobrazit“ a počítá se jako splněná i bez záznamu z hodinek
+- [x] Karta „Tento týden“: Po–Ne s tečkami plánů podle stavu (splněno, částečně, vynecháno, rozcvičeno) a tréninky navíc, klepnutí na den otevře kalendář; splněno z plánu, běh km proti plánu, rucking km a kg·km, čas tréninku
+
 ## Fáze 11 – Komunita
 - [ ] Zveřejnit cvik nebo jednotku, procházet veřejné, „Kopírovat do mých“ s počítadlem, oblíbené, řazení podle oblíbenosti
 - [ ] Nahlášení nevhodného obsahu
