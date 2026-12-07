@@ -44,7 +44,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         .limit(5),
       supabase.from("activities").select("id", { count: "exact", head: true }),
       supabase.from("activity_metrics").select("activity_id", { count: "exact", head: true }),
-      supabase.from("share_links").select("token, created_at, revoked_at, privacy_zone_m").order("created_at", { ascending: false }),
+      // "*": can_edit_plan exists only after migration 20261207000000
+      supabase.from("share_links").select("*").order("created_at", { ascending: false }),
       isOwner
         ? supabase.from("invites").select("code, note, uses, max_uses, expires_at, created_at").order("created_at", { ascending: false }).limit(20)
         : Promise.resolve({ data: null }),

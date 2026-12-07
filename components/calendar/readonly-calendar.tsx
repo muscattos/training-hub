@@ -80,7 +80,7 @@ export function ReadonlyCalendar({
   );
 }
 
-function PlanView({ plan, activityBase, onClose }: { plan: CalendarPlan | null; activityBase: string; onClose: () => void }) {
+export function PlanView({ plan, activityBase, onClose }: { plan: CalendarPlan | null; activityBase: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;

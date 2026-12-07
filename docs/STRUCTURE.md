@@ -40,7 +40,7 @@ Složky v závorkách jsou *route groups* Next.js: v URL se neobjeví, jen tří
 
 **Kdo co vidí:** každý uživatel jen svoje data (RLS). Kód s tajným klíčem (sdílený pohled, Garmin cron) jde vždy přes `scopeToUser` v `lib/supabase/scoped.ts`.
 
-**Sdílený pohled pro trenéra** (`/s/<token>`, jen čtení) je v `app/s/[token]/` a používá stejné komponenty.
+**Sdílený pohled pro trenéra** (`/s/<token>`, jen čtení) je v `app/s/[token]/` a používá stejné komponenty. Odkaz s právem úprav plánu (`share_links.can_edit_plan`, zapíná se v Profilu) dostane v kalendáři `components/calendar/coach-calendar.tsx` se server actions `app/s/[token]/calendar/actions.ts`; zápisy plánu sdílí s vlastníkem `lib/plan/mutations.ts`, co trenér smí měnit, říká `lib/share/plan-edit.ts`.
 Jeho navigace je `sharedSections()` v `lib/navigation.ts`: Přehled (s podzáložkami Síla a Zdraví, bez váhy), Kalendář, Program.
 
 ## Pravidla, ať to zůstane přehledné

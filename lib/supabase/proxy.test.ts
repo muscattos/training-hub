@@ -15,6 +15,9 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/apple-icon")).toBe(true);
     expect(isPublicPath("/sw.js")).toBe(true);
   });
+  it("allows the plan import template (static, for the coach's link too)", () => {
+    expect(isPublicPath("/api/plan/template")).toBe(true);
+  });
   it("protects owner pages", () => {
     expect(isPublicPath("/")).toBe(false);
     expect(isPublicPath("/settings")).toBe(false);

@@ -64,7 +64,7 @@ Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej 
 - [x] Ranní check-in: posuvníky, nálada smajlíky, mapa bolesti na postavě, skóre připravenosti se semaforem, 7denní trend a upozornění, tečka v kalendáři
 - [x] Týdenní souhrn e-mailem každé pondělí (týden v číslech, plán vs. realita, zátěž, síla, připravenost a mobilita, komentáře trenéra, příští týden), HTML v barvách tmavého tématu, Resend, náhled v Profilu; zatím jen vlastníkovi (`WEEKLY_SUMMARY_USER_ID`)
 - [ ] Týdenní souhrn i pro trenéra (adresu si nastaví na své trenérské stránce)
-- [ ] Účet pro trenéra: úpravy plánu
+- [x] Trenér upravuje plán: odkaz s právem úprav (Profil → Sdílení), v kalendáři přidá, upraví, přesune a smaže běhy a importuje Excel; program a vlastní jednotky jen čte (migrace `20261207000000_share_link_plan_edit.sql`)
 - [x] ~~Export týdenního reportu (PDF), propojení s KNOWLEDGE~~ nedělá se, nahradil ho týdenní souhrn e-mailem
 - [x] ~~Moduly pro silový trénink a karate~~ Silový trénink pokrývají fáze 8 a 9 (programy, jednotky, Výkon → Síla); karate Jakub od 4. 12. 2026 netrénuje, cílem je výběr do armády
 
@@ -165,7 +165,7 @@ Seřazeno podle přínosu pro přípravu na výběr (stav 7. 12. 2026). Karate s
 - ~~CI na PR~~ hotovo (#47).
 
 Zbývá:
-1. **Účet pro trenéra: úpravy plánu** (Fáze 6): dnes trenér jen čte a komentuje přes `/s/<token>`.
+1. ~~Účet pro trenéra: úpravy plánu~~ hotovo 7. 12. 2026 jako odkaz s právem úprav (bez vlastního účtu).
 2. Menší: volitelný import free-exercise-db (9a), Garmin Starter program (10), Komunita (Fáze 11).
 
 Odloženo (rozhodnutí Jakuba 7. 12. 2026):
