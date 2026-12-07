@@ -24,6 +24,8 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 
 **Jednotky z plánu**: `lib/sessions/from-program.ts` (jedna jednotka na název, převod řádků programu) a `lib/sessions/program-db.ts`, stránka `/sessions/program/<program>/<session>`.
 
+**Bez signálu a chyby**: service worker (`lib/pwa/service-worker.ts`, servírovaný z `app/sw.js/route.ts`, registruje `components/pwa/register-sw.tsx`) nic necachuje, jen když se stránka nenačte, ukáže českou obrazovku „Jsi bez připojení“ a sám ji po návratu signálu znovu načte. Chyby stránek ukazují `app/(owner)/error.tsx`, `app/s/[token]/error.tsx`, `app/global-error.tsx` (společné `components/layout/error-view.tsx`), neznámá adresa `app/not-found.tsx`. Tlačítka obyčejných server-action formulářů: `components/ui/submit-button.tsx`.
+
 **Pásmo v grafech**: `lib/analytics/band.ts` (čas pod / v / nad, zóny) a `components/charts/band-control.tsx` pod každým grafem v `stream-charts.tsx`.
 
 **Testy na obě strany** (mobilitní testy M0–M4): `lib/programs/sides.ts` pozná test podle „L/P“ v protokolu, ukládá se jeden řádek na stranu (`test_results.side`), zobrazení v `components/programs/progress-view.tsx`.
