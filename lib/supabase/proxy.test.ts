@@ -13,6 +13,7 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/manifest.webmanifest")).toBe(true);
     expect(isPublicPath("/icon/192")).toBe(true);
     expect(isPublicPath("/apple-icon")).toBe(true);
+    expect(isPublicPath("/sw.js")).toBe(true);
   });
   it("protects owner pages", () => {
     expect(isPublicPath("/")).toBe(false);
