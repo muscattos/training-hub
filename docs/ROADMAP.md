@@ -155,9 +155,12 @@ Požadavek ze 7. 12. 2026: méně klikání, nic se neztratí, grafy pro trenér
 
 ## Backlog (priority)
 Seřazeno podle přínosu pro přípravu na výběr (stav 7. 12. 2026). Karate se už neřeší.
-1. ~~Týdenní e-mailový souhrn~~ hotovo 7. 12. 2026 (Resend přes `fetch`, bez nové závislosti a beze změny schématu). Další krok: posílat i trenérovi.
-2. **Silový plán** a 3. **strečink/mobilita v plánu**: rozsah upřesní Jakub. Část už pokrývají Programy (Fáze 8) a Mobilita z Projektu 102 (Fáze 10b).
-4. **Účet pro trenéra: úpravy plánu** (Fáze 6): dnes trenér jen čte a komentuje přes `/s/<token>`.
-5. **Export týdenního reportu (PDF)** (Fáze 6): možná ho nahradí e-mailový souhrn.
-6. **Portfolio, až bude aplikace hotová:** CI na PR (testy, typy, lint, build; dnes je v `.github/workflows` jen hodinový Garmin sync) a rozšířené `README.md`.
-7. Menší: `programs.id` unikátní jen v rámci uživatele (Fáze 10), volitelný import free-exercise-db (9a), Garmin Starter program (10), Komunita (Fáze 11).
+- ~~Týdenní e-mailový souhrn~~ hotovo 7. 12. 2026 (#48), chodí Jakubovi každé pondělí. Souhrn pro trenéra si Jakub dodělá později sám, zatím se neřeší.
+- ~~Silový plán, strečink a mobilita v plánu~~ nejsou potřeba jako samostatné moduly: síla, mobilita i flexibilita jsou součástí Projektu 102 (jednotky `strength`, `mobility`, `mobility-micro`, bloky `mobility` a `cooldown`), který aplikace vede ve Fázích 8 a 10b.
+- ~~CI na PR~~ hotovo (#47).
+
+Zbývá:
+1. **Účet pro trenéra: úpravy plánu** (Fáze 6): dnes trenér jen čte a komentuje přes `/s/<token>`.
+2. **Export týdenního reportu (PDF)** (Fáze 6): nejspíš ho nahradil e-mailový souhrn.
+3. **Portfolio, až bude aplikace hotová:** rozšířené `README.md` (screenshoty, architektura, co aplikace umí).
+4. Menší: `programs.id` unikátní jen v rámci uživatele (Fáze 10), volitelný import free-exercise-db (9a), Garmin Starter program (10), Komunita (Fáze 11).
