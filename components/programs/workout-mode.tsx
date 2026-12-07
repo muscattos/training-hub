@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowLeftRight, Check, ChevronLeft, Hourglass, Info, ShieldAlert } from "lucide-react";
 import { finishWorkout, logSet, unlogSet } from "@/app/(owner)/(training)/programs/[id]/session/[sid]/actions";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ import { holdSteps, parseHold, perSide, stepsTotal } from "@/lib/workout/hold";
 import { useRestTimer } from "@/components/workout/use-rest-timer";
 import { useWakeLock } from "@/components/workout/use-wake-lock";
 import { useWorkoutDraft } from "@/components/workout/use-workout-draft";
+import { SaveStatus } from "@/components/workout/save-status";
+import { useSaveQueue } from "@/components/workout/use-save-queue";
 import { WorkoutProgress } from "@/components/workout/workout-progress";
 import type { SessionView } from "@/lib/programs/session-db";
 import { KIND_LABELS } from "@/lib/programs/summary";
@@ -75,7 +77,8 @@ export function WorkoutMode({ view }: { view: SessionView }) {
   const [signals, setSignals] = useState<string[]>([]);
   const [finishOpen, setFinishOpen] = useState(false);
   const [note, setNote] = useState("");
-  const [pending, startTransition] = useTransition();
+  const saves = useSaveQueue();
+  const pending = saves.pending > 0;
   const logIdRef = useRef(logId);
   useEffect(() => {
     logIdRef.current = logId;
@@ -92,11 +95,12 @@ export function WorkoutMode({ view }: { view: SessionView }) {
   const actualId = useCallback((it: WorkoutItem) => swaps[it.item_order] ?? it.exercise_id, [swaps]);
 
   // Saves run one after another: two quick ticks before the first answer must not create two workout logs
-  // (the second set would then end up in a log the page never loads again).
-  const queue = useRef<Promise<void>>(Promise.resolve());
+  // (the second set would then end up in a log the page never loads again). Without signal they wait and retry.
+  const { enqueue } = saves;
   const saveSet = useCallback(
     (it: WorkoutItem, setNo: number, s: SetState) => {
-      const run = queue.current.then(async () => {
+      const untick = () => setSets((prev) => ({ ...prev, [key(it.item_order, setNo)]: { ...prev[key(it.item_order, setNo)], done: false } }));
+      void enqueue(async () => {
         const res = await logSet({
           programId: view.programId,
           versionId: view.versionId,
@@ -117,13 +121,14 @@ export function WorkoutMode({ view }: { view: SessionView }) {
           setError(null);
         } else {
           setError(`Sérii se nepodařilo uložit: ${res.error}`);
-          setSets((prev) => ({ ...prev, [key(it.item_order, setNo)]: { ...prev[key(it.item_order, setNo)], done: false } }));
+          untick();
         }
+      }, (e) => {
+        setError(`Sérii se nepodařilo uložit: ${e}`);
+        untick();
       });
-      queue.current = run.catch(() => {});
-      startTransition(() => run);
     },
-    [swaps, view.programId, view.versionId, view.session.session_id],
+    [enqueue, swaps, view.programId, view.versionId, view.session.session_id],
   );
 
   /** Runs the countdown for the next unchecked set of a timed line; the set is checked when it ends. */
@@ -150,11 +155,14 @@ export function WorkoutMode({ view }: { view: SessionView }) {
       if (restS > 0) timer.start(restS, view.exercises[actualId(it)]?.name_cs ?? it.exercise_id);
     } else {
       setSets((prev) => ({ ...prev, [k]: { ...s, done: false } }));
-      if (logIdRef.current)
-        startTransition(async () => {
-          const res = await unlogSet(logIdRef.current!, it.item_order, setNo);
+      void enqueue(
+        async () => {
+          if (!logIdRef.current) return;
+          const res = await unlogSet(logIdRef.current, it.item_order, setNo);
           if (!res.ok) setError(`Nepodařilo se odškrtnout: ${res.error}`);
-        });
+        },
+        (e) => setError(`Nepodařilo se odškrtnout: ${e}`),
+      );
     }
   }
 
@@ -188,7 +196,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
   }
 
   function finish(stop: boolean) {
-    const run = queue.current.then(async () => {
+    void enqueue(async () => {
       const res = await finishWorkout({
         programId: view.programId,
         versionId: view.versionId,
@@ -203,9 +211,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
       setKneeOpen(false);
       setFinishOpen(false);
       setFinished(stop ? "Zastaveno kvůli varovným signálům kolene." : "Jednotka je zapsaná.");
-    });
-    queue.current = run.catch(() => {});
-    startTransition(() => run);
+    }, (e) => setError(`Uložení selhalo: ${e}`));
   }
 
   const s = view.session;
@@ -256,6 +262,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
         </WorkoutProgress>
       )}
 
+      <SaveStatus pending={saves.pending} waiting={saves.waiting} />
       {error && <p className="text-destructive text-sm">{error}</p>}
 
       {blocks.map((b, bi) => (
