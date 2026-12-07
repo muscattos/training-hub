@@ -9,5 +9,5 @@ export default async function RunPlannedPage({ params }: PageProps<"/sessions/pl
   if (!/^[0-9a-f-]{36}$/i.test(pid)) notFound();
   const ctx = await loadPlannedRun(await createClient(), pid);
   if (!ctx) notFound();
-  return <SessionRun ctx={ctx} backHref={`/sessions/planned/${pid}`} />;
+  return <SessionRun ctx={ctx} backHref={`/calendar/${pid}`} />;
 }

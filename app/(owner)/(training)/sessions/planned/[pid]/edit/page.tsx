@@ -16,7 +16,7 @@ export default async function EditPlannedPage({ params }: PageProps<"/sessions/p
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-      <Link href={`/sessions/planned/${p.id}`} className="text-muted-foreground text-sm">
+      <Link href={`/calendar/${p.id}`} className="text-muted-foreground text-sm">
         ← Zpět
       </Link>
       <div>

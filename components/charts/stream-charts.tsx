@@ -6,6 +6,8 @@ import "uplot/dist/uPlot.min.css";
 import { useThemeVersion } from "@/lib/use-theme-version";
 import type { ChartSeries } from "@/lib/activities/chart-series";
 import type { TimeRange } from "@/components/activity/explorer-context";
+import { outsideBand, type Band } from "@/lib/analytics/band";
+import { useBandControl } from "./band-control";
 
 const SYNC_KEY = "activity-streams";
 const HEIGHT = 140;
@@ -29,13 +31,14 @@ function formatValue(v: number | null | undefined, format: ChartSeries["format"]
 type ChartProps = {
   t: number[];
   series: ChartSeries;
+  band: Band | null;
   range: TimeRange;
   cursor: { idx: number; n: number } | null;
   onHover: (idx: number | null) => void;
   onRange: (r: TimeRange) => void;
 };
 
-function Chart({ t, series, range, cursor, onHover, onRange }: ChartProps) {
+function Chart({ t, series, band, range, cursor, onHover, onRange }: ChartProps) {
   const el = useRef<HTMLDivElement>(null);
   const plotRef = useRef<uPlot | null>(null);
   const theme = useThemeVersion();
@@ -63,7 +66,19 @@ function Chart({ t, series, range, cursor, onHover, onRange }: ChartProps) {
         x: { time: false },
         y: {
           ...(series.invert ? { dir: -1 as const } : {}),
-          ...(series.range ? { range: series.range } : {}),
+          ...(series.range
+            ? { range: band ? ([Math.min(series.range[0], band.lo - 5), Math.max(series.range[1], band.hi + 5)] as [number, number]) : series.range }
+            : band
+              ? {
+                  // keep both band lines in view even when the data never reaches them
+                  range: (_u: uPlot, min: number, max: number): [number, number] => {
+                    const lo = Math.min(min, band.lo);
+                    const hi = Math.max(max, band.hi);
+                    const pad = (hi - lo) * 0.06 || 1;
+                    return [lo - pad, hi + pad];
+                  },
+                }
+              : {}),
         },
       },
       axes: [
@@ -93,8 +108,46 @@ function Chart({ t, series, range, cursor, onHover, onRange }: ChartProps) {
           spanGaps: false,
           value: (_u, v) => formatValue(v, series.format),
         },
+        ...(band
+          ? [
+              {
+                label: "Mimo pásmo",
+                stroke: "#ef4444",
+                width: 2,
+                spanGaps: false,
+                points: { show: false },
+                value: (_u: uPlot, v: number | null) => formatValue(v, series.format),
+              },
+            ]
+          : []),
       ],
       hooks: {
+        // the band is painted under the lines: a light stripe with dashed edges
+        drawAxes: [
+          (u) => {
+            if (!band) return;
+            const { ctx } = u;
+            const { left, width, top, height } = u.bbox;
+            const y1 = u.valToPos(band.hi, "y", true);
+            const y2 = u.valToPos(band.lo, "y", true);
+            const yTop = Math.max(top, Math.min(y1, y2));
+            const yBottom = Math.min(top + height, Math.max(y1, y2));
+            ctx.save();
+            ctx.fillStyle = "rgba(34,197,94,0.12)";
+            if (yBottom > yTop) ctx.fillRect(left, yTop, width, yBottom - yTop);
+            ctx.strokeStyle = "rgba(34,197,94,0.9)";
+            ctx.lineWidth = 1.5 * devicePixelRatio;
+            ctx.setLineDash([6 * devicePixelRatio, 4 * devicePixelRatio]);
+            for (const y of [y1, y2]) {
+              if (y < top || y > top + height) continue;
+              ctx.beginPath();
+              ctx.moveTo(left, y);
+              ctx.lineTo(left + width, y);
+              ctx.stroke();
+            }
+            ctx.restore();
+          },
+        ],
         ready: [
           () => {
             ready = true;
@@ -111,7 +164,8 @@ function Chart({ t, series, range, cursor, onHover, onRange }: ChartProps) {
       },
     };
 
-    const plot = new uPlot(opts, [t, series.values as (number | null)[]] as uPlot.AlignedData, container);
+    const data = [t, series.values, ...(band ? [outsideBand(series.values, band)] : [])] as uPlot.AlignedData;
+    const plot = new uPlot(opts, data, container);
     plotRef.current = plot;
     const r = latest.current.range;
     if (r) plot.setScale("x", { min: r[0], max: r[1] });
@@ -122,7 +176,7 @@ function Chart({ t, series, range, cursor, onHover, onRange }: ChartProps) {
       plot.destroy();
       plotRef.current = null;
     };
-  }, [t, series, theme]);
+  }, [t, series, band, theme]);
 
   // follow the shared selection (lap click, another chart, reset)
   useEffect(() => {
@@ -155,6 +209,7 @@ export function StreamCharts({
   cursor,
   onHover,
   onRange,
+  zoneBounds = null,
 }: {
   t: number[];
   series: ChartSeries[];
@@ -162,13 +217,35 @@ export function StreamCharts({
   cursor: { idx: number; n: number } | null;
   onHover: (idx: number | null) => void;
   onRange: (r: TimeRange) => void;
+  /** Heart-rate zone lower bounds [Z1..Z5], for the zone shortcuts of the heart-rate band. */
+  zoneBounds?: number[] | null;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {series.map((s, i) => (
-        // only the first chart answers map clicks; uPlot sync moves the others
-        <Chart key={s.key} t={t} series={s} range={range} cursor={i === 0 ? cursor : null} onHover={onHover} onRange={onRange} />
+        <ChartWithBand
+          key={s.key}
+          t={t}
+          series={s}
+          range={range}
+          // only the first chart answers map clicks; uPlot sync moves the others
+          cursor={i === 0 ? cursor : null}
+          onHover={onHover}
+          onRange={onRange}
+          zoneBounds={s.key === "hr" ? zoneBounds : null}
+        />
       ))}
+    </div>
+  );
+}
+
+function ChartWithBand(props: Omit<ChartProps, "band"> & { zoneBounds: number[] | null }) {
+  const { series, zoneBounds, ...rest } = props;
+  const { band, control } = useBandControl(series, rest.t, rest.range, zoneBounds);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Chart {...rest} series={series} band={band} />
+      {control}
     </div>
   );
 }

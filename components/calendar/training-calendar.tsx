@@ -44,7 +44,8 @@ export function TrainingCalendar({ initialDate }: { initialDate?: string }) {
     info.jsEvent.preventDefault();
     const props = info.event.extendedProps as CalendarEvent["extendedProps"];
     if (props.kind === "activity") router.push(`/activity/${props.activityId}`);
-    else if (props.kind === "plan") setDraft({ date: props.plan.date, plan: props.plan });
+    // A plan opens the training itself; moving or editing the entry is "Plánování" there.
+    else if (props.kind === "plan") router.push(`/calendar/${props.plan.id}`);
   };
 
   const onDateClick = (info: DateClickArg) => setDraft({ date: info.dateStr });
@@ -66,7 +67,7 @@ export function TrainingCalendar({ initialDate }: { initialDate?: string }) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground text-sm">
-          Klikni na den pro nový plán. Plánované tréninky (obrys) jdou přetáhnout, odjeté (plná barva) otevřou detail.
+          Klikni na trénink a otevře se. Na prázdný den klikni pro nový plán, plánované tréninky (obrys) jdou přetáhnout na jiný den.
         </p>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setShowImport((v) => !v)}>

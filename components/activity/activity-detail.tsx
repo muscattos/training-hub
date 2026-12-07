@@ -26,6 +26,8 @@ import { formatSpeedKmh, usesPace } from "@/lib/activities/display";
 import { formatDistance, formatDuration, formatLocalDateTime, formatPace } from "@/lib/format";
 import { applyPrivacyZone } from "@/lib/share/privacy";
 import { PlanCard } from "@/components/activity/plan-card";
+import { LoggedWorkouts } from "@/components/workout/logged-workouts";
+import { loadWorkoutsForActivity } from "@/lib/workout/logged-db";
 import { getPlan, plansAround } from "@/lib/plan/queries";
 import { planStatus } from "@/lib/plan/pairing";
 import { CommentThread } from "@/components/activity/comment-thread";
@@ -63,7 +65,8 @@ export async function ActivityDetail({
   const localDay = localDate(a.start_time, a.timezone);
   // Everything below depends only on the activity row: fetch it all at once
   // instead of one round trip after another.
-  const [extra, settingsVersions, bodyMassHint, plan, nearbyPlans, comments] = await Promise.all([
+  const gymLike = ["strength", "other", "karate"].includes(activityCategory(a)) && !a.has_gps;
+  const [extra, settingsVersions, bodyMassHint, plan, nearbyPlans, comments, logged] = await Promise.all([
     loadStreamsFile(supabase, a.streams_path),
     listSettings(supabase),
     a.body_mass_kg || shared ? Promise.resolve(null) : lastBodyMass(supabase),
@@ -71,6 +74,7 @@ export async function ActivityDetail({
     plansAround(supabase, localDay),
     // Comments must never take the page down (e.g. before the table exists)
     listComments(supabase, a.id).catch((): ActivityComment[] | null => null),
+    loadWorkoutsForActivity(supabase, { planned_workout_id: a.planned_workout_id, localDay, gymLike }),
   ]);
 
   // Zones valid on the day of the activity; fall back to the zones stored by the watch
@@ -258,6 +262,8 @@ export async function ActivityDetail({
         calendarHref={shared ? `${shared.base}/calendar` : "/calendar"}
         readOnly={Boolean(shared)}
       />
+
+      <LoggedWorkouts workouts={logged} />
 
       {comments && (
         <Card id="komentare" className="scroll-mt-20">

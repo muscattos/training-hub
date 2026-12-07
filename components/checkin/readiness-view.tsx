@@ -23,9 +23,19 @@ export function ScoreRing({ score, color, size = 112 }: { score: number; color: 
   const c = 2 * Math.PI * r;
   const arc = 0.75; // 270° gauge
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`Připravenost ${score} ze 100`}>
+    // overflow visible: the glow of the arc must not be cut off at the edge of the box
+    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`Připravenost ${score} ze 100`} className="shrink-0 overflow-visible">
       <g transform="rotate(135 50 50)">
-        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--muted)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${c * arc} ${c}`} />
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          stroke="color-mix(in oklch, var(--foreground) 12%, transparent)"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={`${c * arc} ${c}`}
+        />
         <circle
           cx="50"
           cy="50"
@@ -34,7 +44,8 @@ export function ScoreRing({ score, color, size = 112 }: { score: number; color: 
           stroke={color}
           strokeWidth="8"
           strokeLinecap="round"
-          strokeDasharray={`${c * arc * (score / 100)} ${c}`}
+          // a round cap adds half the stroke width at each end, so a tiny score still shows as a dot
+          strokeDasharray={`${Math.max(0.01, c * arc * (Math.min(100, Math.max(0, score)) / 100))} ${c}`}
           style={{ filter: `drop-shadow(0 0 6px color-mix(in oklch, ${color} 45%, transparent))` }}
         />
       </g>

@@ -8,6 +8,8 @@ describe("activeSection", () => {
     expect(owner("/")).toBe("today");
     expect(owner("/checkin")).toBe("today");
     expect(owner("/calendar")).toBe("plan");
+    expect(owner("/calendar/00000000-0000-0000-0000-000000000001")).toBe("plan");
+    expect(owner("/sessions/program/projekt-102/W1-S1")).toBe("training");
     expect(owner("/programs/abc/session/s1")).toBe("training");
     expect(owner("/sessions/planned/x/run")).toBe("training");
     expect(owner("/exercises/program")).toBe("training");

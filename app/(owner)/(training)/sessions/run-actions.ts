@@ -8,6 +8,7 @@ import { pairPlans } from "@/lib/plan/pairing-db";
 import { loadSession } from "@/lib/sessions/db";
 import type { SessionItem } from "@/lib/sessions/model";
 import { loadPlannedSession } from "@/lib/sessions/run-db";
+import { loadProgramSessionCopy, type ProgramSessionCopy } from "@/lib/sessions/program-db";
 import { validateSession } from "@/lib/sessions/validate";
 import { createClient } from "@/lib/supabase/server";
 import type { SessionFormState } from "./actions";
@@ -26,6 +27,48 @@ const sportFor = (kind: string) => (["strength", "power", "mixed"].includes(kind
 // Calendar
 // ---------------------------------------------------------------------------
 
+type PlannedCopy = { title: string; description: string | null; duration_min: number | null; kind: string; items: SessionItem[]; templateId: string | null };
+
+/** Insert a calendar entry with its own copy of the exercises and pair it with a watch activity of that day. */
+async function insertPlannedCopy(supabase: Supabase, date: string, c: PlannedCopy): Promise<string> {
+  const { data, error } = await supabase
+    .from("planned_workouts")
+    .insert({
+      date,
+      sport: sportFor(c.kind),
+      title: c.title,
+      description: c.description,
+      planned_duration_s: c.duration_min ? c.duration_min * 60 : null,
+      source: "template",
+      session_template_id: c.templateId,
+      session_items: c.items.slice(0, 60),
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(error.message);
+  await pairPlans(supabase, [data.id]);
+  revalidatePath("/calendar");
+  return data.id as string;
+}
+
+const templateCopy = (t: NonNullable<Awaited<ReturnType<typeof loadSession>>>): PlannedCopy => ({
+  title: t.title,
+  description: t.description,
+  duration_min: t.duration_min,
+  kind: t.kind,
+  items: t.items,
+  templateId: t.id,
+});
+
+const programCopy = (p: ProgramSessionCopy): PlannedCopy => ({
+  title: p.title,
+  description: p.description,
+  duration_min: p.duration_min,
+  kind: p.kind,
+  items: p.items,
+  templateId: null,
+});
+
 /** Put a copy of a session template into the calendar on a given day. */
 export async function scheduleSession(templateId: string, form: FormData) {
   const supabase = await client();
@@ -34,24 +77,78 @@ export async function scheduleSession(templateId: string, form: FormData) {
   if (!isIsoDay(date)) redirect(`/sessions/${templateId}`);
   const t = await loadSession(supabase, templateId);
   if (!t) redirect("/sessions");
-  const { data, error } = await supabase
+  const id = await insertPlannedCopy(supabase, date, templateCopy(t));
+  redirect(`/calendar/${id}`);
+}
+
+/**
+ * "Odcvičit teď": the run gets a calendar entry for today, so the watch activity of the same day pairs
+ * with it and the workout shows up in the calendar. Today's unfinished entry of the same template is reused.
+ */
+export async function runTemplateNow(templateId: string) {
+  const supabase = await client();
+  if (!supabase) redirect("/login");
+  const t = await loadSession(supabase, templateId);
+  if (!t) redirect("/sessions");
+  const today = pragueToday();
+  const { data: existing } = await supabase
     .from("planned_workouts")
+    .select("id")
+    .eq("session_template_id", templateId)
+    .eq("date", today)
+    .neq("status", "done")
+    .limit(1)
+    .maybeSingle();
+  const id = existing?.id ?? (await insertPlannedCopy(supabase, today, templateCopy(t)));
+  redirect(`/sessions/planned/${id}/run`);
+}
+
+/** A program session put into the calendar on any day (e.g. to repeat it). */
+export async function scheduleProgramSession(programId: string, sessionId: string, form: FormData) {
+  const supabase = await client();
+  if (!supabase) redirect("/login");
+  const date = String(form.get("date") ?? "");
+  const back = `/sessions/program/${encodeURIComponent(programId)}/${encodeURIComponent(sessionId)}`;
+  if (!isIsoDay(date)) redirect(back);
+  const p = await loadProgramSessionCopy(supabase, programId, sessionId);
+  if (!p) redirect("/sessions");
+  const id = await insertPlannedCopy(supabase, date, programCopy(p));
+  redirect(`/calendar/${id}`);
+}
+
+/** Do a program session again right now, outside the program schedule. */
+export async function runProgramSessionNow(programId: string, sessionId: string) {
+  const supabase = await client();
+  if (!supabase) redirect("/login");
+  const p = await loadProgramSessionCopy(supabase, programId, sessionId);
+  if (!p) redirect("/sessions");
+  const id = await insertPlannedCopy(supabase, pragueToday(), programCopy(p));
+  redirect(`/sessions/planned/${id}/run`);
+}
+
+/** Save a program session among the user's own sessions, to change it in the editor. */
+export async function copyProgramSession(programId: string, sessionId: string) {
+  const supabase = await client();
+  if (!supabase) redirect("/login");
+  const { data: claims } = await supabase.auth.getClaims();
+  const p = await loadProgramSessionCopy(supabase, programId, sessionId);
+  if (!p) redirect("/sessions");
+  const { data, error } = await supabase
+    .from("session_templates")
     .insert({
-      date,
-      sport: sportFor(t.kind),
-      title: t.title,
-      description: t.description,
-      planned_duration_s: t.duration_min ? t.duration_min * 60 : null,
-      source: "template",
-      session_template_id: t.id,
-      session_items: t.items,
+      owner_id: claims?.claims?.sub,
+      title: p.title,
+      kind: p.kind,
+      description: p.description,
+      duration_min: p.duration_min,
+      items: p.items.slice(0, 60),
+      visibility: "private",
     })
     .select("id")
     .single();
   if (error) throw new Error(error.message);
-  await pairPlans(supabase, [data.id]);
-  revalidatePath("/calendar");
-  redirect(`/sessions/planned/${data.id}`);
+  revalidatePath("/sessions");
+  redirect(`/sessions/${data.id}/edit`);
 }
 
 /** Edit the calendar copy of a session (only that day changes, the template stays as it was). */
@@ -73,7 +170,7 @@ export async function savePlannedSession(plannedId: string, raw: object): Promis
     .not("session_items", "is", null);
   if (error) return { errors: {}, message: `Uložení selhalo: ${error.message}` };
   revalidatePath("/calendar");
-  redirect(`/sessions/planned/${plannedId}`);
+  redirect(`/calendar/${plannedId}`);
 }
 
 // ---------------------------------------------------------------------------
