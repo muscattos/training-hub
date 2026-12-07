@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ProgramImport } from "@/components/programs/program-import";
 import { UpcomingSessions } from "@/components/programs/upcoming-sessions";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { addDays } from "@/lib/calendar/dates";
 import { pragueToday } from "@/lib/overview/queries";
@@ -101,9 +101,9 @@ export default async function ProgramsPage() {
                     <form action={activateVersion}>
                       <input type="hidden" name="programId" value={p.id} />
                       <input type="hidden" name="versionId" value={v.id} />
-                      <Button type="submit" size="sm" variant="outline">
+                      <SubmitButton size="sm" variant="outline" pendingText="Přenáším do kalendáře…">
                         {active ? "Znovu přenést do kalendáře" : "Nastavit jako aktivní"}
-                      </Button>
+                      </SubmitButton>
                     </form>
                   </li>
                 );

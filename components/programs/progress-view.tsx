@@ -4,6 +4,7 @@ import { deleteGateStatus, deleteTestResult } from "@/app/(owner)/(training)/pro
 import { ExerciseProgress } from "@/components/programs/exercise-progress";
 import { LineChart } from "@/components/charts/line-chart";
 import { GateForm, TestResultForm } from "@/components/programs/progress-forms";
+import { SubmitIcon } from "@/components/ui/submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ProgressData } from "@/lib/programs/progress-db";
 import { targetReached } from "@/lib/programs/progress";
@@ -135,9 +136,9 @@ export function ProgressView({
                           <form action={deleteGateStatus}>
                             <input type="hidden" name="program_id" value={data.programId} />
                             <input type="hidden" name="id" value={r.id} />
-                            <button className="text-muted-foreground hover:text-destructive p-1" aria-label="Smazat záznam">
+                            <SubmitIcon className="text-muted-foreground hover:text-destructive p-1" aria-label="Smazat záznam">
                               <Trash2 className="size-3.5" />
-                            </button>
+                            </SubmitIcon>
                           </form>
                         )}
                       </li>
@@ -242,9 +243,9 @@ function ResultList({ rs, programId, edit }: { rs: TestResults; programId: strin
             <form action={deleteTestResult}>
               <input type="hidden" name="program_id" value={programId} />
               <input type="hidden" name="id" value={r.id} />
-              <button className="text-muted-foreground hover:text-destructive p-1" aria-label="Smazat výsledek">
+              <SubmitIcon className="text-muted-foreground hover:text-destructive p-1" aria-label="Smazat výsledek">
                 <Trash2 className="size-3.5" />
-              </button>
+              </SubmitIcon>
             </form>
           )}
         </li>
