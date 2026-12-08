@@ -12,7 +12,7 @@ export default async function HealthPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-[2rem] leading-tight font-semibold">Zdraví</h1>
+        <h1 className="page-title">Zdraví</h1>
         <p className="text-muted-foreground text-sm">Připravenost z check-inu a data z hodinek za 90 dní.</p>
       </div>
       <HealthView metrics={healthMetrics(rows, readiness, today)} />

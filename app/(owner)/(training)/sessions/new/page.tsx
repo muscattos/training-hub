@@ -12,7 +12,7 @@ export default async function NewSessionPage() {
       <Link href="/sessions" className="text-muted-foreground text-sm">
         ← Jednotky
       </Link>
-      <h1 className="font-display text-[2rem] leading-tight font-semibold">Nová jednotka</h1>
+      <h1 className="page-title">Nová jednotka</h1>
       <SessionEditor initial={EMPTY_SESSION} exercises={exercises} action={saveSession.bind(null, null)} submitLabel="Vytvořit jednotku" />
     </div>
   );

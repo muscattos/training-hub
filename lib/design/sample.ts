@@ -251,7 +251,7 @@ export function sampleCalendarEvents(start: string, end: string): CalendarEvent[
     .filter((a) => inRange(a.start_time.slice(0, 10)))
     .map((a) => ({ ...a, planned_workout_id: null, comment_count: noise(a.elapsed_s ?? 1) < 0.15 ? 1 : 0 }));
   const plans: CalendarPlan[] = [];
-  for (let o = 1; o <= 60; o++) {
+  for (let o = -21; o <= 60; o++) {
     const d = historyDay(o);
     if (!d || !inRange(d.date)) continue;
     plans.push({
@@ -264,7 +264,7 @@ export function sampleCalendarEvents(start: string, end: string): CalendarEvent[
       planned_distance_m: d.km ? Math.round(d.km) * 1000 : null,
       target_zone: null,
       structure: null,
-      status: "planned",
+      status: o >= 0 ? "planned" : d.n < 0.08 ? "skipped" : d.n < 0.2 ? "partial" : "done",
     });
   }
   const dots: CheckinDot[] = readinessSeries(sampleCheckins())

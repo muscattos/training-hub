@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { tick } from "@/lib/workout/haptics";
 import { TEXTAREA_CLASS } from "@/lib/design/fields";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowLeftRight, Check, ChevronLeft, Hourglass, Info, ShieldAlert } from "lucide-react";
@@ -149,6 +150,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
     if (!s.done) {
       const next = { ...s, done: true };
       setSets((prev) => ({ ...prev, [k]: next }));
+      tick();
       saveSet(it, setNo, next);
       // In a superset the pause comes after the last exercise of the round.
       const last = groupItems.at(-1)!;
@@ -272,9 +274,9 @@ export function WorkoutMode({ view }: { view: SessionView }) {
           {b.groups.map((g, gi) => (
             <div
               key={gi}
-              className={cn("flex flex-col gap-2", g.superset && "border-primary/60 relative rounded-lg border-l-4 pl-2")}
+              className={cn("flex flex-col gap-2", g.superset && "border-muted-foreground/50 rounded-lg border border-dashed p-2")}
             >
-              {g.superset && <div className="text-primary text-xs font-semibold">Supersérie {g.superset}</div>}
+              {g.superset && <div className="label-caps px-1">Supersérie {g.superset}</div>}
               {g.items.map((it) => {
                 const exId = actualId(it);
                 const ex = view.exercises[exId];
@@ -383,7 +385,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                                 st.done ? "bg-success text-background border-success" : "hover:bg-accent",
                               )}
                             >
-                              <Check className="size-5" />
+                              <Check className={cn("size-5", st.done && "set-done")} strokeWidth={st.done ? 3 : 2} />
                             </button>
                           </div>
                         );

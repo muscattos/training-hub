@@ -1,4 +1,5 @@
 import { AlertTriangle, Info, TrendingDown, TrendingUp } from "lucide-react";
+import { SERIES } from "@/lib/design/palette";
 import { regionLabel, TISSUE_LABEL } from "@/lib/checkin/body";
 import { goodnessColor, SCALE_TEXT } from "@/lib/checkin/labels";
 import {
@@ -303,7 +304,7 @@ export function ReadinessLoadChart({
           ) : null,
         )}
         {segments.map((s, i) => (
-          <path key={i} d={s} fill="none" stroke="var(--primary)" strokeWidth={1.6} strokeLinejoin="round" opacity={0.7} />
+          <path key={i} d={s} fill="none" stroke={SERIES.blue} strokeWidth={2} strokeLinejoin="round" />
         ))}
         {days.map((d, i) =>
           d.score != null ? (
@@ -315,7 +316,8 @@ export function ReadinessLoadChart({
       </svg>
       <div className="text-muted-foreground flex flex-wrap justify-between gap-2 text-[11px]">
         <span>
-          <span className="text-primary">●</span> připravenost · <span className="opacity-60">■</span> denní zátěž (hrTSS)
+          <span className="mr-1 inline-block h-0.5 w-3 align-middle" style={{ background: SERIES.blue }} aria-hidden />připravenost ·{" "}
+          <span className="bg-muted-foreground/60 mr-1 inline-block size-2 rounded-xs align-middle" aria-hidden />denní zátěž (hrTSS)
         </span>
         <span>
           {days.length > 0 && `${WEEKDAY(days[0].date)} ${days[0].date.slice(8)}.${days[0].date.slice(5, 7)}. – dnes`}

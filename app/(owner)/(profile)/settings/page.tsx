@@ -59,7 +59,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-[2rem] leading-tight font-semibold">Profil a nastavení</h1>
+      <h1 className="page-title">Profil a nastavení</h1>
 
       {welcome && (
         <Card className="border-primary/40 bg-primary/5">

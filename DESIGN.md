@@ -74,7 +74,7 @@ Google Fonts via `next/font`, both with Czech diacritics (latin-ext) and tabular
 | Role | Style |
 |---|---|
 | Display readout | Barlow Condensed 600, 40/40, `num` |
-| H1 | Barlow Condensed 600, 32/40 (`font-display text-[2rem] leading-tight`) |
+| H1 | `page-title`: Barlow Condensed 600, 32 px (36 from `sm`), line-height 1.05 |
 | H2 / card title | Barlow Condensed 600, 20/28 (card 18) |
 | Label | `label-caps`: Barlow Condensed 600, 12 px, uppercase, +0.06em, muted |
 | Body | Barlow 400, 16/24 (UI 14/20) |
@@ -111,12 +111,29 @@ top indicator. Section tabs are underline tabs. Stat tile = label-caps + condens
 (`input.tsx`, inset background), segmented control (`segmented.tsx`), empty state (`empty-state.tsx`).
 All shown on `/design`.
 
+## Composition
+
+A screen is one focal block plus flat sections, not a stack of identical cards.
+
+- **PageHeader** (`components/layout/page-header.tsx`): `page-title`, a muted meta line, actions on the right.
+- **Focal block:** the one card on the page (notch, border). On Dnes it is the briefing: readiness + today's
+  task with the primary action + tomorrow.
+- **Section** (`components/layout/section.tsx`): hairline rule on top, `font-display` h2, optional link
+  right. Secondary content lives here, without a card.
+- **Readiness scale** (`components/checkin/readiness-scale.tsx`): a linear instrument scale with ticks, three
+  bands and a needle, instead of a ring. Signature element next to the notch.
+- **Status marks:** drawn Lucide icons (`status-mark.tsx`; in the calendar a CSS mask), never text glyphs or
+  emoji. Sport identity is a 10 px square in the sport colour, never a bar down the side of a box.
+- Supersets and other groups: dashed outline, not a coloured side bar.
+
 ## Motion
 
 Motion reports a change of state, nothing else.
 
-- 150 ms ease-out for hover and press (press = 1 px down).
+- 150 ms ease-out for hover and press; press = `scale(0.97)` (felt, not watched). Easing `--ease-out`.
 - 200 ms for expanding panels and switching tabs; animate `transform` and `opacity` only.
+- One authored moment: a set marked done locks in (check settles from 80 %, 220 ms, `.set-done`) with a 12 ms
+  vibration on Android (`lib/workout/haptics.ts`). The rest timer drains a line with `scaleX`.
 - No page entrances, bounces or count-ups. `prefers-reduced-motion` turns all transitions off (`app/globals.css`).
 
 ## Voice

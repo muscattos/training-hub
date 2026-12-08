@@ -16,7 +16,7 @@ export default async function EditExercisePage({ params }: PageProps<"/exercises
       <Link href={`/exercises/${exercise.id}`} className="text-muted-foreground text-sm">
         ← Zpět na cvik
       </Link>
-      <h1 className="font-display text-[2rem] leading-tight font-semibold">Upravit cvik</h1>
+      <h1 className="page-title">Upravit cvik</h1>
       <ExerciseForm id={exercise.id} initial={exercise} />
     </div>
   );

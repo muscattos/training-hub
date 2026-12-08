@@ -20,7 +20,7 @@ export default async function EditPlannedPage({ params }: PageProps<"/sessions/p
         ← Zpět
       </Link>
       <div>
-        <h1 className="font-display text-[2rem] leading-tight font-semibold">Upravit jednotku na tento den</h1>
+        <h1 className="page-title">Upravit jednotku na tento den</h1>
         <p className="text-muted-foreground text-sm first-letter:uppercase">{dateText} · změna se týká jen tohoto dne, uložená jednotka zůstane beze změny.</p>
       </div>
       <SessionEditor

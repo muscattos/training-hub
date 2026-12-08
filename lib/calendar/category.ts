@@ -25,8 +25,11 @@ export function activityCategory(a: { activity_type?: string | null; sport: stri
   }
 }
 
+/** Plan sports that are not activity types (program session kinds). */
+const EXTRA_LABELS: Record<string, string> = { mobility: "Mobilita", "mobility-micro": "Mobilita" };
+
 export function categoryLabel(c: string): string {
-  return isActivityType(c) ? ACTIVITY_TYPES[c] : c;
+  return isActivityType(c) ? ACTIVITY_TYPES[c] : (EXTRA_LABELS[c] ?? c);
 }
 
 /** Colour per category, from the validated categorical order (lib/design/palette.ts). Works on both themes. */

@@ -79,7 +79,7 @@ export function BottomNav({ sections = OWNER_SECTIONS }: { sections?: NavSection
               href={s.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "font-display relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.75rem] font-semibold tracking-[0.04em] uppercase transition-colors duration-150",
+                "font-display relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.75rem] font-semibold tracking-[0.04em] uppercase transition-colors duration-150 active:bg-accent/60",
                 "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
                 active ? "text-foreground" : "text-muted-foreground",
               )}

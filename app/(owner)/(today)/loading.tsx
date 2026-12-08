@@ -1,5 +1,5 @@
 import { PageSkeleton } from "@/components/layout/page-skeleton";
 
 export default function Loading() {
-  return <PageSkeleton title="Dnes" variant="cards" />;
+  return <PageSkeleton title="Dnes" variant="today" />;
 }

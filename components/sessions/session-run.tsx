@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { tick } from "@/lib/workout/haptics";
 import { TEXTAREA_CLASS } from "@/lib/design/fields";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, Hourglass } from "lucide-react";
@@ -108,6 +109,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
     if (!s.done) {
       const next = { ...s, done: true };
       setSets((p) => ({ ...p, [k(i, setNo)]: next }));
+      tick();
       save(i, setNo, next);
       // In a superset the rest comes after the last exercise of the round.
       const nextIsSameSuperset = ctx.items[i + 1]?.superset === true;
@@ -210,7 +212,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
         const input =
           "border-input bg-background/70 dark:bg-background/60 num h-11 w-full min-w-0 rounded-md border px-1 text-center text-base font-semibold outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:opacity-60";
         return (
-          <section key={i} className={cn("bg-card rounded-lg border p-3", it.superset && "border-l-primary/60 -mt-2 border-l-4")}>
+          <section key={i} className={cn("bg-card rounded-lg border p-3", it.superset && "border-muted-foreground/50 -mt-2 border-dashed")}>
             <div className="flex items-start gap-2">
               <span className="bg-primary/15 text-primary flex h-7 min-w-9 items-center justify-center rounded-md px-1.5 text-sm font-semibold">{it.label}</span>
               {it.exercise_id && ctx.exercises[it.exercise_id] ? (
@@ -287,7 +289,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
                         st.done ? "bg-success text-background border-success" : "hover:bg-accent",
                       )}
                     >
-                      <Check className="size-5" />
+                      <Check className={cn("size-5", st.done && "set-done")} strokeWidth={st.done ? 3 : 2} />
                     </button>
                   </div>
                 );

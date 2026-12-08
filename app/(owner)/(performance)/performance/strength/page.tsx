@@ -13,7 +13,7 @@ export default async function StrengthPage({ searchParams }: PageProps<"/perform
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-[2rem] leading-tight font-semibold">Síla</h1>
+        <h1 className="page-title">Síla</h1>
         <p className="text-muted-foreground text-sm">Progrese cviků z programu i z vlastních jednotek za poslední rok.</p>
       </div>
       <StrengthView sets={sets} names={names} today={today} selected={typeof cvik === "string" ? cvik : undefined} hrefBase="/performance/strength" />

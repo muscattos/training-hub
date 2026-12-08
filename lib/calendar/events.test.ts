@@ -34,9 +34,9 @@ describe("buildCalendarEvents", () => {
     expect(a.editable).toBe(false);
     expect(a.extendedProps).toEqual({ kind: "activity", activityId: "a1", plannedId: null });
   });
-  it("shows plans as outlined, draggable events with a status icon", () => {
+  it("shows plans as outlined, draggable events with a status class (icon drawn in CSS)", () => {
     const [p] = buildCalendarEvents([], [plan]);
-    expect(p.title).toBe("✔ Kata");
+    expect(p.title).toBe("Kata");
     expect(p.editable).toBe(true);
     expect(p.backgroundColor).toContain("color-mix");
     expect(p.classNames).toContain("th-plan-done");

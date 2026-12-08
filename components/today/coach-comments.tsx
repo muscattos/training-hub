@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section } from "@/components/layout/section";
 import { formatCommentTime } from "@/lib/comments/comments";
 import type { RecentComment } from "@/lib/comments/queries";
 
@@ -8,26 +7,22 @@ import type { RecentComment } from "@/lib/comments/queries";
 export function CoachComments({ comments }: { comments: RecentComment[] }) {
   if (!comments.length) return null;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <MessageCircle className="text-muted-foreground size-4" aria-hidden /> Od trenéra
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ul className="flex flex-col gap-3">
-          {comments.map((c) => (
-            <li key={c.id}>
-              <Link href={`/activity/${c.activity_id}#komentare`} className="hover:bg-accent -mx-2 block rounded-lg px-2 py-1.5">
-                <p className="line-clamp-2 text-sm">{c.body}</p>
-                <p className="text-muted-foreground text-xs">
-                  {c.activity_name ?? "Trénink"} · {formatCommentTime(c.created_at)}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+    <Section title="Od trenéra">
+      <ul className="flex flex-col gap-1">
+        {comments.map((c) => (
+          <li key={c.id}>
+            <Link
+              href={`/activity/${c.activity_id}#komentare`}
+              className="border-info/30 bg-info/[0.07] hover:bg-info/[0.12] block rounded-md border px-3 py-2.5 transition-colors duration-150"
+            >
+              <p className="line-clamp-3 text-sm">{c.body}</p>
+              <p className="text-muted-foreground mt-1 text-xs">
+                {c.activity_name ?? "Trénink"} · {formatCommentTime(c.created_at)}
+              </p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
