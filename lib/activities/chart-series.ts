@@ -1,3 +1,4 @@
+import { SERIES } from "@/lib/design/palette";
 import type { Streams } from "@/lib/fit/types";
 import { usesPace } from "./display";
 import { gapSeries } from "@/lib/analytics/efforts";
@@ -32,7 +33,7 @@ export function buildChartSeries(streams: Streams, sport: string): ChartSeries[]
   const pace = usesPace(sport);
 
   if (has(streams.hr)) {
-    out.push({ key: "hr", label: "Tep", unit: "bpm", color: "#e11d48", values: streams.hr!, format: "int" });
+    out.push({ key: "hr", label: "Tep", unit: "bpm", color: SERIES.red, values: streams.hr!, format: "int" });
   }
   if (has(streams.speed)) {
     const paceValues = streams.speed!.map((v) => (v !== null && v >= MIN_PACE_SPEED ? 1000 / v : null));
@@ -42,7 +43,7 @@ export function buildChartSeries(streams: Streams, sport: string): ChartSeries[]
             key: "pace",
             label: "Tempo",
             unit: "/km",
-            color: "#2563eb",
+            color: SERIES.blue,
             values: paceValues,
             invert: true,
             range: robustRange(paceValues, 30),
@@ -52,7 +53,7 @@ export function buildChartSeries(streams: Streams, sport: string): ChartSeries[]
             key: "speed",
             label: "Rychlost",
             unit: "km/h",
-            color: "#2563eb",
+            color: SERIES.blue,
             values: streams.speed!.map((v) => (v === null ? null : v * 3.6)),
             format: "dec1",
           },
@@ -66,7 +67,7 @@ export function buildChartSeries(streams: Streams, sport: string): ChartSeries[]
       key: "gap",
       label: "GAP (tempo upravené na sklon)",
       unit: "/km",
-      color: "#4f46e5",
+      color: SERIES.violet,
       values: gapPace,
       invert: true,
       range: robustRange(gapPace, 30),
@@ -74,49 +75,49 @@ export function buildChartSeries(streams: Streams, sport: string): ChartSeries[]
     });
   }
   if (has(streams.alt)) {
-    out.push({ key: "alt", label: "Nadmořská výška", unit: "m", color: "#16a34a", values: streams.alt!, format: "int" });
+    out.push({ key: "alt", label: "Nadmořská výška", unit: "m", color: SERIES.green, values: streams.alt!, format: "int" });
   }
   if (has(streams.cad)) {
     out.push({
       key: "cad",
       label: "Kadence",
       unit: pace ? "kroků/min" : "ot/min",
-      color: "#9333ea",
+      color: SERIES.magenta,
       values: streams.cad!,
       format: "int",
     });
   }
   if (has(streams.power)) {
-    out.push({ key: "power", label: "Výkon", unit: "W", color: "#ea580c", values: streams.power!, format: "int" });
+    out.push({ key: "power", label: "Výkon", unit: "W", color: SERIES.orange, values: streams.power!, format: "int" });
   }
   if (has(streams.gct)) {
-    out.push({ key: "gct", label: "Kontaktní doba (GCT)", unit: "ms", color: "#0891b2", values: streams.gct!, format: "int" });
+    out.push({ key: "gct", label: "Kontaktní doba (GCT)", unit: "ms", color: SERIES.aqua, values: streams.gct!, format: "int" });
   }
   if (has(streams.vo)) {
     out.push({
       key: "vo",
       label: "Vertikální oscilace",
       unit: "cm",
-      color: "#0d9488",
+      color: SERIES.aqua,
       values: streams.vo!.map((v) => (v === null ? null : v / 10)),
       format: "dec1",
     });
   }
   if (has(streams.vr)) {
-    out.push({ key: "vr", label: "Vertikální poměr", unit: "%", color: "#65a30d", values: streams.vr!, format: "dec1" });
+    out.push({ key: "vr", label: "Vertikální poměr", unit: "%", color: SERIES.green, values: streams.vr!, format: "dec1" });
   }
   if (has(streams.stepLen)) {
     out.push({
       key: "stepLen",
       label: "Délka kroku",
       unit: "m",
-      color: "#ca8a04",
+      color: SERIES.yellow,
       values: streams.stepLen!.map((v) => (v === null ? null : v / 1000)),
       format: "dec1",
     });
   }
   if (has(streams.gctBal)) {
-    out.push({ key: "gctBal", label: "Balance GCT (levá)", unit: "%", color: "#db2777", values: streams.gctBal!, format: "dec1" });
+    out.push({ key: "gctBal", label: "Balance GCT (levá)", unit: "%", color: SERIES.magenta, values: streams.gctBal!, format: "dec1" });
   }
   return out;
 }

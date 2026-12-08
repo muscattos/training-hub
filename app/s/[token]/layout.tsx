@@ -9,7 +9,7 @@ import { requireShare } from "@/lib/share/resolve";
 
 // Secret link: keep it out of search engines and out of Referer headers.
 export const metadata: Metadata = {
-  title: "Training Hub – sdílený přehled",
+  title: { absolute: "Talon – sdílený přehled" },
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
@@ -21,19 +21,24 @@ export default async function SharedLayout({ children, params }: LayoutProps<"/s
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="bg-background/80 sticky top-0 z-20 border-b backdrop-blur-lg">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2.5">
-          <Brand href={base} />
+      <a href="#obsah" className="bg-primary text-primary-foreground sr-only z-50 rounded-md px-3 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+        Přeskočit na obsah
+      </a>
+      <header className="bg-background sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] print:hidden">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-stretch justify-between gap-4 px-4">
+          <div className="flex items-center">
+            <Brand href={base} />
+          </div>
           <MainNav sections={sections} />
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground bg-muted hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs sm:flex">
+            <span className="text-muted-foreground hidden items-center gap-1.5 rounded-sm border px-2 py-1 text-xs font-semibold lg:flex">
               {canEditPlan ? (
                 <>
-                  <CalendarCog className="size-3.5" /> můžeš upravovat plán
+                  <CalendarCog className="size-3.5" aria-hidden /> můžeš upravovat plán
                 </>
               ) : (
                 <>
-                  <Eye className="size-3.5" /> jen pro čtení
+                  <Eye className="size-3.5" aria-hidden /> jen pro čtení
                 </>
               )}
             </span>
@@ -41,7 +46,7 @@ export default async function SharedLayout({ children, params }: LayoutProps<"/s
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pb-10">
+      <main id="obsah" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 outline-none sm:pb-10">
         <SectionTabs sections={sections} />
         {children}
       </main>

@@ -11,9 +11,14 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="bg-background/80 sticky top-0 z-20 border-b backdrop-blur-lg print:hidden">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2.5">
-          <Brand href="/" />
+      <a href="#obsah" className="bg-primary text-primary-foreground sr-only z-50 rounded-md px-3 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+        Přeskočit na obsah
+      </a>
+      <header className="bg-background sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] print:hidden">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-stretch justify-between gap-4 px-4">
+          <div className="flex items-center">
+            <Brand href="/" />
+          </div>
           <MainNav />
           <div className="flex items-center gap-1">
             <ThemeToggle />
@@ -26,7 +31,7 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pb-10 print:max-w-none print:p-0">
+      <main id="obsah" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 outline-none sm:pb-10 print:max-w-none print:p-0">
         {check.status === "ok" && (
           <>
             <SectionTabs />
@@ -47,8 +52,8 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-card mx-auto max-w-md rounded-xl border p-6">
-      <h1 className="mb-2 text-lg font-semibold">{title}</h1>
+    <div className="bg-card notch mx-auto max-w-md rounded-lg border p-6">
+      <h1 className="font-display mb-2 text-xl font-semibold">{title}</h1>
       <p className="text-muted-foreground text-sm">{children}</p>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SELECT_CLASS } from "@/lib/design/fields";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
@@ -8,7 +9,7 @@ import { EMPTY_FILTER, filterExercises, type ExerciseFilter } from "@/lib/exerci
 import type { ExerciseRow } from "@/lib/exercises/types";
 import { EQUIPMENT, LEVELS, MUSCLES, PATTERNS, label } from "@/lib/exercises/vocab";
 
-const selectCls = "border-input bg-background h-9 min-w-0 rounded-md border px-2 text-sm";
+const selectCls = SELECT_CLASS;
 
 /** Searchable list of the exercise library. Filtering runs in the browser (a few hundred rows). */
 export function ExerciseBrowser({ exercises, userId }: { exercises: ExerciseRow[]; userId: string | null }) {
@@ -79,10 +80,10 @@ export function ExerciseBrowser({ exercises, userId }: { exercises: ExerciseRow[
       <ul className="grid gap-2 sm:grid-cols-2">
         {list.map((e) => (
           <li key={e.id}>
-            <Link href={`/exercises/${e.id}`} className="bg-card hover:border-primary/50 flex h-full flex-col gap-1 rounded-xl border p-3 transition-colors">
+            <Link href={`/exercises/${e.id}`} className="bg-card hover:border-primary/50 flex h-full flex-col gap-1 rounded-lg border p-3 transition-colors">
               <span className="flex items-start justify-between gap-2">
                 <span className="font-medium break-words">{e.name}</span>
-                {e.owner_id === userId && <span className="bg-primary/15 text-primary shrink-0 rounded-full px-2 py-0.5 text-[11px]">můj</span>}
+                {e.owner_id === userId && <span className="bg-primary/15 text-primary shrink-0 rounded-sm px-2 py-0.5 text-[11px]">můj</span>}
               </span>
               <span className="text-muted-foreground flex flex-wrap gap-x-1.5 text-xs">
                 <span>{label(PATTERNS, e.pattern)}</span>

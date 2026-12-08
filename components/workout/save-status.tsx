@@ -16,8 +16,8 @@ export function SaveStatus({ pending, waiting }: { pending: number; waiting: boo
     );
   }
   return (
-    <div role="status" className="sticky top-2 z-20 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 p-3 text-sm">
-      <CloudOff className="mt-0.5 size-4 shrink-0 text-amber-500" />
+    <div role="status" className="sticky top-2 z-20 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/15 p-3 text-sm">
+      <CloudOff className="mt-0.5 size-4 shrink-0 text-warning" />
       <div>
         <p className="font-medium">Bez signálu: {pending === 1 ? "1 záznam čeká" : pending < 5 ? `${pending} záznamy čekají` : `${pending} záznamů čeká`} na uložení</p>
         <p className="text-muted-foreground text-xs">Klidně cvič dál. Uloží se samo, jakmile bude připojení. Aplikaci zatím nezavírej.</p>

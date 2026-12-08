@@ -25,7 +25,7 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[id]"
       </Link>
       <SessionView session={session} />
       {own && (
-        <div className="bg-card flex flex-col gap-3 rounded-xl border p-3">
+        <div className="bg-card flex flex-col gap-3 rounded-lg border p-3">
           <form action={runTemplateNow.bind(null, session.id)}>
             <Button type="submit" className="w-fit">
               <Play /> Odcvičit teď

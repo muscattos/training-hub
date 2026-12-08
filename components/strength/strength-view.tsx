@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CATEGORY_COLORS } from "@/lib/calendar/category";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/layout/empty-state";
 import { ExerciseProgress } from "@/components/programs/exercise-progress";
@@ -68,12 +69,12 @@ export function StrengthView({
               <div
                 key={w.week}
                 title={`Týden od ${dayShort(w.week)}: ${kg(w.tonnage)}, ${w.sets} sérií`}
-                className="bg-primary/80 flex-1 rounded-t"
-                style={{ height: `${Math.max(2, (w.tonnage / maxTonnage) * 100)}%`, opacity: w.tonnage ? 1 : 0.25 }}
+                className="flex-1 rounded-t-sm"
+                style={{ height: `${Math.max(2, (w.tonnage / maxTonnage) * 100)}%`, opacity: w.tonnage ? 1 : 0.25, background: CATEGORY_COLORS.strength }}
               />
             ))}
           </div>
-          <div className="text-muted-foreground mt-1 flex justify-between text-[10px]">
+          <div className="text-muted-foreground mt-1 flex justify-between text-[11px]">
             <span>{dayShort(weeks[0].week)}</span>
             <span>tento týden</span>
           </div>
@@ -104,7 +105,7 @@ export function StrengthView({
                   <div className="flex shrink-0 flex-col items-end tabular-nums">
                     {r.lastE1rm !== null ? <span className="text-sm font-medium">{kg(r.lastE1rm)}</span> : null}
                     {r.trendPct !== null && (
-                      <span className={cn("text-xs", r.trendPct >= 0 ? "text-emerald-500" : "text-red-500")}>
+                      <span className={cn("text-xs", r.trendPct >= 0 ? "text-success" : "text-destructive")}>
                         {r.trendPct >= 0 ? "+" : ""}
                         {r.trendPct.toFixed(1)} % za 4 týdny
                       </span>

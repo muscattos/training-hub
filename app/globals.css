@@ -3,6 +3,10 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/*
+ * TALON design tokens. Documented in DESIGN.md; TypeScript mirrors for canvas charts, the map,
+ * icons and e-mail live in lib/design/palette.ts and lib/brand.ts (a unit test keeps them in sync).
+ */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -19,80 +23,183 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --color-zone-0: var(--zone-0);
+  --color-zone-1: var(--zone-1);
+  --color-zone-2: var(--zone-2);
+  --color-zone-3: var(--zone-3);
+  --color-zone-4: var(--zone-4);
+  --color-zone-5: var(--zone-5);
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), ui-sans-serif, sans-serif;
+  /* Sharp corners: a talon, not a pebble. Large radii are capped so old rounded-2xl/3xl stay crisp. */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 2px);
+  --radius-3xl: calc(var(--radius) + 4px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
-  --radius: 0.75rem;
-  /* Light theme (opt-in via the toggle) */
-  --background: oklch(0.985 0.003 250);
-  --foreground: oklch(0.18 0.02 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.02 260);
+  --radius: 6px;
+  /* Light theme ("daylight"): opt-in via the toggle. Neutral stone with a faint olive cast, bronze accent. */
+  --background: oklch(0.972 0.004 100);
+  --foreground: oklch(0.21 0.012 120);
+  --card: oklch(0.995 0.002 100);
+  --card-foreground: oklch(0.21 0.012 120);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 260);
-  --primary: oklch(0.56 0.16 142);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.006 250);
-  --secondary-foreground: oklch(0.22 0.02 260);
-  --muted: oklch(0.955 0.006 250);
-  --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.94 0.012 250);
-  --accent-foreground: oklch(0.22 0.02 260);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.008 250);
-  --input: oklch(0.9 0.008 250);
-  --ring: oklch(0.56 0.16 142);
-  --glow: oklch(0.56 0.16 142 / 10%);
+  --popover-foreground: oklch(0.21 0.012 120);
+  --primary: oklch(0.55 0.115 68);
+  --primary-foreground: oklch(0.99 0.005 95);
+  --secondary: oklch(0.935 0.006 100);
+  --secondary-foreground: oklch(0.24 0.012 120);
+  --muted: oklch(0.948 0.005 100);
+  --muted-foreground: oklch(0.48 0.015 110);
+  --accent: oklch(0.925 0.008 100);
+  --accent-foreground: oklch(0.21 0.012 120);
+  --destructive: oklch(0.53 0.2 27);
+  --success: oklch(0.52 0.13 150);
+  --warning: oklch(0.56 0.14 52);
+  --info: oklch(0.52 0.12 245);
+  --border: oklch(0.88 0.008 100);
+  --input: oklch(0.84 0.01 100);
+  --ring: oklch(0.55 0.115 68);
+  /* Heart-rate zones: one red hue, light → dark (validated ordinal ramp, CVD-safe by lightness). */
+  --zone-0: #8a8b80;
+  --zone-1: #ed9a9a;
+  --zone-2: #e57573;
+  --zone-3: #d64f4e;
+  --zone-4: #be2e31;
+  --zone-5: #9b1e22;
   /* Body map (check-in) */
-  --body-base: oklch(0.9 0.008 250);
-  --body-hover: oklch(0.84 0.012 250);
-  --body-pain: oklch(0.42 0.12 150);
+  --body-base: oklch(0.9 0.008 100);
+  --body-hover: oklch(0.84 0.012 100);
+  --body-pain: oklch(0.5 0.17 27);
 }
 
-/* Dark sport theme: the default (set on <html> by the root layout). */
+/* Night: the default (set on <html> by the root layout). Olive-graphite like anodised kit, raptor-amber accent. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: oklch(0.155 0.014 260);
-  --foreground: oklch(0.97 0.004 250);
-  --card: oklch(0.2 0.017 260);
-  --card-foreground: oklch(0.97 0.004 250);
-  --popover: oklch(0.22 0.018 260);
-  --popover-foreground: oklch(0.97 0.004 250);
-  --primary: oklch(0.89 0.2 128);
-  --primary-foreground: oklch(0.2 0.03 130);
-  --secondary: oklch(0.26 0.018 260);
-  --secondary-foreground: oklch(0.97 0.004 250);
-  --muted: oklch(0.25 0.016 260);
-  --muted-foreground: oklch(0.7 0.02 260);
-  --accent: oklch(0.28 0.02 260);
-  --accent-foreground: oklch(0.97 0.004 250);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.89 0.2 128);
-  --glow: oklch(0.89 0.2 128 / 9%);
-  --body-base: oklch(0.31 0.018 260);
-  --body-hover: oklch(0.38 0.022 260);
-  --body-pain: oklch(0.5 0.13 150);
+  --background: oklch(0.165 0.007 120);
+  --foreground: oklch(0.95 0.008 95);
+  --card: oklch(0.205 0.008 120);
+  --card-foreground: oklch(0.95 0.008 95);
+  --popover: oklch(0.235 0.009 120);
+  --popover-foreground: oklch(0.95 0.008 95);
+  --primary: oklch(0.82 0.14 78);
+  --primary-foreground: oklch(0.22 0.03 80);
+  --secondary: oklch(0.265 0.01 120);
+  --secondary-foreground: oklch(0.95 0.008 95);
+  --muted: oklch(0.245 0.009 120);
+  --muted-foreground: oklch(0.74 0.013 100);
+  --accent: oklch(0.285 0.011 120);
+  --accent-foreground: oklch(0.95 0.008 95);
+  --destructive: oklch(0.68 0.19 25);
+  --success: oklch(0.76 0.15 148);
+  --warning: oklch(0.78 0.13 60);
+  --info: oklch(0.74 0.11 240);
+  --border: oklch(0.95 0.02 100 / 10%);
+  --input: oklch(0.95 0.02 100 / 16%);
+  --ring: oklch(0.82 0.14 78);
+  --body-base: oklch(0.31 0.012 120);
+  --body-hover: oklch(0.38 0.015 120);
+  --body-pain: oklch(0.6 0.19 25);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/60;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    text-size-adjust: 100%;
   }
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(60rem 28rem at 50% -12rem, var(--glow), transparent 70%);
-    background-repeat: no-repeat;
+    font-feature-settings: "kern", "liga";
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Browser surfaces carry the palette too. */
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 35%, transparent);
+    color: var(--foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+  /* Table heads read like instrument labels (see label-caps). */
+  thead th {
+    font-family: var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
+  }
+  :focus-visible {
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Numbers are read like an instrument: tabular, lining, never jumping while they change. */
+@utility num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Instrument label: small condensed caps above a value (never above a heading). */
+@utility label-caps {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/*
+ * Signature surface: one bevelled corner, like a cut equipment tag. Uses CSS corner-shape where the
+ * browser supports it; elsewhere the same element keeps its plain sharp radius.
+ */
+@utility notch {
+  @supports (corner-shape: bevel) {
+    border-top-right-radius: 14px;
+    corner-top-right-shape: bevel;
   }
 }
 
@@ -154,6 +261,46 @@
 .th-calendar .fc-event {
   cursor: pointer;
   padding: 1px 3px;
+}
+/* TALON: sharp FullCalendar chrome, condensed headings, tabular day numbers. */
+.th-calendar .fc .fc-button {
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.4rem 0.7rem;
+  box-shadow: none;
+}
+.th-calendar .fc .fc-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.th-calendar .fc .fc-button-group > .fc-button:not(:first-child) {
+  margin-left: -1px;
+}
+.th-calendar .fc .fc-toolbar-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.01em;
+}
+.th-calendar .fc-col-header-cell-cushion {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.th-calendar .fc-daygrid-day-number {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.th-calendar .fc-day-today .fc-daygrid-day-number {
+  color: var(--primary);
+  font-weight: 700;
+}
+.th-calendar .fc-event {
+  border-radius: 3px;
 }
 /* Phones: arrows + "Dnes" on one row, views on the right, the title on its own full row below. */
 @media (max-width: 640px) {
@@ -304,7 +451,7 @@
 .th-body-region:focus-visible {
   stroke: var(--primary);
   stroke-width: 2.2;
-  filter: drop-shadow(0 0 5px color-mix(in oklch, var(--primary) 55%, transparent));
+
 }
 .th-body-region.is-readonly {
   cursor: default;
@@ -358,7 +505,7 @@
   height: 8px;
   border-radius: 999px;
   background: var(--dot);
-  box-shadow: 0 0 6px var(--dot);
+  box-shadow: 0 0 0 2px var(--card);
 }
 /* Narrow month cells on phones: dot only, the number would collide with the day number */
 @media (max-width: 640px) {
@@ -368,13 +515,13 @@
   }
 }
 .th-calendar .th-checkin-green {
-  --dot: #22c55e;
+  --dot: var(--success);
 }
 .th-calendar .th-checkin-amber {
-  --dot: #f59e0b;
+  --dot: var(--warning);
 }
 .th-calendar .th-checkin-red {
-  --dot: #ef4444;
+  --dot: var(--destructive);
 }
 .th-list-dot-mark {
   display: inline-block;
@@ -394,23 +541,23 @@
   color: var(--muted-foreground);
 }
 
-/* Print / "Stáhnout PDF": always the light palette with the Hub accent, colours kept, no app chrome. */
+/* Print / "Stáhnout PDF": always the light palette with the Talon bronze accent, colours kept, no app chrome. */
 @media print {
   :root,
   :root[data-theme="dark"] {
     color-scheme: light;
     --background: oklch(1 0 0);
-    --foreground: oklch(0.18 0.02 260);
+    --foreground: oklch(0.21 0.012 120);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.18 0.02 260);
-    --primary: oklch(0.56 0.16 142);
+    --card-foreground: oklch(0.21 0.012 120);
+    --primary: oklch(0.55 0.115 68);
     --primary-foreground: oklch(0.99 0 0);
-    --secondary: oklch(0.95 0.006 250);
-    --secondary-foreground: oklch(0.22 0.02 260);
-    --muted: oklch(0.955 0.006 250);
-    --muted-foreground: oklch(0.45 0.02 260);
-    --accent: oklch(0.94 0.012 250);
-    --border: oklch(0.88 0.008 250);
+    --secondary: oklch(0.935 0.006 100);
+    --secondary-foreground: oklch(0.22 0.012 120);
+    --muted: oklch(0.948 0.005 100);
+    --muted-foreground: oklch(0.45 0.015 110);
+    --accent: oklch(0.925 0.008 100);
+    --border: oklch(0.88 0.008 100);
   }
   html {
     font-size: 11px; /* rem-based sizes shrink, so the long program fits on fewer pages */
@@ -428,4 +575,9 @@
     size: A4;
     margin: 14mm 12mm;
   }
+}
+
+/* Dialogs and sheets keep their scroll to themselves. */
+dialog {
+  overscroll-behavior: contain;
 }

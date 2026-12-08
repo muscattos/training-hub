@@ -21,9 +21,9 @@ import { loadWorkoutsForPlan } from "@/lib/workout/logged-db";
 const STATUS_TEXT: Record<PlanStatus, string> = { planned: "naplánováno", done: "splněno", partial: "částečně splněno", skipped: "vynecháno" };
 const STATUS_TONE: Record<PlanStatus, string> = {
   planned: "bg-secondary",
-  done: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-  partial: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-  skipped: "bg-zinc-500/15 text-muted-foreground",
+  done: "bg-success/15 text-success",
+  partial: "bg-warning/15 text-warning",
+  skipped: "bg-muted text-muted-foreground",
 };
 
 type PlanRow = CalendarPlan & {
@@ -122,7 +122,7 @@ export default async function PlannedTrainingPage({ params }: PageProps<"/calend
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-primary font-medium first-letter:uppercase">{dateText}</span>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[status]}`}>{STATUS_TEXT[status]}</span>
+        <span className={`rounded-sm px-2 py-0.5 text-xs font-medium ${STATUS_TONE[status]}`}>{STATUS_TEXT[status]}</span>
         {plan.source === "program" && programCopy && <span className="text-muted-foreground text-xs">· {programCopy.programTitle}</span>}
       </div>
 
@@ -130,7 +130,7 @@ export default async function PlannedTrainingPage({ params }: PageProps<"/calend
         <SessionView session={asSession({ id: plan.id, title: plan.title, description: plan.description, items })} hideKind />
       ) : (
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight break-words">{plan.title}</h1>
+          <h1 className="font-display text-[2rem] leading-tight font-semibold break-words">{plan.title}</h1>
           <p className="text-muted-foreground text-sm">{facts.join(" · ")}</p>
           {plan.description && <p className="text-sm leading-relaxed whitespace-pre-line">{plan.description}</p>}
           {plan.structure?.steps ? (
@@ -167,7 +167,7 @@ export default async function PlannedTrainingPage({ params }: PageProps<"/calend
           <ul className="flex flex-col gap-2">
             {linked.map((a) => (
               <li key={a.id}>
-                <Link href={`/activity/${a.id}`} className="bg-card hover:border-primary/50 flex items-center gap-3 rounded-xl border p-3 transition-colors">
+                <Link href={`/activity/${a.id}`} className="bg-card hover:border-primary/50 flex items-center gap-3 rounded-lg border p-3 transition-colors">
                   <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: categoryColor(activityCategory(a)) }} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="font-medium break-words">{a.name || activityLabel(a, sportLabel)}</span>

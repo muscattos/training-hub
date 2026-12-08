@@ -32,11 +32,11 @@ export function ErrorView({ error, retry, homeHref = "/" }: { error: unknown; re
   const Icon = offline ? CloudOff : TriangleAlert;
 
   return (
-    <div className="bg-card mx-auto mt-6 flex max-w-md flex-col items-center gap-3 rounded-2xl border p-6 text-center" role="alert">
-      <span className={offline ? "rounded-full bg-amber-500/15 p-3 text-amber-500" : "bg-destructive/15 text-destructive rounded-full p-3"}>
+    <div className="bg-card notch mx-auto mt-6 flex max-w-md flex-col items-center gap-3 rounded-lg border p-6 text-center" role="alert">
+      <span className={offline ? "rounded-md bg-warning/15 p-3 text-warning" : "bg-destructive/15 text-destructive rounded-md p-3"}>
         <Icon className="size-6" />
       </span>
-      <h1 className="text-lg font-semibold">{offline ? "Jsi bez připojení" : "Tuhle stránku se nepodařilo načíst"}</h1>
+      <h1 className="font-display text-xl font-semibold">{offline ? "Jsi bez připojení" : "Tuhle stránku se nepodařilo načíst"}</h1>
       <p className="text-muted-foreground text-sm">
         {offline
           ? "Stránka se načte sama, jakmile bude signál. Rozpracovaný trénink se mezitím neztratí."

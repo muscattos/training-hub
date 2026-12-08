@@ -7,33 +7,35 @@
  * as soon as the connection is back. Unsaved workout input stays in localStorage meanwhile.
  */
 
-const BG = "#090c12";
-const CARD = "#12161e";
-const BORDER = "#262b33";
-const FG = "#f3f5f8";
-const MUTED = "#979fab";
-const PRIMARY = "#b4f24e";
-const PRIMARY_FG = "#11190a";
+import { TALON_MARK_PATH } from "@/lib/brand";
+import { NIGHT_HEX } from "@/lib/design/palette";
+
+const BG = NIGHT_HEX.background;
+const CARD = NIGHT_HEX.card;
+const BORDER = NIGHT_HEX.border;
+const FG = NIGHT_HEX.foreground;
+const MUTED = NIGHT_HEX.mutedForeground;
+const PRIMARY = NIGHT_HEX.primary;
+const PRIMARY_FG = NIGHT_HEX.primaryForeground;
 
 export const OFFLINE_HTML = `<!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="${BG}"><title>Bez připojení · Training Hub</title>
+<meta name="theme-color" content="${BG}"><title>Bez připojení · Talon</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;
 background:${BG};color:${FG};font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.card{max-width:420px;width:100%;background:${CARD};border:1px solid ${BORDER};border-radius:16px;padding:24px;text-align:center}
-.dot{width:48px;height:48px;margin:0 auto 12px;border-radius:999px;background:rgba(245,158,11,.15);color:#f59e0b;
-display:flex;align-items:center;justify-content:center;font-size:22px}
-h1{font-size:18px;margin:0 0 8px}p{color:${MUTED};font-size:14px;line-height:1.5;margin:0 0 16px}
-button{background:${PRIMARY};color:${PRIMARY_FG};border:0;border-radius:8px;padding:10px 16px;font-weight:600;font-size:14px}
-</style></head><body><div class="card"><div class="dot">&#x26A0;</div>
+.card{max-width:420px;width:100%;background:${CARD};border:1px solid ${BORDER};border-radius:8px;padding:24px;text-align:center}
+.mark{width:40px;height:40px;margin:0 auto 14px;color:${PRIMARY}}
+h1{font-size:19px;margin:0 0 8px;letter-spacing:.01em}p{color:${MUTED};font-size:15px;line-height:1.5;margin:0 0 18px}
+button{background:${PRIMARY};color:${PRIMARY_FG};border:0;border-radius:5px;padding:11px 18px;font-weight:600;font-size:15px;min-height:44px}
+</style></head><body><div class="card"><svg class="mark" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="${TALON_MARK_PATH}"/></svg>
 <h1>Jsi bez připojení</h1>
-<p>Training Hub se načte sám, jakmile bude signál. Rozepsaný trénink zůstal uložený v telefonu a nic se neztratí.</p>
+<p>Talon se načte sám, jakmile bude signál. Rozepsaný trénink zůstal uložený v telefonu a nic se neztratí.</p>
 <button onclick="location.reload()">Zkusit znovu</button></div>
 <script>addEventListener("online",function(){location.reload()});setInterval(function(){if(navigator.onLine)fetch("/manifest.webmanifest",{cache:"no-store"}).then(function(r){if(r.ok)location.reload()}).catch(function(){})},15000)</script>
 </body></html>`;
 
-export const SERVICE_WORKER_JS = `// Training Hub service worker: offline screen only, no caching (see lib/pwa/service-worker.ts).
+export const SERVICE_WORKER_JS = `// Talon service worker: offline screen only, no caching (see lib/pwa/service-worker.ts).
 const OFFLINE_HTML = ${JSON.stringify(OFFLINE_HTML)};
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));

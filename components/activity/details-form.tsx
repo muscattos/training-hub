@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { SELECT_CLASS } from "@/lib/design/fields";
 import { saveActivityDetails, type DetailsState } from "@/app/(owner)/(performance)/activity/[id]/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ACTIVITY_TYPES, TERRAINS } from "@/lib/activities/activity-type";
 import type { ActivityDetails } from "@/lib/activities/details-form";
 
-const selectClass = "border-input h-9 rounded-md border bg-transparent px-3 text-sm";
+const selectClass = `${SELECT_CLASS} w-full`;
 
 /** Owner form: activity type override, rucking load and free-form properties. */
 export function ActivityDetailsForm({
@@ -112,7 +113,7 @@ export function ActivityDetailsForm({
           ))}
         </ul>
       )}
-      {state.ok && <p className="text-sm text-green-600">Uloženo.</p>}
+      {state.ok && <p className="text-sm text-success">Uloženo.</p>}
       <div>
         <Button type="submit" disabled={pending}>
           {pending ? "Ukládám…" : "Uložit"}

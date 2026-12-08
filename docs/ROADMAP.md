@@ -1,8 +1,8 @@
-# Training Hub – roadmapa
+# Talon – roadmapa
 
 Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej `[x]`.
 
-> **Stav k 7. 12. 2026:** na `main` je 45 PR (#1–#45), poslední #45. Body níže jsou ověřené proti kódu (soubory, routy, testy), ne podle čísla fáze. Otevřené body a priority jsou v sekci [Backlog](#backlog-priority).
+> **Stav k 8. 12. 2026:** na `main` je 55 PR (#1–#55), poslední #55. Body níže jsou ověřené proti kódu (soubory, routy, testy), ne podle čísla fáze. Otevřené body a priority jsou v sekci [Backlog](#backlog-priority).
 
 ## Fáze 0 – Základ (1 večer)
 - [x] Next.js + TS + Tailwind + shadcn/ui, GitHub repozitář
@@ -90,7 +90,7 @@ Specifikace v [`PROGRAMS.md`](PROGRAMS.md), datový kontrakt v [`PROGRAM-DATA-SC
 - [x] Štítek důkazů, varování brány kolene, varovné signály kolene zastaví jednotku, uložení do `workout_logs` / `set_logs`, rozpracovaná jednotka přežije zamčení telefonu
 
 **8c – Program jako online dokument**
-- [x] `/programs/[id]`: úvod, fáze, brány, týdny, jednotky, knihovna; obsah vlevo, akcentové barvy Hubu
+- [x] `/programs/[id]`: úvod, fáze, brány, týdny, jednotky, knihovna; obsah vlevo, akcentové barvy aplikace
 - [x] ~~Tiskové CSS a „Stáhnout PDF“~~ Jakub PDF nechce: celý program je online jako jedna stránka, klepnutí na cvik, opakování, zátěž, tempo, pauzu, blok nebo štítek otevře vysvětlení (tiskové CSS zůstává jen pro tisk z prohlížeče)
 
 **8d – Napojení a vyhodnocení**
@@ -153,6 +153,16 @@ Požadavek ze 7. 12. 2026: méně klikání, nic se neztratí, grafy pro trenér
 Požadavek ze 7. 12. 2026 (po offline ukládání #50–#53).
 - [x] Plán na dnes ukazuje stav odcvičení: rozcvičená jednotka má „Pokračovat“, dokončená „Zobrazit“ a počítá se jako splněná i bez záznamu z hodinek
 - [x] Karta „Tento týden“: Po–Ne s tečkami plánů podle stavu (splněno, částečně, vynecháno, rozcvičeno) a tréninky navíc, klepnutí na den otevře kalendář; splněno z plánu, běh km proti plánu, rucking km a kg·km, čas tréninku
+
+## Fáze 10e – Dotažený vzhled na telefonu a tabletu
+Požadavek z 8. 12. 2026: aplikace má působit hotově a dobře fungovat na telefonu (390 px) i tabletu (820 px), bez změny chování a dat. Postup obrazovku po obrazovce (audit rozložení a typografie, přístupnost, telefon/tablet), na konci kontrola podle Web Interface Guidelines. Design skills jsou v `.claude/skills`, kontext produktu v `PRODUCT.md`.
+- [x] Dnes: seznam tréninků na telefonu bez ořezaného času (datum pod názvem místo vlastního sloupce, platí i pro Aktivity a sdílený pohled), české názvy všech sportů z hodinek (žádné `crossCountrySkiing`), „Čas tréninku“ bez „0×“
+- [x] Vizuální overhaul a přejmenování na **Talon** (8. 12. 2026): logo (dráp, `components/layout/talon-mark.tsx`, ikony a offline obrazovka), barvy olivový grafit + jantar s ověřenými zónami Z1–Z5 a barvami sportů (`lib/design/palette.ts`, tokeny v `app/globals.css`), písmo Barlow / Barlow Condensed s tabulkovými číslicemi, ostré rohy se zkoseným rohem karet, nová navigace, dlaždice čísel, kalendář, e-mail. Design manuál v `DESIGN.md` a veřejně na `/design` (ukázka Dnes na telefonu a tabletu, detail tréninku na počítači, vše s ukázkovými daty)
+- [x] Kalendář a stránka tréninku v kalendáři: vzhled FullCalendaru v jazyce Talonu (ostré rohy, kondenzované nadpisy, tabulkové číslice dní), dialogy plánu pojmenované pro čtečky obrazovky, výběrová a textová pole jako ostatní vstupy
+- [x] Výkon: Přehled, Aktivity, detail aktivity, Síla, Zdraví: tabulky se na telefonu posouvají do strany místo přetékání, 2px mezery mezi segmenty grafů, čárové grafy v barvě série (ne v akcentu), tonáž v barvě posilovny, nadpis detailu menší na telefonu, hlavičky tabulek jako popisky v kapitálkách
+- [x] Trénink: Programy, Jednotky, Cviky, formuláře, odcvičení: pole sérií 44 px pro posilovnu, odcvičená série zeleně, editor jednotky na telefonu ve dvou sloupcích, sjednocená výběrová a textová pole (16 px písmo, iPhone nezoomuje), časovače a lišty nad spodní navigací i s výřezem displeje, spodní panel pojmenovaný pro čtečky
+- [x] Profil, sdílený pohled, přihlášení: odkaz „Přeskočit na obsah“, tabulka synchronizací posuvná, chybová a 404 stránka ve stylu Talonu
+- [x] Kontrola podle Web Interface Guidelines: `touch-action: manipulation`, `overscroll-behavior: contain` u dialogů, `translate="no"` u značky, žádné `transition-all`, žádný text menší než 11 px; ukázky obrazovek s vymyšlenými daty na `/design/today`, `/design/prehled`, `/design/kalendar`, `/design/sila`, `/design/zdravi`
 
 ## Fáze 11 – Komunita
 - [ ] Zveřejnit cvik nebo jednotku, procházet veřejné, „Kopírovat do mých“ s počítadlem, oblíbené, řazení podle oblíbenosti

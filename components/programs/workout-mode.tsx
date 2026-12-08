@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TEXTAREA_CLASS } from "@/lib/design/fields";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowLeftRight, Check, ChevronLeft, Hourglass, Info, ShieldAlert } from "lucide-react";
 import { finishWorkout, logSet, unlogSet } from "@/app/(owner)/(training)/programs/[id]/session/[sid]/actions";
@@ -32,11 +33,11 @@ import {
 import { cn } from "@/lib/utils";
 
 const EVIDENCE_TONE: Record<string, string> = {
-  Silné: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-  Střední: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
-  Slabé: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-  Praxe: "bg-zinc-500/15 text-zinc-600 dark:text-zinc-300",
-  Experimentální: "bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400",
+  Silné: "bg-success/15 text-success",
+  Střední: "bg-info/15 text-info",
+  Slabé: "bg-warning/15 text-warning",
+  Praxe: "bg-muted text-muted-foreground",
+  Experimentální: "border border-dashed border-muted-foreground/50 text-muted-foreground",
 };
 
 type SetState = { done: boolean; loadKg: string; reps: string; rir: string; saving?: boolean };
@@ -223,7 +224,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
         <Link href="/programs" className="text-muted-foreground flex items-center gap-1 text-sm">
           <ChevronLeft className="size-4" /> Programy
         </Link>
-        <h1 className="text-xl font-semibold tracking-tight">{s.title}</h1>
+        <h1 className="font-display text-2xl leading-tight font-semibold">{s.title}</h1>
         <p className="text-muted-foreground text-sm first-letter:uppercase">
           {dateText} · {KIND_LABELS[s.kind] ?? s.kind}
           {s.duration_min ? ` · ${s.duration_min} min` : ""}
@@ -234,8 +235,8 @@ export function WorkoutMode({ view }: { view: SessionView }) {
       </div>
 
       {blocked && (
-        <div className="flex gap-2 rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
-          <AlertTriangle className="size-5 shrink-0 text-amber-500" />
+        <div className="flex gap-2 rounded-lg border border-warning/50 bg-warning/10 p-3 text-sm">
+          <AlertTriangle className="size-5 shrink-0 text-warning" />
           <div>
             <strong>Jednotka vyžaduje bránu {s.gate_required}, která ještě není splněná.</strong>
             {view.gate?.criteria && <p className="mt-1">Kritéria: {view.gate.criteria}</p>}
@@ -245,7 +246,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
       )}
 
       {finished ? (
-        <div className="rounded-xl border p-4 text-sm">
+        <div className="rounded-lg border p-4 text-sm">
           <p className="font-medium">{finished}</p>
           <p className="text-muted-foreground mt-1">
             Zapsáno {done} z {total} sérií.
@@ -253,7 +254,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
         </div>
       ) : (
         <WorkoutProgress done={done} total={total}>
-          <Button variant="outline" size="sm" className="border-red-500/50 text-red-600 dark:text-red-400" onClick={() => setKneeOpen(true)}>
+          <Button variant="outline" size="sm" className="border-destructive/50 text-destructive" onClick={() => setKneeOpen(true)}>
             <ShieldAlert /> Koleno
           </Button>
           <Button size="sm" onClick={() => setFinishOpen(true)}>
@@ -267,11 +268,11 @@ export function WorkoutMode({ view }: { view: SessionView }) {
 
       {blocks.map((b, bi) => (
         <section key={bi} className="flex flex-col gap-2">
-          <h2 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">{BLOCK_LABELS[b.block] ?? b.block}</h2>
+          <h2 className="label-caps">{BLOCK_LABELS[b.block] ?? b.block}</h2>
           {b.groups.map((g, gi) => (
             <div
               key={gi}
-              className={cn("flex flex-col gap-2", g.superset && "border-primary/60 relative rounded-2xl border-l-4 pl-2")}
+              className={cn("flex flex-col gap-2", g.superset && "border-primary/60 relative rounded-lg border-l-4 pl-2")}
             >
               {g.superset && <div className="text-primary text-xs font-semibold">Supersérie {g.superset}</div>}
               {g.items.map((it) => {
@@ -279,7 +280,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                 const ex = view.exercises[exId];
                 const swapped = exId !== it.exercise_id;
                 return (
-                  <div key={it.item_order} className="bg-card rounded-2xl border p-3">
+                  <div key={it.item_order} className="bg-card rounded-lg border p-3">
                     <div className="flex items-start gap-2">
                       <button type="button" onClick={() => setDetail(exId)} className="min-w-0 flex-1 text-left">
                         <div className="flex items-center gap-1.5 font-medium">
@@ -297,15 +298,15 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                       )}
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-                      <span className="bg-secondary rounded-full px-2 py-0.5 font-medium">
+                      <span className="bg-secondary rounded-sm px-2 py-0.5 font-medium">
                         {it.sets} × {it.reps}
                         {it.side === "each" && !/strana/i.test(it.reps) ? " / strana" : it.side === "left" ? " levá" : it.side === "right" ? " pravá" : ""}
                       </span>
-                      {it.load && <span className="bg-secondary rounded-full px-2 py-0.5">{it.load}</span>}
-                      {it.tempo && <span className="bg-secondary rounded-full px-2 py-0.5">tempo {it.tempo}</span>}
-                      {it.rest_s ? <span className="bg-secondary rounded-full px-2 py-0.5">pauza {formatClock(it.rest_s)}</span> : null}
+                      {it.load && <span className="bg-secondary rounded-sm px-2 py-0.5">{it.load}</span>}
+                      {it.tempo && <span className="bg-secondary rounded-sm px-2 py-0.5">tempo {it.tempo}</span>}
+                      {it.rest_s ? <span className="bg-secondary rounded-sm px-2 py-0.5">pauza {formatClock(it.rest_s)}</span> : null}
                       {it.evidence && (
-                        <span className={cn("rounded-full px-2 py-0.5", EVIDENCE_TONE[it.evidence] ?? "bg-secondary")}>{it.evidence}</span>
+                        <span className={cn("rounded-sm px-2 py-0.5", EVIDENCE_TONE[it.evidence] ?? "bg-secondary")}>{it.evidence}</span>
                       )}
                     </div>
                     {it.note && <p className="text-muted-foreground mt-1.5 text-sm">{it.note}</p>}
@@ -328,7 +329,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                       );
                     })()}
 
-                    <div className="mt-2 grid grid-cols-[1.25rem_1fr_1fr_1fr_2.75rem] items-center gap-1.5 text-sm">
+                    <div className="mt-2 grid grid-cols-[1.25rem_1fr_1fr_1fr_3rem] items-center gap-1.5 text-sm">
                       <span />
                       <span className="text-muted-foreground text-center text-xs">kg</span>
                       <span className="text-muted-foreground text-center text-xs">opak./s</span>
@@ -336,7 +337,8 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                       <span />
                       {Array.from({ length: it.sets }, (_, i) => i + 1).map((n) => {
                         const st = sets[key(it.item_order, n)];
-                        const input = "h-10 w-full min-w-0 rounded-md border bg-transparent px-1 text-center text-base tabular-nums disabled:opacity-60";
+                        const input =
+          "border-input bg-background/70 dark:bg-background/60 num h-11 w-full min-w-0 rounded-md border px-1 text-center text-base font-semibold outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:opacity-60";
                         return (
                           <div key={n} className="contents">
                             <span className="text-muted-foreground text-center tabular-nums">{n}</span>
@@ -377,8 +379,8 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                               aria-pressed={st.done}
                               aria-label={`Série ${n} hotová`}
                               className={cn(
-                                "flex h-10 items-center justify-center rounded-md border transition-colors",
-                                st.done ? "bg-primary text-primary-foreground border-primary" : "hover:bg-accent",
+                                "flex h-11 items-center justify-center rounded-md border transition-colors",
+                                st.done ? "bg-success text-background border-success" : "hover:bg-accent",
                               )}
                             >
                               <Check className="size-5" />
@@ -427,7 +429,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
                   setSwapFor(null);
                 }}
                 className={cn(
-                  "hover:bg-accent rounded-xl border p-3 text-left",
+                  "hover:bg-accent rounded-lg border p-3 text-left",
                   swaps[swapFor.item_order] === a.alt_exercise_id && "border-primary",
                 )}
               >
@@ -448,7 +450,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
         <div className="flex flex-col gap-3">
           <p className="text-sm">Zaškrtni, co právě cítíš. Jakýkoli z těchto signálů znamená konec dnešní jednotky.</p>
           {KNEE_STOP_SIGNALS.map((sig) => (
-            <label key={sig.id} className="flex items-center gap-3 rounded-xl border p-3 text-sm">
+            <label key={sig.id} className="flex items-center gap-3 rounded-lg border p-3 text-sm">
               <input
                 type="checkbox"
                 className="size-5"
@@ -459,7 +461,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
             </label>
           ))}
           <textarea
-            className="min-h-16 rounded-md border bg-transparent p-2 text-base"
+            className={`${TEXTAREA_CLASS} min-h-16`}
             placeholder="Poznámka (kdy a u jakého cviku)"
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -481,7 +483,7 @@ export function WorkoutMode({ view }: { view: SessionView }) {
             Hotovo {done} z {total} sérií.
           </p>
           <textarea
-            className="min-h-20 rounded-md border bg-transparent p-2 text-base"
+            className={`${TEXTAREA_CLASS} min-h-20`}
             placeholder="Poznámka k tréninku (nepovinná)"
             value={note}
             onChange={(e) => setNote(e.target.value)}

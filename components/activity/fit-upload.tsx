@@ -123,7 +123,7 @@ export function FitUpload() {
                 className={cn(
                   "text-xs",
                   it.state === "error" && "text-destructive",
-                  it.state === "imported" && "text-green-600 dark:text-green-400",
+                  it.state === "imported" && "text-success",
                   it.state === "duplicate" && "text-muted-foreground",
                 )}
               >

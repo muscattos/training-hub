@@ -75,7 +75,7 @@ export function PlanImport({
 
       {state?.stage === "error" && <p className="text-destructive text-sm">{state.message}</p>}
       {state?.stage === "done" && (
-        <p className="text-sm text-emerald-600 dark:text-emerald-400">
+        <p className="text-sm text-success">
           Importováno {state.inserted} tréninků{state.skipped ? `, ${state.skipped} přeskočeno (už v plánu)` : ""}.
         </p>
       )}

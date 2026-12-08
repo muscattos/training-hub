@@ -20,13 +20,13 @@ const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : "�
 function Chip({ children, tone = "muted" }: { children: React.ReactNode; tone?: "muted" | "primary" | "good" | "warn" }) {
   const cls =
     tone === "warn"
-      ? "bg-red-500/15 text-red-700 dark:text-red-300"
+      ? "bg-destructive/15 text-destructive"
       : tone === "good"
-      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+      ? "bg-success/15 text-success"
       : tone === "primary"
         ? "bg-primary/15 text-primary"
         : "bg-secondary text-secondary-foreground";
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${cls}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-medium ${cls}`}>{children}</span>;
 }
 
 /**
@@ -61,7 +61,7 @@ export function ProgressView({
           <ChevronLeft className="size-4" /> {backLabel}
         </Link>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Progrese a testy</h1>
+          <h1 className="font-display text-[2rem] leading-tight font-semibold">Progrese a testy</h1>
           <p className="text-muted-foreground text-sm">{data.title}</p>
         </div>
       </div>
@@ -75,7 +75,8 @@ export function ProgressView({
           {data.weeks.length === 0 ? (
             <p className="text-muted-foreground text-sm">Program ještě nezačal.</p>
           ) : (
-            <table className="w-full text-sm tabular-nums">
+            <div className="-mx-1 overflow-x-auto px-1">
+<table className="w-full text-sm tabular-nums">
               <thead className="text-muted-foreground text-xs">
                 <tr className="text-left">
                   <th className="font-normal">Týden</th>
@@ -102,6 +103,7 @@ export function ProgressView({
                 ))}
               </tbody>
             </table>
+</div>
           )}
         </CardContent>
       </Card>
@@ -117,7 +119,7 @@ export function ProgressView({
             const ok = g.gate_id === "G0" || !!on;
             const records = data.gateStatus.filter((s) => s.gate_id === g.gate_id);
             return (
-              <div key={g.gate_id} className="rounded-xl border p-3">
+              <div key={g.gate_id} className="rounded-lg border p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{g.gate_id}</span>
                   <Chip tone={ok ? "good" : "muted"}>{ok ? (on ? `splněno ${day(on)}` : "platí") : "zatím ne"}</Chip>
@@ -171,7 +173,7 @@ export function ProgressView({
             const reached = last?.value != null ? targetReached(last.value, t.better, targets) : 0;
             const numeric = rs.filter((r) => r.value !== null).map((r) => ({ date: r.date, value: r.value! }));
             return (
-              <details key={t.test_id} className="group rounded-xl border p-3">
+              <details key={t.test_id} className="group rounded-lg border p-3">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
                   <span className="min-w-0 font-medium break-words">{t.name}</span>
                   <span className="flex items-center gap-2 text-sm tabular-nums">
@@ -210,7 +212,7 @@ export function ProgressView({
         <CardContent className="flex flex-col gap-2">
           {logged.length === 0 && <p className="text-muted-foreground text-sm">Zatím žádné zapsané série. Objeví se po prvním tréninku.</p>}
           {logged.map((e) => (
-            <details key={e.id} className="rounded-xl border p-3">
+            <details key={e.id} className="rounded-lg border p-3">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
                 <span className="min-w-0 font-medium break-words">{e.name}</span>
                 <span className="text-muted-foreground text-xs tabular-nums">{e.n} sérií</span>
@@ -279,7 +281,7 @@ function SidesTest({
   const val = (v: number | null) => (v === null ? "–" : fmt(v));
 
   return (
-    <details className="group rounded-xl border p-3">
+    <details className="group rounded-lg border p-3">
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
         <span className="min-w-0 font-medium break-words">{t.name}</span>
         <span className="flex items-center gap-2 text-sm tabular-nums">

@@ -26,7 +26,7 @@ export default async function ProgramSessionAsSessionPage({ params }: PageProps<
       <SessionView
         session={{ id: p.sessionId, owner_id: "", forked_from: null, created_at: "", updated_at: "", visibility: "private", ...p }}
       />
-      <div className="bg-card flex flex-col gap-3 rounded-xl border p-3">
+      <div className="bg-card flex flex-col gap-3 rounded-lg border p-3">
         <form action={runProgramSessionNow.bind(null, p.programId, p.sessionId)}>
           <Button type="submit" className="w-fit">
             <Play /> Odcvičit teď

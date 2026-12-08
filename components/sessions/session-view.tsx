@@ -10,7 +10,7 @@ export function SessionView({ session: s, hideKind = false }: { session: Session
   return (
     <article className="flex flex-col gap-4">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight break-words">{s.title}</h1>
+        <h1 className="font-display text-[2rem] leading-tight font-semibold break-words">{s.title}</h1>
         <p className="text-muted-foreground text-sm">
           {!hideKind && `${label(SESSION_KINDS, s.kind)} · `}{st.exercises} cviků · {st.sets} sérií · {s.duration_min ? `${s.duration_min} min` : `odhad ~${st.estMin} min`}
         </p>
@@ -22,7 +22,7 @@ export function SessionView({ session: s, hideKind = false }: { session: Session
       ) : (
         <ol className="flex flex-col gap-2">
           {lines.map((it) => (
-            <li key={it.index} className="bg-card flex gap-3 rounded-xl border p-3">
+            <li key={it.index} className="bg-card flex gap-3 rounded-lg border p-3">
               <span className="bg-primary/15 text-primary flex h-7 min-w-9 items-center justify-center rounded-md px-1.5 text-sm font-semibold">{it.label}</span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 {it.exercise_id ? (

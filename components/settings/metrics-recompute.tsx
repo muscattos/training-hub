@@ -20,7 +20,7 @@ export function MetricsRecompute({ missing }: { missing: number }) {
           {pending ? "Počítám…" : "Přepočítat vše"}
         </Button>
       </div>
-      {state && <p className={`text-sm ${state.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>{state.message}</p>}
+      {state && <p className={`text-sm ${state.ok ? "text-success" : "text-destructive"}`}>{state.message}</p>}
     </form>
   );
 }

@@ -10,7 +10,7 @@ const OTHER = { l: "r", r: "l" } as const;
 
 /**
  * One view of the body map. Tapping a region calls onSelect; regions with a pain
- * are filled dark green, deeper with higher intensity, and the active one gets an accent outline.
+ * are filled red, deeper with higher intensity, and the active one gets an accent outline.
  */
 export function BodyFigure({
   view,

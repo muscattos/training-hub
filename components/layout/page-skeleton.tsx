@@ -6,7 +6,7 @@
 export function PageSkeleton({ title, variant = "cards" }: { title?: string; variant?: "cards" | "detail" | "list" }) {
   return (
     <div className="flex flex-col gap-6" aria-busy="true" aria-live="polite">
-      {title ? <h1 className="text-2xl font-semibold tracking-tight">{title}</h1> : <Block className="h-8 w-56" />}
+      {title ? <h1 className="font-display text-[2rem] leading-tight font-semibold">{title}</h1> : <Block className="h-8 w-56" />}
       <span className="sr-only">Načítám…</span>
       {variant === "cards" && (
         <>
@@ -42,5 +42,5 @@ export function PageSkeleton({ title, variant = "cards" }: { title?: string; var
 }
 
 function Block({ className }: { className: string }) {
-  return <div className={`bg-muted animate-pulse rounded-xl ${className}`} />;
+  return <div className={`bg-muted animate-pulse rounded-lg ${className}`} />;
 }

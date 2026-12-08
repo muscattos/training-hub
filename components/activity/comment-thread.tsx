@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { TEXTAREA_CLASS } from "@/lib/design/fields";
 import { Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -74,7 +75,7 @@ export function CommentThread({
             return (
               <div key={c.id} className={cn("group flex max-w-[85%] flex-col gap-0.5", mine ? "items-end self-end" : "items-start")}>
                 <div className="text-muted-foreground flex items-center gap-1.5 px-1 text-xs">
-                  <span className={cn("font-semibold", c.author === "coach" ? "text-sky-500" : "text-primary")}>
+                  <span className={cn("font-semibold", c.author === "coach" ? "text-info" : "text-primary")}>
                     {label[c.author]}
                   </span>
                   <span>{formatCommentTime(c.created_at)}</span>
@@ -93,9 +94,9 @@ export function CommentThread({
                 </div>
                 <div
                   className={cn(
-                    "rounded-2xl px-3 py-2 text-sm break-words whitespace-pre-wrap",
+                    "rounded-lg px-3 py-2 text-sm break-words whitespace-pre-wrap",
                     // colour follows the author, side follows the viewer
-                    c.author === "owner" ? "bg-primary text-primary-foreground" : "bg-sky-500/15 border border-sky-500/30",
+                    c.author === "owner" ? "bg-primary/12 border border-primary/30" : "bg-info/12 border border-info/30",
                     mine ? "rounded-br-sm" : "rounded-bl-sm",
                   )}
                 >
@@ -123,7 +124,7 @@ export function CommentThread({
           maxLength={COMMENT_MAX_LENGTH}
           placeholder={`Píšeš jako ${label[viewer]}…`}
           aria-label="Nový komentář"
-          className="placeholder:text-muted-foreground border-input focus-visible:border-ring focus-visible:ring-ring/50 min-h-10 flex-1 resize-y rounded-xl border bg-transparent px-3 py-2 text-base outline-none focus-visible:ring-[3px] md:text-sm"
+          className={`${TEXTAREA_CLASS} min-h-10 flex-1 resize-y`}
         />
         <Button type="submit" size="icon" disabled={pending || !text.trim()} aria-label="Odeslat komentář" title="Odeslat">
           <Send />

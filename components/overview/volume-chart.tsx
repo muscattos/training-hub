@@ -73,10 +73,10 @@ export function VolumeChart({ volumes, calendarHref }: { volumes: WeekVolume[]; 
                 active !== null && active !== i && "opacity-45",
               )}
             >
-              <div className="flex flex-col justify-end overflow-hidden rounded-t-[4px]" style={{ height: `${(total / max) * 100}%` }}>
+              <div className="flex flex-col justify-end gap-0.5 overflow-hidden rounded-t-[4px]" style={{ height: `${(total / max) * 100}%` }}>
                 {categories.map((c) =>
                   !hidden.has(c) && v.byCategory[c] ? (
-                    <div key={c} style={{ flexGrow: v.byCategory[c], background: categoryColor(c) }} className="min-h-px" />
+                    <div key={c} style={{ flexGrow: v.byCategory[c], background: categoryColor(c) }} className="min-h-0.5" />
                   ) : null,
                 )}
               </div>
@@ -99,7 +99,7 @@ export function VolumeChart({ volumes, calendarHref }: { volumes: WeekVolume[]; 
               onClick={() => toggle(c)}
               aria-pressed={on}
               className={cn(
-                "flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs transition-all",
+                "flex items-center gap-1.5 rounded-sm border px-2.5 py-0.5 text-xs transition-colors",
                 on ? "bg-secondary" : "text-muted-foreground opacity-60 hover:opacity-100",
               )}
             >

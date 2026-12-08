@@ -89,7 +89,7 @@ export function ShareLinks({ links, origin }: { links: ShareLinkRow[]; origin: s
           })}
         </ul>
       )}
-      {revokeMsg && <p className={`text-sm ${revokeMsg.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>{revokeMsg.message}</p>}
+      {revokeMsg && <p className={`text-sm ${revokeMsg.ok ? "text-success" : "text-destructive"}`}>{revokeMsg.message}</p>}
 
       <form action={action} className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">
@@ -104,7 +104,7 @@ export function ShareLinks({ links, origin }: { links: ShareLinkRow[]; origin: s
           {pending ? "Vytvářím…" : "Vytvořit nový odkaz"}
         </Button>
       </form>
-      {state && <p className={`text-sm ${state.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>{state.message}</p>}
+      {state && <p className={`text-sm ${state.ok ? "text-success" : "text-destructive"}`}>{state.message}</p>}
       <p className="text-muted-foreground text-xs">
         Odkaz ukáže přehled, kalendář a detail tréninků a trenér může psát komentáře. S právem úprav navíc v kalendáři přidá,
         upraví, přesune a smaže běhy a naimportuje plán z Excelu; jednotky programu a tvoje vlastní jednotky zůstanou jen pro

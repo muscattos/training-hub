@@ -1,3 +1,4 @@
+import { STATUS_HEX } from "@/lib/design/palette";
 import { addDays } from "@/lib/calendar/dates";
 import { regionLabel, TISSUE_LABEL, type Tissue } from "./body";
 
@@ -143,7 +144,11 @@ export const LEVEL_LABEL: Record<Level, string> = {
   red: "Spíš odpočinek",
 };
 
-export const LEVEL_COLOR: Record<Level, string> = { green: "#22c55e", amber: "#f59e0b", red: "#ef4444" };
+/** Theme-aware colour per level (CSS variables: usable in style, SVG attributes and color-mix). */
+export const LEVEL_COLOR: Record<Level, string> = { green: "var(--success)", amber: "var(--warning)", red: "var(--destructive)" };
+
+/** The same levels as hex, for the e-mail (no CSS variables there). */
+export const LEVEL_HEX: Record<Level, string> = { green: STATUS_HEX.success, amber: STATUS_HEX.warning, red: STATUS_HEX.danger };
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 

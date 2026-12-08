@@ -22,7 +22,7 @@ export default async function SessionsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Tréninkové jednotky</h1>
+          <h1 className="font-display text-[2rem] leading-tight font-semibold">Tréninkové jednotky</h1>
           <p className="text-muted-foreground text-sm">Tvoje jednotky a jednotky z tréninkového plánu. Otevři, odcvič nebo vlož do kalendáře.</p>
         </div>
         {!error && (
@@ -64,7 +64,7 @@ export default async function SessionsPage() {
             const st = sessionStats(s.items);
             return (
               <li key={s.id}>
-                <Link href={`/sessions/${s.id}`} className="bg-card hover:border-primary/50 flex h-full flex-col gap-1 rounded-xl border p-3 transition-colors">
+                <Link href={`/sessions/${s.id}`} className="bg-card hover:border-primary/50 flex h-full flex-col gap-1 rounded-lg border p-3 transition-colors">
                   <span className="font-medium break-words">{s.title}</span>
                   <span className="text-muted-foreground text-xs">
                     {label(SESSION_KINDS, s.kind)} · {st.exercises} cviků · {st.sets} sérií · ~{s.duration_min ?? st.estMin} min · upraveno{" "}
@@ -85,7 +85,7 @@ export default async function SessionsPage() {
         .map((g) => (
           <section key={g.programId} className="flex flex-col gap-2">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight">Z tréninkového plánu</h2>
+              <h2 className="font-display text-xl font-semibold">Z tréninkového plánu</h2>
               <p className="text-muted-foreground text-sm">
                 {g.programTitle}: každá jednotka jen jednou, i když se v plánu opakuje. Hodnoty jsou z nejbližšího týdne.
               </p>
@@ -95,7 +95,7 @@ export default async function SessionsPage() {
                 <li key={s.session_id}>
                   <Link
                     href={`/sessions/program/${encodeURIComponent(g.programId)}/${encodeURIComponent(s.session_id)}`}
-                    className="bg-card hover:border-primary/50 flex h-full flex-col gap-1 rounded-xl border p-3 transition-colors"
+                    className="bg-card hover:border-primary/50 flex h-full flex-col gap-1 rounded-lg border p-3 transition-colors"
                   >
                     <span className="font-medium break-words">{s.title}</span>
                     <span className="text-muted-foreground text-xs">

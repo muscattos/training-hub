@@ -33,7 +33,7 @@ export default async function ProgramsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Programy</h1>
+        <h1 className="font-display text-[2rem] leading-tight font-semibold">Programy</h1>
         <p className="text-muted-foreground text-sm">Silové a mobilní programy importované z Excelu.</p>
       </div>
 
@@ -91,7 +91,7 @@ export default async function ProgramsPage() {
                     <div className="min-w-0">
                       <span className="font-medium">Verze {v.version_no}</span>
                       {active && (
-                        <span className="bg-primary/15 text-primary ml-2 rounded-full px-2 py-0.5 text-xs">aktivní</span>
+                        <span className="bg-primary/15 text-primary ml-2 rounded-sm px-2 py-0.5 text-xs">aktivní</span>
                       )}
                       <div className="text-muted-foreground text-xs break-words">
                         {when(v.imported_at)}
@@ -114,7 +114,7 @@ export default async function ProgramsPage() {
       ))}
 
       {/* Once a program exists, importing is rare: keep it folded so the page shows the training first. */}
-      <details className="group bg-card rounded-xl border" open={programs.length === 0}>
+      <details className="group bg-card rounded-lg border" open={programs.length === 0}>
         <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium select-none">
           <span className="text-muted-foreground mr-1 inline-block transition-transform group-open:rotate-90">›</span> Import programu z Excelu
           (nová verze)

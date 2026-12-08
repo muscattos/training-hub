@@ -17,7 +17,7 @@ export function HoldTimerBar({ timer }: { timer: HoldTimer }) {
   return (
     <div
       className={cn(
-        "fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-2xl border p-4 shadow-lg sm:bottom-4",
+        "fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-lg border p-4 shadow-lg sm:bottom-4",
         step.kind === "switch" ? "bg-secondary" : "bg-card",
       )}
       role="timer"

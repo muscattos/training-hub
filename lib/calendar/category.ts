@@ -1,4 +1,5 @@
 import { ACTIVITY_TYPES, isActivityType, type ActivityType } from "@/lib/activities/activity-type";
+import { SERIES } from "@/lib/design/palette";
 
 /**
  * One vocabulary for plan and reality: planned workouts store an ActivityType key as `sport`,
@@ -28,18 +29,18 @@ export function categoryLabel(c: string): string {
   return isActivityType(c) ? ACTIVITY_TYPES[c] : c;
 }
 
-/** Colour per category (works on light and dark backgrounds). */
+/** Colour per category, from the validated categorical order (lib/design/palette.ts). Works on both themes. */
 export const CATEGORY_COLORS: Record<ActivityType, string> = {
-  running: "#2563eb",
-  trail_running: "#0d9488",
-  rucking: "#a16207",
-  hiking: "#65a30d",
-  walking: "#84cc16",
-  karate: "#dc2626",
-  strength: "#7c3aed",
-  cycling: "#ea580c",
-  mtb: "#c2410c",
-  other: "#64748b",
+  running: SERIES.blue,
+  trail_running: SERIES.aqua,
+  rucking: SERIES.yellow,
+  hiking: SERIES.green,
+  walking: SERIES.magenta,
+  karate: SERIES.red,
+  strength: SERIES.violet,
+  cycling: SERIES.orange,
+  mtb: SERIES.orange,
+  other: SERIES.gray,
 };
 
 export function categoryColor(c: string): string {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { SELECT_CLASS, TEXTAREA_CLASS } from "@/lib/design/fields";
 import { deletePlannedWorkout, savePlannedWorkout, type PlanActionState } from "@/app/(owner)/(plan)/calendar/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +10,6 @@ import { ACTIVITY_TYPES } from "@/lib/activities/activity-type";
 import type { CalendarPlan } from "@/lib/calendar/events";
 import { StructureView } from "./structure-view";
 
-const fieldClass = "border-input rounded-md border bg-transparent px-3 text-sm";
 
 export type PlanDraft = { date: string; plan?: CalendarPlan };
 
@@ -75,11 +75,12 @@ export function PlanDialog({
     <dialog
       ref={ref}
       onClose={onClose}
+      aria-labelledby="plan-dialog-title"
       className="bg-background text-foreground m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border p-0 shadow-xl backdrop:bg-black/50"
     >
       {draft && (
         <form key={plan?.id ?? draft.date} action={action} className="flex flex-col gap-4 p-5">
-          <h2 className="text-lg font-semibold">{plan ? "Plánování" : "Nový plánovaný trénink"}</h2>
+          <h2 id="plan-dialog-title" className="font-display text-xl font-semibold">{plan ? "Plánování" : "Nový plánovaný trénink"}</h2>
           {plan && <input type="hidden" name="id" value={plan.id} />}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
@@ -88,7 +89,7 @@ export function PlanDialog({
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="plan-sport">Sport</Label>
-              <select id="plan-sport" name="sport" required defaultValue={plan?.sport ?? "running"} className={`${fieldClass} h-9`}>
+              <select id="plan-sport" name="sport" required defaultValue={plan?.sport ?? "running"} className={`${SELECT_CLASS} w-full`}>
                 {Object.entries(ACTIVITY_TYPES).map(([k, label]) => (
                   <option key={k} value={k}>
                     {label}
@@ -126,7 +127,7 @@ export function PlanDialog({
               rows={3}
               maxLength={2000}
               defaultValue={plan?.description ?? ""}
-              className={`${fieldClass} py-2`}
+              className={TEXTAREA_CLASS}
             />
           </div>
 

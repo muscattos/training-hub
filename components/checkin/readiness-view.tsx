@@ -23,7 +23,7 @@ export function ScoreRing({ score, color, size = 112 }: { score: number; color: 
   const c = 2 * Math.PI * r;
   const arc = 0.75; // 270° gauge
   return (
-    // overflow visible: the glow of the arc must not be cut off at the edge of the box
+    // overflow visible: the round caps of the arc must not be cut off at the edge of the box
     <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`Připravenost ${score} ze 100`} className="shrink-0 overflow-visible">
       <g transform="rotate(135 50 50)">
         <circle
@@ -33,7 +33,7 @@ export function ScoreRing({ score, color, size = 112 }: { score: number; color: 
           fill="none"
           stroke="color-mix(in oklch, var(--foreground) 12%, transparent)"
           strokeWidth="8"
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={`${c * arc} ${c}`}
         />
         <circle
@@ -43,17 +43,16 @@ export function ScoreRing({ score, color, size = 112 }: { score: number; color: 
           fill="none"
           stroke={color}
           strokeWidth="8"
-          strokeLinecap="round"
-          // a round cap adds half the stroke width at each end, so a tiny score still shows as a dot
-          strokeDasharray={`${Math.max(0.01, c * arc * (Math.min(100, Math.max(0, score)) / 100))} ${c}`}
-          style={{ filter: `drop-shadow(0 0 6px color-mix(in oklch, ${color} 45%, transparent))` }}
+          strokeLinecap="butt"
+          // a flat cap, so the arc ends on the exact score; a tiny score still shows as a sliver
+          strokeDasharray={`${Math.max(1.5, c * arc * (Math.min(100, Math.max(0, score)) / 100))} ${c}`}
         />
       </g>
-      <text x="50" y="54" textAnchor="middle" className="fill-foreground" style={{ fontSize: 30, fontWeight: 700 }}>
+      <text x="50" y="56" textAnchor="middle" className="fill-foreground font-display" style={{ fontSize: 34, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
         {score}
       </text>
-      <text x="50" y="72" textAnchor="middle" className="fill-muted-foreground" style={{ fontSize: 9 }}>
-        ze 100
+      <text x="50" y="73" textAnchor="middle" className="fill-muted-foreground font-display" style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.08em" }}>
+        ZE 100
       </text>
     </svg>
   );
@@ -77,14 +76,14 @@ export function WeekBars({ trend, height = 72 }: { trend: Trend; height?: number
               <div className="bg-muted h-1 rounded-full" />
             ) : (
               <div
-                className="rounded-t-md rounded-b-sm transition-all"
+                className="rounded-t-sm rounded-b-xs transition-[height] duration-200 ease-out"
                 style={{ height: `${Math.max(4, d.score)}%`, background: LEVEL_COLOR[d.level!] }}
               />
             )}
           </div>
         ))}
       </div>
-      <div className="text-muted-foreground flex gap-1.5 text-[10px]">
+      <div className="text-muted-foreground flex gap-1.5 text-[11px]">
         {trend.days.map((d) => (
           <span key={d.date} className="flex-1 text-center">
             {WEEKDAY(d.date)}
@@ -103,7 +102,7 @@ export function TrendLine({ trend }: { trend: Trend }) {
   const Icon = diff >= 0 ? TrendingUp : TrendingDown;
   return (
     <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-      <Icon className={cn("size-3.5", diff >= 0 ? "text-emerald-500" : "text-amber-500")} />
+      <Icon className={cn("size-3.5", diff >= 0 ? "text-success" : "text-warning")} />
       Ø 7 dní <b className="text-foreground">{Math.round(trend.avg7)}</b> · tvůj průměr {Math.round(trend.baseline)} (
       {diff > 0 ? "+" : ""}
       {diff})
@@ -119,12 +118,12 @@ export function AlertList({ alerts }: { alerts: Alert[] }) {
         <li
           key={i}
           className={cn(
-            "flex gap-2 rounded-xl border px-3 py-2 text-sm",
-            a.severity === "warn" ? "border-amber-500/40 bg-amber-500/10" : "bg-muted/50",
+            "flex gap-2 rounded-lg border px-3 py-2 text-sm",
+            a.severity === "warn" ? "border-warning/40 bg-warning/10" : "bg-muted/50",
           )}
         >
           {a.severity === "warn" ? (
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-500" />
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
           ) : (
             <Info className="text-muted-foreground mt-0.5 size-4 shrink-0" />
           )}
@@ -156,7 +155,7 @@ export function ReadinessResult({
         <ScoreRing score={day.score} color={color} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span
-            className="w-fit rounded-full px-2.5 py-0.5 text-sm font-semibold"
+            className="w-fit rounded-sm px-2.5 py-0.5 text-sm font-semibold"
             style={{ background: `color-mix(in oklch, ${color} 18%, transparent)`, color }}
           >
             {LEVEL_LABEL[day.level]}
@@ -170,7 +169,7 @@ export function ReadinessResult({
           <ul className="text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
             {day.readiness.parts.map((p) => (
               <li key={p.label}>
-                {p.label} <b className={cn(p.points < 0 ? "text-amber-500" : "text-foreground")}>{p.points > 0 ? Math.round(p.points) : p.points}</b>
+                {p.label} <b className={cn(p.points < 0 ? "text-warning" : "text-foreground")}>{p.points > 0 ? Math.round(p.points) : p.points}</b>
               </li>
             ))}
           </ul>

@@ -1,6 +1,6 @@
-# PROJEKT 102 – datový kontrakt (Excel → PDF → Training Hub)
+# PROJEKT 102 – datový kontrakt (Excel → PDF → Talon)
 
-**Jeden soubor `.xlsx` = jediný zdroj pravdy.** Claude projekt ho vytváří, Training Hub ho importuje a PDF se z něj generuje. Názvy listů a sloupců jsou **závazné** a nemění se bez změny verze `schema_version`.
+**Jeden soubor `.xlsx` = jediný zdroj pravdy.** Claude projekt ho vytváří, Talon ho importuje a PDF se z něj generuje. Názvy listů a sloupců jsou **závazné** a nemění se bez změny verze `schema_version`.
 
 ID: malá písmena, číslice a pomlčky (`front-squat`, `w03-s1`). Všechny reference mezi listy jsou přes ID. Listy, jejichž název začíná `_` (např. `_README`), importér ignoruje. Datum ve formátu `YYYY-MM-DD`. Vzor je v `program-template.xlsx`.
 

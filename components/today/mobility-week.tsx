@@ -16,7 +16,7 @@ export function MobilityWeekCard({ week, today }: { week: MobilityWeek; today: s
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <p className="text-sm">
-          <span className={cn("text-2xl font-semibold tabular-nums", reached && "text-emerald-600 dark:text-emerald-400")}>
+          <span className={cn("text-2xl font-semibold tabular-nums", reached && "text-success")}>
             {week.done} / {week.target}
           </span>{" "}
           <span className="text-muted-foreground">dní odcvičeno</span>
@@ -27,7 +27,7 @@ export function MobilityWeekCard({ week, today }: { week: MobilityWeek; today: s
               <span
                 className={cn(
                   "size-7 rounded-full border-2",
-                  d.done ? "bg-primary border-primary" : d.planned ? "border-primary/50" : "border-border",
+                  d.done ? "bg-success border-success" : d.planned ? "border-muted-foreground/70" : "border-border",
                   d.date === today && "ring-ring ring-2 ring-offset-2 ring-offset-background",
                 )}
                 title={d.done ? "odcvičeno" : d.planned ? "naplánováno" : "nic"}

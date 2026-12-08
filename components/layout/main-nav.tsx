@@ -7,7 +7,7 @@ import {
   CircleUser,
   Dumbbell,
   LayoutDashboard,
-  Sunrise,
+  Crosshair,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 // Icons by name, so server layouts can pass plain (serializable) sections.
 const ICONS: Record<NavIcon, LucideIcon> = {
-  today: Sunrise,
+  today: Crosshair,
   calendar: CalendarDays,
   training: Dumbbell,
   performance: TrendingUp,
@@ -29,11 +29,11 @@ function useActiveId(sections: NavSection[]) {
   return activeSection(sections, usePathname())?.id;
 }
 
-/** Pill navigation in the header (tablet and desktop). */
+/** Header navigation (tablet and desktop): icon + label, the current section underlined in amber at the header's edge. */
 export function MainNav({ sections = OWNER_SECTIONS }: { sections?: NavSection[] }) {
   const activeId = useActiveId(sections);
   return (
-    <nav className="hidden items-center gap-1 sm:flex">
+    <nav aria-label="Hlavní navigace" className="hidden h-full items-stretch gap-1 sm:flex">
       {sections.map((s) => {
         const active = s.id === activeId;
         const Icon = ICONS[s.icon];
@@ -43,13 +43,15 @@ export function MainNav({ sections = OWNER_SECTIONS }: { sections?: NavSection[]
             href={s.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-all",
+              "relative flex items-center gap-2 px-2.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150 lg:px-3.5",
+              "after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:transition-colors",
+              "focus-visible:ring-ring rounded-sm focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
               active
-                ? "bg-primary/15 text-primary ring-primary/30 ring-1"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                ? "text-foreground after:bg-primary"
+                : "text-muted-foreground hover:text-foreground after:bg-transparent",
             )}
           >
-            <Icon className="size-4" />
+            <Icon className={cn("size-4", active && "text-primary")} aria-hidden />
             {s.label}
           </Link>
         );
@@ -63,7 +65,8 @@ export function BottomNav({ sections = OWNER_SECTIONS }: { sections?: NavSection
   const activeId = useActiveId(sections);
   return (
     <nav
-      className="bg-background/85 fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur-lg sm:hidden print:hidden"
+      aria-label="Hlavní navigace"
+      className="bg-background fixed inset-x-0 bottom-0 z-20 border-t sm:hidden print:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="mx-auto flex max-w-md justify-around">
@@ -76,12 +79,13 @@ export function BottomNav({ sections = OWNER_SECTIONS }: { sections?: NavSection
               href={s.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition-colors",
-                active ? "text-primary" : "text-muted-foreground",
+                "font-display relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.75rem] font-semibold tracking-[0.04em] uppercase transition-colors duration-150",
+                "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+                active ? "text-foreground" : "text-muted-foreground",
               )}
             >
-              {active && <span className="bg-primary absolute top-0 h-0.5 w-8 rounded-full" />}
-              <Icon className="size-5" strokeWidth={active ? 2.4 : 2} />
+              {active && <span className="bg-primary absolute top-0 h-0.5 w-10" aria-hidden />}
+              <Icon className={cn("size-5", active && "text-primary")} strokeWidth={active ? 2.25 : 1.75} aria-hidden />
               {s.label}
             </Link>
           );

@@ -59,12 +59,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Profil a nastavení</h1>
+      <h1 className="font-display text-[2rem] leading-tight font-semibold">Profil a nastavení</h1>
 
       {welcome && (
         <Card className="border-primary/40 bg-primary/5">
           <CardHeader>
-            <CardTitle>Vítej v Training Hubu!</CardTitle>
+            <CardTitle>Vítej v Talonu!</CardTitle>
             <CardDescription>
               Na začátek vyplň níže tepovou frekvenci (max. a klidovou), ať sedí tepové zóny, a v kartě Garmin propoj své hodinky: tréninky se
               pak budou stahovat samy. Pak si můžeš poskládat jednotku v{" "}
@@ -175,7 +175,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
             </div>
           )}
             {syncRuns && syncRuns.length > 0 && (
-              <table className="w-full text-sm tabular-nums">
+              <div className="overflow-x-auto"><table className="w-full text-sm whitespace-nowrap tabular-nums">
                 <thead className="text-muted-foreground text-left text-xs">
                   <tr>
                     <th className="py-1 pr-3 font-medium">Spuštěno</th>
@@ -196,7 +196,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
         </CardContent>
       </Card>

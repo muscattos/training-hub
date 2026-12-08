@@ -1,3 +1,4 @@
+import { NIGHT_HEX } from "@/lib/design/palette";
 import { activityLabel } from "@/lib/activities/activity-type";
 import { sportLabel } from "@/lib/activities/sports";
 import { formatDistance, formatDuration } from "@/lib/format";
@@ -80,7 +81,7 @@ export function activityEvent(a: CalendarActivity): CalendarEvent {
     editable: false,
     backgroundColor: color,
     borderColor: color,
-    textColor: "#ffffff",
+    textColor: NIGHT_HEX.background,
     classNames: ["th-activity"],
     extendedProps: { kind: "activity", activityId: a.id, plannedId: a.planned_workout_id },
   };

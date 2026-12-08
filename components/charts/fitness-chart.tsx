@@ -1,5 +1,6 @@
 "use client";
 
+import { SERIES, ZONE_COLORS } from "@/lib/design/palette";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/ui/segmented";
 import uPlot from "uplot";
@@ -19,7 +20,7 @@ export function FitnessChart({ data }: { data: FitnessPoint[] }) {
   useEffect(() => {
     const container = el.current;
     if (!container || data.length === 0) return;
-    const axisColor = getComputedStyle(container).color || "#6b7280";
+    const axisColor = getComputedStyle(container).color || ZONE_COLORS[0];
     const grid = { stroke: "rgba(127,127,127,0.15)" };
     const fmt = (v: number | null) => (v == null ? "–" : Math.round(v).toString());
     const plot = new uPlot(
@@ -35,9 +36,9 @@ export function FitnessChart({ data }: { data: FitnessPoint[] }) {
         ],
         series: [
           { label: "Den", value: (_u, v) => (v == null ? "–" : new Date(v * 1000).toLocaleDateString("cs-CZ")) },
-          { label: "Fitness (CTL)", stroke: "#2563eb", width: 2, value: (_u, v) => fmt(v) },
-          { label: "Únava (ATL)", stroke: "#dc2626", width: 1.5, value: (_u, v) => fmt(v) },
-          { label: "Forma (TSB)", stroke: "#16a34a", width: 1.5, dash: [4, 4], value: (_u, v) => fmt(v) },
+          { label: "Fitness (CTL)", stroke: SERIES.blue, width: 2, value: (_u, v) => fmt(v) },
+          { label: "Únava (ATL)", stroke: SERIES.orange, width: 1.5, value: (_u, v) => fmt(v) },
+          { label: "Forma (TSB)", stroke: SERIES.green, width: 1.5, dash: [4, 4], value: (_u, v) => fmt(v) },
         ],
       },
       [data.map((d) => toUnix(d.day)), data.map((d) => d.ctl), data.map((d) => d.atl), data.map((d) => d.tsb)],
@@ -60,7 +61,7 @@ export function EfChart({ data }: { data: { day: string; ef: number }[] }) {
   useEffect(() => {
     const container = el.current;
     if (!container || data.length === 0) return;
-    const axisColor = getComputedStyle(container).color || "#6b7280";
+    const axisColor = getComputedStyle(container).color || ZONE_COLORS[0];
     const grid = { stroke: "rgba(127,127,127,0.15)" };
     const plot = new uPlot(
       {
@@ -73,7 +74,7 @@ export function EfChart({ data }: { data: { day: string; ef: number }[] }) {
           { stroke: axisColor, grid, values: dateAxis },
           { stroke: axisColor, grid, size: 40, values: (_u, vals) => vals.map((v) => v.toLocaleString("cs-CZ", { maximumFractionDigits: 2 })) },
         ],
-        series: [{}, { label: "EF", stroke: "#2563eb", width: 1.5, points: { show: true, size: 6 } }],
+        series: [{}, { label: "EF", stroke: SERIES.blue, width: 1.5, points: { show: true, size: 6 } }],
       },
       [data.map((d) => toUnix(d.day)), data.map((d) => d.ef)],
       container,

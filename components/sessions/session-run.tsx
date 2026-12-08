@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TEXTAREA_CLASS } from "@/lib/design/fields";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, Hourglass } from "lucide-react";
 import { finishRun, logRunSet, unlogRunSet } from "@/app/(owner)/(training)/sessions/run-actions";
@@ -186,12 +187,12 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
         <Link href={backHref} className="text-muted-foreground flex items-center gap-1 text-sm">
           <ChevronLeft className="size-4" /> Zpět na jednotku
         </Link>
-        <h1 className="text-xl font-semibold tracking-tight">{ctx.title}</h1>
+        <h1 className="font-display text-2xl leading-tight font-semibold">{ctx.title}</h1>
         <p className="text-muted-foreground text-sm first-letter:uppercase">{dateText}</p>
       </div>
 
       {finished ? (
-        <div className="rounded-xl border p-4 text-sm">
+        <div className="rounded-lg border p-4 text-sm">
           <p className="font-medium">Jednotka je zapsaná.</p>
           <p className="text-muted-foreground mt-1">
             Odcvičeno {done} z {total} sérií.
@@ -206,9 +207,10 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
 
       {lines.map((it) => {
         const i = it.index;
-        const input = "h-10 w-full min-w-0 rounded-md border bg-transparent px-1 text-center text-base tabular-nums disabled:opacity-60";
+        const input =
+          "border-input bg-background/70 dark:bg-background/60 num h-11 w-full min-w-0 rounded-md border px-1 text-center text-base font-semibold outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:opacity-60";
         return (
-          <section key={i} className={cn("bg-card rounded-2xl border p-3", it.superset && "border-l-primary/60 -mt-2 border-l-4")}>
+          <section key={i} className={cn("bg-card rounded-lg border p-3", it.superset && "border-l-primary/60 -mt-2 border-l-4")}>
             <div className="flex items-start gap-2">
               <span className="bg-primary/15 text-primary flex h-7 min-w-9 items-center justify-center rounded-md px-1.5 text-sm font-semibold">{it.label}</span>
               {it.exercise_id && ctx.exercises[it.exercise_id] ? (
@@ -224,12 +226,12 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
               )}
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="bg-secondary rounded-full px-2 py-0.5 font-medium">
+              <span className="bg-secondary rounded-sm px-2 py-0.5 font-medium">
                 {it.sets} × {it.reps}
               </span>
-              {it.load && <span className="bg-secondary rounded-full px-2 py-0.5">{it.load}</span>}
-              {it.tempo && <span className="bg-secondary rounded-full px-2 py-0.5">tempo {it.tempo}</span>}
-              {it.rest_s ? <span className="bg-secondary rounded-full px-2 py-0.5">pauza {formatClock(it.rest_s)}</span> : null}
+              {it.load && <span className="bg-secondary rounded-sm px-2 py-0.5">{it.load}</span>}
+              {it.tempo && <span className="bg-secondary rounded-sm px-2 py-0.5">tempo {it.tempo}</span>}
+              {it.rest_s ? <span className="bg-secondary rounded-sm px-2 py-0.5">pauza {formatClock(it.rest_s)}</span> : null}
             </div>
             {it.note && <p className="text-muted-foreground mt-1.5 text-sm">{it.note}</p>}
             <LastTimeHint last={ctx.last[itemKey(it)]} targetReps={it.reps} />
@@ -244,7 +246,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
               );
             })()}
 
-            <div className="mt-2 grid grid-cols-[1.25rem_1fr_1fr_2.75rem] items-center gap-1.5 text-sm">
+            <div className="mt-2 grid grid-cols-[1.25rem_1fr_1fr_3rem] items-center gap-1.5 text-sm">
               <span />
               <span className="text-muted-foreground text-center text-xs">kg</span>
               <span className="text-muted-foreground text-center text-xs">opak./s</span>
@@ -281,8 +283,8 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
                       aria-pressed={st.done}
                       aria-label={`${it.name}, série ${n} hotová`}
                       className={cn(
-                        "flex h-10 items-center justify-center rounded-md border transition-colors",
-                        st.done ? "bg-primary text-primary-foreground border-primary" : "hover:bg-accent",
+                        "flex h-11 items-center justify-center rounded-md border transition-colors",
+                        st.done ? "bg-success text-background border-success" : "hover:bg-accent",
                       )}
                     >
                       <Check className="size-5" />
@@ -299,7 +301,7 @@ export function SessionRun({ ctx, backHref }: { ctx: RunContext; backHref: strin
         <div className="flex flex-col gap-2">
           <textarea
             rows={2}
-            className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
+            className={TEXTAREA_CLASS}
             placeholder="Poznámka k tréninku (jak to šlo, co upravit příště)"
             value={note}
             onChange={(e) => setNote(e.target.value)}

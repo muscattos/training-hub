@@ -1,5 +1,6 @@
 "use client";
 
+import { STATUS_HEX, ZONE_COLORS } from "@/lib/design/palette";
 import { useEffect, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
@@ -52,7 +53,7 @@ function Chart({ t, series, band, range, cursor, onHover, onRange }: ChartProps)
     const container = el.current;
     if (!container) return;
     const css = getComputedStyle(container);
-    const axisColor = css.getPropertyValue("color") || "#6b7280";
+    const axisColor = css.getPropertyValue("color") || ZONE_COLORS[0];
     const gridColor = "rgba(127,127,127,0.15)";
     // the initial draw reports the full range; ignore it so a remount does not clear the selection
     let ready = false;
@@ -112,7 +113,7 @@ function Chart({ t, series, band, range, cursor, onHover, onRange }: ChartProps)
           ? [
               {
                 label: "Mimo pásmo",
-                stroke: "#ef4444",
+                stroke: STATUS_HEX.danger,
                 width: 2,
                 spanGaps: false,
                 points: { show: false },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SELECT_CLASS } from "@/lib/design/fields";
 import { ExerciseDetail } from "@/components/programs/exercise-detail";
 import { ExerciseProgress } from "@/components/programs/exercise-progress";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,7 @@ import type { Library } from "@/lib/programs/library-db";
 import { EVIDENCE } from "@/lib/programs/schema";
 import type { Exercise } from "@/lib/programs/types";
 
-const selectCls = "border-input bg-background h-9 min-w-0 rounded-md border px-2 text-sm";
+const selectCls = SELECT_CLASS;
 
 /** Searchable exercise library with filters, full descriptions, alternatives and logged progress. */
 export function ExerciseLibrary({ library }: { library: Library }) {
@@ -67,7 +68,7 @@ export function ExerciseLibrary({ library }: { library: Library }) {
 
       <div className="flex flex-col gap-2">
         {list.map((e) => (
-          <details key={e.exercise_id} id={e.exercise_id} className="bg-card scroll-mt-20 rounded-xl border p-3">
+          <details key={e.exercise_id} id={e.exercise_id} className="bg-card scroll-mt-20 rounded-lg border p-3">
             <summary className="flex cursor-pointer list-none flex-col gap-1">
               <span className="font-medium break-words">{e.name_cs}</span>
               <span className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
@@ -82,7 +83,7 @@ export function ExerciseLibrary({ library }: { library: Library }) {
               <ExerciseDetail ex={e} exercises={byId} />
               {e.alternatives.length > 0 && (
                 <div>
-                  <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">Alternativy</div>
+                  <div className="label-caps mb-1">Alternativy</div>
                   <ol className="flex flex-col gap-1 text-sm">
                     {e.alternatives.map((a) => (
                       <li key={a.rank}>

@@ -126,7 +126,7 @@ export function useBandControl(series: ChartSeries, t: number[], range: TimeRang
       )}
       {stats && stats.totalS > 0 && (
         <p className="tabular-nums">
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400">v pásmu {pct(stats.inS, stats.totalS)}</span>
+          <span className="font-semibold text-success">v pásmu {pct(stats.inS, stats.totalS)}</span>
           <span className="text-muted-foreground">
             {" "}
             · {pace ? "rychleji" : "pod"} {pct(stats.belowS, stats.totalS)} · {pace ? "pomaleji" : "nad"} {pct(stats.aboveS, stats.totalS)}

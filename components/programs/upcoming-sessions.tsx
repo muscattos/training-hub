@@ -14,7 +14,7 @@ export function UpcomingSessions({ sessions, today }: { sessions: UpcomingSessio
     <div className="flex flex-col gap-3">
       {days.map((d) => (
         <div key={d}>
-          <div className={cn("mb-1 text-xs font-semibold tracking-wider uppercase", d === today ? "text-primary" : "text-muted-foreground")}>
+          <div className={cn("label-caps mb-1", d === today && "text-primary!")}>
             {d === today ? "Dnes · " : ""}
             {dayText(d)}
           </div>
@@ -25,12 +25,12 @@ export function UpcomingSessions({ sessions, today }: { sessions: UpcomingSessio
                 <li key={s.session_id}>
                   <Link
                     href={`/programs/${encodeURIComponent(s.programId)}/session/${encodeURIComponent(s.session_id)}`}
-                    className="hover:bg-accent flex items-center gap-3 rounded-xl border p-3"
+                    className="hover:bg-accent flex items-center gap-3 rounded-lg border p-3"
                   >
                     <span
                       className={cn(
                         "flex size-7 shrink-0 items-center justify-center rounded-full border",
-                        s.logged === "finished" && "bg-primary text-primary-foreground border-primary",
+                        s.logged === "finished" && "bg-success text-background border-success",
                         s.logged === "started" && "border-primary text-primary",
                       )}
                     >

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { SELECT_CLASS, TEXTAREA_CLASS } from "@/lib/design/fields";
 import { saveExercise, type ExerciseFormState } from "@/app/(owner)/(training)/exercises/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,8 +11,8 @@ import { LIMITS } from "@/lib/exercises/validate";
 import { EQUIPMENT, LEVELS, MUSCLES, PATTERNS } from "@/lib/exercises/vocab";
 import { cn } from "@/lib/utils";
 
-const selectCls = "border-input bg-background h-9 w-full rounded-md border px-2 text-sm";
-const areaCls = "border-input bg-background w-full rounded-md border px-3 py-2 text-sm leading-relaxed";
+const selectCls = `${SELECT_CLASS} w-full`;
+const areaCls = `${TEXTAREA_CLASS} leading-relaxed`;
 
 function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
@@ -35,7 +36,7 @@ function ChipPicker({ name, options, initial, error, label }: { name: string; op
             <input type="checkbox" name={name} value={value} defaultChecked={initial.includes(value)} className="peer sr-only" />
             <span
               className={cn(
-                "inline-block rounded-full border px-2.5 py-1 text-xs transition-colors",
+                "inline-block rounded-sm border px-2.5 py-1 text-xs transition-colors",
                 "peer-checked:bg-primary/15 peer-checked:text-primary peer-checked:border-primary/40 peer-focus-visible:ring-ring/50 peer-focus-visible:ring-2",
               )}
             >

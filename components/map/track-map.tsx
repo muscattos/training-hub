@@ -4,15 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CircleMarker, LayerGroup, Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { zoneIndex } from "@/lib/activities/selection";
-import { ZONE_COLORS } from "@/components/activity/zone-bars";
+import { NIGHT_HEX, ZONE_COLORS } from "@/lib/design/palette";
 
 /** `breakBefore`: do not connect to the previous point (e.g. a gap left by the privacy zone). */
 export type TrackPoint = { idx: number; lat: number; lon: number; hr: number | null; breakBefore?: boolean };
 
-/** Fallback without zones: blue (easy) → red (hard), relative to this activity's heart-rate range. */
-const HR_COLORS = ["#2563eb", "#0891b2", "#16a34a", "#ca8a04", "#ea580c", "#dc2626"];
-const NO_HR = "#6b7280";
-const SELECTION = "#d4ff3a";
+/** Fallback without zones: the zone ramp (light = easy, dark = hard), relative to this activity's heart-rate range. */
+const HR_COLORS = ZONE_COLORS.slice(1);
+const NO_HR = ZONE_COLORS[0];
+const SELECTION = NIGHT_HEX.primary;
 
 function makeColorFor(points: TrackPoint[], zoneBounds: number[] | null) {
   if (zoneBounds?.length) {
@@ -206,14 +206,14 @@ export function TrackMap({
 
   return (
     <div className="flex flex-col gap-2">
-      <div ref={el} className="h-72 w-full cursor-crosshair overflow-hidden rounded-xl border sm:h-96" />
+      <div ref={el} className="h-72 w-full cursor-crosshair overflow-hidden rounded-lg border sm:h-96" />
       {zoneBounds?.length ? (
         <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           <span>Trasa podle tepových zón:</span>
           {ZONE_COLORS.map((c, i) =>
             i === 0 && zoneBounds[0] === 0 ? null : (
               <span key={i} className="flex items-center gap-1">
-                <span className="inline-block h-1.5 w-4 rounded-full" style={{ background: c }} />Z{i}
+                <span className="inline-block h-1.5 w-4 rounded-xs" style={{ background: c }} />Z{i}
               </span>
             ),
           )}

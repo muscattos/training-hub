@@ -29,7 +29,7 @@ export function PlanPicker({ activityId, current, options }: { activityId: strin
       <Button type="submit" variant="outline" size="sm" disabled={pending}>
         {pending ? "Ukládám…" : "Uložit"}
       </Button>
-      {state && <span className={`text-sm ${state.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>{state.message}</span>}
+      {state && <span className={`text-sm ${state.ok ? "text-success" : "text-destructive"}`}>{state.message}</span>}
     </form>
   );
 }
