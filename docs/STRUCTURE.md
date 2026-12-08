@@ -1,4 +1,4 @@
-# Training Hub – mapa aplikace
+# Talon – mapa aplikace
 
 Kde co je, ať se dá v kódu rychle zorientovat. Kód je rozdělený stejně jako navigace: **5 sekcí**, každá má
 svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patří kam) určuje jediný soubor
@@ -23,6 +23,8 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 **Ukládání bez signálu**: všechna ukládání při odcvičení (série, odškrtnutí, dokončení) jdou přes frontu `lib/workout/save-queue.ts` (hook `components/workout/use-save-queue.ts`). Běží jedno po druhém; když požadavek neprojde, zkouší se znovu (1 s, 2 s … 30 s, hned po návratu připojení). Offline čeká, dokud signál nebude; online to po 5 pokusech vzdá a ukáže chybu. `components/workout/save-status.tsx` ukáže „Bez signálu: N záznamů čeká“ a zavření stránky se s neuloženým zeptá.
 
 **Stránka Dnes**: plán na dnes a stav odcvičení (`lib/today/plan.ts`: `workoutStates`, `planAction`), „Tento týden“ (`lib/today/week.ts`, `components/today/week-card.tsx`, součty sdílí s týdenním e-mailem přes `totalsFor` v `lib/weekly/build.ts`), mobilita (`lib/today/mobility.ts`). Data načítá `lib/today/queries.ts`.
+
+**Design systém (Talon)**: pravidla v `DESIGN.md`, tokeny v `app/globals.css` (`:root` světlé, `[data-theme="dark"]` tmavé, utility `num`, `label-caps`, `notch`). Barvy pro canvas a e-mail (uPlot, Leaflet, e-mail) jsou hex v `lib/design/palette.ts` (zóny, série, stavy), jméno a značka v `lib/brand.ts` + `components/layout/talon-mark.tsx`. Rozdělení čísla a jednotky v dlaždicích `lib/design/units.ts`. Třídy pro nativní `<select>` a `<textarea>` jsou v `lib/design/fields.ts`. Veřejný manuál `app/design/page.tsx` a ukázky obrazovek s vymyšlenými daty z `lib/design/sample.ts`: `app/design/today`, `prehled`, `kalendar` (+ `kalendar/feed/route.ts`), `sila`, `zdravi`.
 
 **Jednotky z plánu**: `lib/sessions/from-program.ts` (jedna jednotka na název, převod řádků programu) a `lib/sessions/program-db.ts`, stránka `/sessions/program/<program>/<session>`.
 

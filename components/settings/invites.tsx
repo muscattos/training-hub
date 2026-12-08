@@ -42,7 +42,7 @@ export function Invites({ invites, origin, now }: { invites: InviteRow[]; origin
               <li key={i.code} className="flex flex-col gap-2 rounded-lg border p-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <code className="text-base font-semibold tracking-wider">{formatInviteCode(i.code)}</code>
-                  <span className={`text-xs ${used || expired ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400"}`}>{status}</span>
+                  <span className={`text-xs ${used || expired ? "text-muted-foreground" : "text-success"}`}>{status}</span>
                 </div>
                 {i.note && <div className="text-muted-foreground text-xs">Pro: {i.note}</div>}
                 <div className="flex flex-wrap gap-2">
@@ -77,7 +77,7 @@ export function Invites({ invites, origin, now }: { invites: InviteRow[]; origin
           {pending ? "Vytvářím…" : "Vytvořit pozvánku"}
         </Button>
       </form>
-      {state && <p className={`text-sm ${state.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>{state.message}</p>}
+      {state && <p className={`text-sm ${state.ok ? "text-success" : "text-destructive"}`}>{state.message}</p>}
       <p className="text-muted-foreground text-xs">
         Pozvánka platí 14 dní pro jeden účet. Kamarád otevře odkaz, vyplní jméno, e-mail a heslo a hned se přihlásí. Jeho data vidí jen on,
         ty je neuvidíš (a on tvoje taky ne). Svůj Garmin si propojí sám vlastním klíčem v Profilu.

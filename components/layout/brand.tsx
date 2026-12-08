@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { Activity } from "lucide-react";
+import { TalonMark } from "@/components/layout/talon-mark";
 
-/** App logo: lime pulse badge + name. */
+/** Lockup: amber claw + condensed wordmark. */
 export function Brand({ href }: { href: string }) {
   return (
-    <Link href={href} className="group flex items-center gap-2 font-semibold tracking-tight">
-      <span className="bg-primary text-primary-foreground grid size-8 place-items-center rounded-lg shadow-[0_0_18px_var(--glow)] transition-transform group-hover:scale-105">
-        <Activity className="size-4.5" strokeWidth={2.5} />
-      </span>
-      <span>
-        Training<span className="text-primary">Hub</span>
-      </span>
+    <Link
+      href={href}
+      aria-label="Talon – domů"
+      className="group -m-1 flex items-center gap-2 rounded-sm p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      <TalonMark className="text-primary size-7 transition-transform duration-150 ease-out group-hover:-rotate-6" />
+      <span translate="no" className="font-display text-[1.375rem] leading-none font-bold tracking-[0.14em] uppercase">Talon</span>
     </Link>
   );
 }

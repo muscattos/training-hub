@@ -11,7 +11,7 @@ export function CoachComments({ comments }: { comments: RecentComment[] }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <MessageCircle className="text-primary size-4" /> Od trenéra
+          <MessageCircle className="text-muted-foreground size-4" aria-hidden /> Od trenéra
         </CardTitle>
       </CardHeader>
       <CardContent>

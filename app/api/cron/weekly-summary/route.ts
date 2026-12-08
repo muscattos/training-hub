@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   const summary = await loadWeeklySummary(db, week);
   const { subject, html } = renderWeeklyEmail(summary, { appUrl: appUrlFromEnv(request.nextUrl.origin), name: nameFromMetadata(user.user.user_metadata) });
 
-  const from = process.env.WEEKLY_SUMMARY_FROM || "Training Hub <onboarding@resend.dev>";
+  const from = process.env.WEEKLY_SUMMARY_FROM || "Talon <onboarding@resend.dev>";
   const sent = await sendEmail({ from, to, subject, html, idempotencyKey: `weekly-summary/${userId}/${week}` }, apiKey);
   if (!sent.ok) {
     console.error(`[weekly-summary] Resend HTTP ${sent.status}: ${sent.error}`);

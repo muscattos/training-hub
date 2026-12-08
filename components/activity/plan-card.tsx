@@ -92,7 +92,8 @@ export function PlanCard({
       <CardContent className="flex flex-col gap-4">
         {plan ? (
           <>
-            <table className="w-full max-w-xl text-sm tabular-nums">
+            <div className="-mx-1 overflow-x-auto px-1">
+<table className="w-full max-w-xl text-sm tabular-nums">
               <thead className="text-muted-foreground text-left text-xs">
                 <tr>
                   <th className="py-1 pr-3 font-medium" />
@@ -110,6 +111,7 @@ export function PlanCard({
                 ))}
               </tbody>
             </table>
+</div>
             {plan.description && <p className="text-sm whitespace-pre-line">{plan.description}</p>}
             {plan.structure?.steps ? (
               <StructureView steps={plan.structure.steps} />

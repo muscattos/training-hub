@@ -5,7 +5,7 @@ export function ExerciseDetail({ ex, exercises }: { ex: Exercise; exercises: Rec
   const section = (label: string, text: string | null) =>
     text ? (
       <div>
-        <div className="text-muted-foreground mb-0.5 text-xs font-medium tracking-wide uppercase">{label}</div>
+        <div className="label-caps mb-0.5">{label}</div>
         <p className="text-sm whitespace-pre-line">{text}</p>
       </div>
     ) : null;
@@ -20,7 +20,7 @@ export function ExerciseDetail({ ex, exercises }: { ex: Exercise; exercises: Rec
       {section("Nastavení", ex.setup)}
       {steps.length > 0 && (
         <div>
-          <div className="text-muted-foreground mb-0.5 text-xs font-medium tracking-wide uppercase">Provedení</div>
+          <div className="label-caps mb-0.5">Provedení</div>
           <ol className="list-decimal pl-5 text-sm">
             {steps.map((s, i) => (
               <li key={i}>{s}</li>
@@ -31,8 +31,8 @@ export function ExerciseDetail({ ex, exercises }: { ex: Exercise; exercises: Rec
       {section("Na co myslet", ex.cues)}
       {section("Časté chyby", ex.common_errors)}
       {ex.knee_notes && (
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
-          <div className="mb-0.5 text-xs font-medium tracking-wide text-amber-600 uppercase dark:text-amber-400">Koleno</div>
+        <div className="rounded-lg border border-warning/40 bg-warning/10 p-3">
+          <div className="label-caps text-warning! mb-0.5">Koleno</div>
           <p className="text-sm">{ex.knee_notes}</p>
         </div>
       )}

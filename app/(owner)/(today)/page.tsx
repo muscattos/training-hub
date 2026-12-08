@@ -37,7 +37,7 @@ export default async function TodayPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Dnes</h1>
+        <h1 className="font-display text-[2rem] leading-tight font-semibold">Dnes</h1>
         <p className="text-muted-foreground text-sm first-letter:uppercase">{title}</p>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">

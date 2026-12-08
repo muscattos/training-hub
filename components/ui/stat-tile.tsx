@@ -1,7 +1,11 @@
 import type { LucideIcon } from "lucide-react";
+import { splitUnit } from "@/lib/design/units";
 import { cn } from "@/lib/utils";
 
-/** Big-number tile with an icon, used for key metrics. `accent` paints the icon in a custom colour. */
+/**
+ * Instrument readout: caps label, big tabular number, the unit set smaller beside it.
+ * `accent` colours the icon only (identity), never the number (text stays in text inks).
+ */
 export function StatTile({
   label,
   value,
@@ -19,29 +23,33 @@ export function StatTile({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
+  const { number, unit } = splitUnit(value);
   return (
-    <div
-      className={cn(
-        "group bg-card/60 hover:bg-accent/40 relative overflow-hidden rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:shadow-md",
-        className,
-      )}
-      title={hint}
-    >
-      <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
-        {Icon && <Icon className="text-primary size-3.5 shrink-0" style={accent ? { color: accent } : undefined} />}
-        <span className="truncate">{label}</span>
+    <div className={cn("bg-card/60 relative min-w-0 rounded-md border px-3 py-2.5", className)} title={hint}>
+      <div className="flex items-center gap-1.5">
+        {Icon && (
+          <Icon
+            className="text-muted-foreground size-3.5 shrink-0"
+            style={accent ? { color: accent } : undefined}
+            aria-hidden
+          />
+        )}
+        <span className="label-caps truncate">{label}</span>
       </div>
       <div
         className={cn(
-          "mt-1 font-semibold tracking-tight tabular-nums",
-          size === "sm" && "text-base",
-          size === "md" && "text-xl",
-          size === "lg" && "text-3xl",
+          "font-display num mt-1 leading-none font-semibold whitespace-nowrap",
+          size === "sm" && "text-xl",
+          size === "md" && "text-[1.75rem]",
+          size === "lg" && "text-[2.5rem]",
         )}
       >
-        {value}
+        {number}
+        {unit && (
+          <span className={cn("text-muted-foreground ml-1 font-medium", size === "lg" ? "text-lg" : "text-sm")}>{unit}</span>
+        )}
       </div>
-      {hint && <div className="text-muted-foreground mt-0.5 text-[11px] leading-tight">{hint}</div>}
+      {hint && <div className="text-muted-foreground mt-1.5 text-xs leading-snug">{hint}</div>}
     </div>
   );
 }

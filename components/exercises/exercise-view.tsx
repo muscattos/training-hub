@@ -4,7 +4,7 @@ import { EQUIPMENT, LEVELS, MUSCLES, PATTERNS, label } from "@/lib/exercises/voc
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-1.5">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{title}</h2>
+      <h2 className="label-caps">{title}</h2>
       {children}
     </section>
   );
@@ -14,7 +14,7 @@ function Chips({ items, tone = "muted" }: { items: string[]; tone?: "primary" | 
   return (
     <div className="flex flex-wrap gap-1.5">
       {items.map((t) => (
-        <span key={t} className={tone === "primary" ? "bg-primary/15 text-primary rounded-full px-2.5 py-0.5 text-xs" : "bg-muted rounded-full px-2.5 py-0.5 text-xs"}>
+        <span key={t} className={tone === "primary" ? "bg-primary/15 text-primary rounded-sm px-2.5 py-0.5 text-xs" : "bg-muted rounded-sm px-2.5 py-0.5 text-xs"}>
           {t}
         </span>
       ))}
@@ -27,7 +27,7 @@ export function ExerciseView({ exercise: e, hideTitle = false }: { exercise: Exe
   return (
     <article className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        {!hideTitle && <h1 className="text-2xl font-semibold tracking-tight break-words">{e.name}</h1>}
+        {!hideTitle && <h1 className="font-display text-[2rem] leading-tight font-semibold break-words">{e.name}</h1>}
         <p className="text-muted-foreground text-sm">
           {[e.name_en, label(PATTERNS, e.pattern), label(LEVELS, e.level), e.unilateral ? "jednostranně" : null].filter(Boolean).join(" · ")}
         </p>

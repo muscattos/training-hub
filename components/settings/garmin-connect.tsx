@@ -22,7 +22,7 @@ function dateText(iso: string) {
 
 function Result({ state }: { state: GarminActionState }) {
   if (!state) return null;
-  return <p className={`text-sm ${state.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>{state.message}</p>;
+  return <p className={`text-sm ${state.ok ? "text-success" : "text-destructive"}`}>{state.message}</p>;
 }
 
 /** Connect your own Garmin: paste a Personal API key once, the hourly sync does the rest. */
@@ -42,7 +42,7 @@ export function GarminConnect({ connection, today }: { connection: GarminConnect
             {connection.source === "env" ? "Propojeno klíčem z nastavení serveru (Vercel)" : `Propojeno, klíč …${connection.hint ?? ""}`}
           </div>
           {connection.expires_on && (
-            <div className={expiresSoon ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}>
+            <div className={expiresSoon ? "text-warning" : "text-muted-foreground"}>
               Klíč platí do {dateText(connection.expires_on)}
               {expiresSoon && " – brzy vyprší, vytvoř v Garminu nový a vlož ho sem."}
             </div>

@@ -12,7 +12,7 @@ const fmt = (n: number, digits = 0) => n.toLocaleString("cs-CZ", { maximumFracti
 
 function Tile({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: string; value: string; sub?: string | null }) {
   return (
-    <div className="bg-background/40 flex min-w-0 flex-col gap-0.5 rounded-xl border px-3 py-2">
+    <div className="bg-background/40 flex min-w-0 flex-col gap-0.5 rounded-lg border px-3 py-2">
       <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
         <Icon className="size-3.5" aria-hidden />
         {label}
@@ -36,7 +36,7 @@ export function WatchStrip({ watch }: { watch: WatchDay }) {
       : null;
 
   return (
-    <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4 sm:px-5" aria-label="Data z hodinek">
+    <section className="bg-card flex flex-col gap-3 rounded-lg border p-4 sm:px-5" aria-label="Data z hodinek">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-semibold">Z hodinek</h2>
         <span className="text-muted-foreground text-xs">Garmin, noc před tímto ránem</span>

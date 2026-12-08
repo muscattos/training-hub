@@ -224,12 +224,12 @@ export async function ActivityDetail({
           {shared ? "Kalendář" : "Aktivity"}
         </Link>
         <span
-          className="w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold"
+          className="w-fit rounded-sm px-2.5 py-0.5 text-xs font-semibold"
           style={{ color: catColor, background: `color-mix(in oklch, ${catColor} 16%, transparent)` }}
         >
           {categoryLabel(category)}
         </span>
-        <h1 className="text-3xl font-bold tracking-tight">{a.name ?? activityLabel(a, sportLabel)}</h1>
+        <h1 className="font-display text-[2rem] leading-tight font-bold sm:text-4xl">{a.name ?? activityLabel(a, sportLabel)}</h1>
         <p className="text-muted-foreground text-sm">
           {activityLabel(a, sportLabel)} · {formatLocalDateTime(a.start_time, a.timezone)}
           {extra?.devices.length ? ` · ${extra.devices.join(", ")}` : ""}
@@ -269,7 +269,7 @@ export async function ActivityDetail({
         <Card id="komentare" className="scroll-mt-20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MessageCircle className="text-primary size-4" />
+              <MessageCircle className="text-muted-foreground size-4" aria-hidden />
               Komentáře
             </CardTitle>
           </CardHeader>

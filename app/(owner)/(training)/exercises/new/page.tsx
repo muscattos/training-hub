@@ -8,7 +8,7 @@ export default function NewExercisePage() {
       <Link href="/exercises" className="text-muted-foreground text-sm">
         ← Knihovna cviků
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Nový cvik</h1>
+      <h1 className="font-display text-[2rem] leading-tight font-semibold">Nový cvik</h1>
       <ExerciseForm id={null} initial={EMPTY_EXERCISE} />
     </div>
   );

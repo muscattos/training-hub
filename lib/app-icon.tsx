@@ -1,13 +1,12 @@
 import { ImageResponse } from "next/og";
+import { BRAND_HEX, TALON_MARK_PATH } from "@/lib/brand";
 
-// Same pulse glyph as the Brand badge (lucide "activity"), drawn as raw SVG
-// because ImageResponse cannot render React icon components from lucide.
-const PULSE_PATH =
-  "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2";
-
-/** Square app icon: lime pulse on the dark app background. Full-bleed so it also works as a maskable icon. */
+/**
+ * Square app icon: amber claw on the night background. Full-bleed with the mark inside the
+ * maskable safe zone (centre 80 %), so Android can crop it to any shape.
+ */
 export function renderAppIcon(size: number) {
-  const glyph = Math.round(size * 0.56);
+  const glyph = Math.round(size * 0.58);
   return new ImageResponse(
     (
       <div
@@ -17,11 +16,11 @@ export function renderAppIcon(size: number) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#14161c",
+          background: BRAND_HEX.night,
         }}
       >
-        <svg width={glyph} height={glyph} viewBox="0 0 24 24" fill="none">
-          <path d={PULSE_PATH} stroke="#c6f04a" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+        <svg width={glyph} height={glyph} viewBox="0 0 32 32" fill={BRAND_HEX.amber}>
+          <path d={TALON_MARK_PATH} />
         </svg>
       </div>
     ),

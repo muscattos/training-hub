@@ -1,14 +1,14 @@
-# Training Hub – modul „Programy“ (specifikace pro Claude Code)
+# Talon – modul „Programy“ (specifikace pro Claude Code)
 
-> Ulož do repozitáře Training Hubu jako `docs/PROGRAMS.md` a přidej do `ROADMAP.md` jako **Fázi 7**. Datový kontrakt je `docs/PROGRAM-DATA-SCHEMA.md` (zkopíruj sem `DATA-SCHEMA.md`).
+> Ulož do repozitáře Talonu jako `docs/PROGRAMS.md` a přidej do `ROADMAP.md` jako **Fázi 7**. Datový kontrakt je `docs/PROGRAM-DATA-SCHEMA.md` (zkopíruj sem `DATA-SCHEMA.md`).
 
 ## Cíl
-Importovat tréninkový program z Excelu a zobrazit ho **interaktivně** ve stylu Training Hubu. Funguje i jako „PDF, na které se dá klikat“: celý program jde číst jako dokument, ale každý cvik, série a pauza je interaktivní.
+Importovat tréninkový program z Excelu a zobrazit ho **interaktivně** ve stylu Talonu. Funguje i jako „PDF, na které se dá klikat“: celý program jde číst jako dokument, ale každý cvik, série a pauza je interaktivní.
 
 ## Funkce
 1. **Import** (owner): nahrát `.xlsx` → validace podle schématu (přehledný seznam chyb) → náhled → uložit jako novou verzi programu. Předchozí verze zůstávají.
-2. **Program jako dokument** (`/programs/[id]`): úvod, fáze, brány, týdny, jednotky a knihovna. Navigace obsahem vlevo, akcentové barvy Training Hubu. Všechno online, bez PDF: klepnutím na cvik, opakování, zátěž, tempo, pauzu nebo štítek se otevře vysvětlení.
-3. **Napojení na kalendář:** jednotky programu se zobrazí jako `planned_workouts` (fáze 4 Training Hubu). Odjetý trénink z Garminu se k nim páruje jako dosud.
+2. **Program jako dokument** (`/programs/[id]`): úvod, fáze, brány, týdny, jednotky a knihovna. Navigace obsahem vlevo, akcentové barvy Talonu. Všechno online, bez PDF: klepnutím na cvik, opakování, zátěž, tempo, pauzu nebo štítek se otevře vysvětlení.
+3. **Napojení na kalendář:** jednotky programu se zobrazí jako `planned_workouts` (fáze 4 Talonu). Odjetý trénink z Garminu se k nim páruje jako dosud.
 4. **Jednotka v tréninkovém režimu** (`/programs/[id]/session/[sid]`), optimalizovaná pro mobil:
    - Každá série je řádek se zaškrtávátkem. Lze zapsat skutečnou zátěž, opakování a RIR (předvyplněno plánem).
    - **Odpočet pauzy** se spustí po odškrtnutí série (pauza z plánu, ±15 s, zvuk a vibrace na konci).
@@ -25,4 +25,4 @@ Importovat tréninkový program z Excelu a zobrazit ho **interaktivně** ve styl
 ## Akceptační kritéria
 - Ukázkový `program-template.xlsx` se naimportuje bez chyb. Rozbitý soubor ukáže chyby s číslem listu a řádku.
 - Na telefonu jde odcvičit celou jednotku: série, odpočet pauz, výměna cviku, zápis. Žádný horizontální scroll.
-- PDF export obsahuje všechny týdny a celou knihovnu, s barvami Training Hubu.
+- PDF export obsahuje všechny týdny a celou knihovnu, s barvami Talonu.

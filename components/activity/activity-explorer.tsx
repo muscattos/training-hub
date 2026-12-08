@@ -53,8 +53,8 @@ export function ActivityExplorer({
       )}
 
       {stats && range && (
-        <div className="border-primary/40 bg-primary/5 animate-in fade-in slide-in-from-top-1 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border p-3 text-sm">
-          <div className="text-primary text-xs font-semibold tracking-wide uppercase">Vybraný úsek</div>
+        <div className="border-primary/40 bg-primary/5 animate-in fade-in slide-in-from-top-1 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border p-3 text-sm">
+          <div className="label-caps text-primary!">Vybraný úsek</div>
           <Stat label="Čas" value={formatDuration(stats.durationS)} />
           {stats.distanceM != null && <Stat label="Vzdálenost" value={formatDistance(stats.distanceM)} />}
           {stats.avgSpeed != null && stats.avgSpeed > 0 && (
@@ -86,7 +86,7 @@ export function ActivityExplorer({
                     onClick={() => toggle(s.key)}
                     aria-pressed={on}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all",
+                      "flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors",
                       on ? "bg-secondary text-foreground" : "text-muted-foreground opacity-60 hover:opacity-100",
                     )}
                   >

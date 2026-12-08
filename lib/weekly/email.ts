@@ -1,6 +1,7 @@
 import { addDays } from "@/lib/calendar/dates";
 import { categoryColor, categoryLabel } from "@/lib/calendar/category";
-import { LEVEL_COLOR, LEVEL_LABEL } from "@/lib/checkin/score";
+import { LEVEL_HEX, LEVEL_LABEL } from "@/lib/checkin/score";
+import { NIGHT_HEX, SERIES, STATUS_HEX, ZONE_COLORS } from "@/lib/design/palette";
 import type { PlanItem, Totals, WeeklySummary } from "./build";
 
 /**
@@ -10,22 +11,23 @@ import type { PlanItem, Totals, WeeklySummary } from "./build";
  */
 
 export const EMAIL_THEME = {
-  background: "#090c12",
-  card: "#12161e",
-  border: "#262b33",
-  foreground: "#f3f5f8",
-  muted: "#1d2229",
-  mutedForeground: "#979fab",
-  primary: "#b4f24e",
-  primaryForeground: "#11190a",
-  destructive: "#ff6467",
+  background: NIGHT_HEX.background,
+  card: NIGHT_HEX.card,
+  border: NIGHT_HEX.border,
+  foreground: NIGHT_HEX.foreground,
+  muted: NIGHT_HEX.muted,
+  mutedForeground: NIGHT_HEX.mutedForeground,
+  primary: NIGHT_HEX.primary,
+  primaryForeground: NIGHT_HEX.primaryForeground,
+  destructive: STATUS_HEX.danger,
+  warning: STATUS_HEX.warning,
   // same accents as the overview page
-  fitness: "#3b82f6",
-  fatigue: "#ef4444",
-  form: "#22c55e",
-  low: "#16a34a",
-  moderate: "#ca8a04",
-  high: "#dc2626",
+  fitness: SERIES.blue,
+  fatigue: SERIES.orange,
+  form: SERIES.green,
+  low: ZONE_COLORS[1],
+  moderate: ZONE_COLORS[3],
+  high: ZONE_COLORS[5],
 } as const;
 
 const T = EMAIL_THEME;
@@ -163,7 +165,7 @@ function planSection(s: WeeklySummary): string {
   if (total === 0) return muted("Na tento týden nebyl v kalendáři žádný plán.");
   const pills =
     pill(`✔ ${counts.done} splněno`, T.form) +
-    (counts.partial ? pill(`◐ ${counts.partial} částečně`, T.moderate) : "") +
+    (counts.partial ? pill(`◐ ${counts.partial} částečně`, T.warning) : "") +
     (counts.skipped ? pill(`✖ ${counts.skipped} vynecháno`, T.destructive) : "") +
     (counts.planned ? pill(`${counts.planned} bez vyhodnocení`, T.mutedForeground) : "");
   const missedList = missed.length
@@ -246,20 +248,20 @@ function readinessSection(s: WeeklySummary): string {
     items.push({
       label: `Připravenost (${r.checkins}× check-in)`,
       value: `${num(r.avg)} · ${LEVEL_LABEL[r.level]}`,
-      accent: LEVEL_COLOR[r.level],
+      accent: LEVEL_HEX[r.level],
       delta: r.previousAvg === null ? null : deltaText(r.avg, r.previousAvg, "b."),
     });
   }
   if (r.restingHr !== null) items.push({ label: "Klidový tep (průměr)", value: `${num(r.restingHr)} tep/min`, accent: T.fatigue });
   if (r.hrv !== null) items.push({ label: "HRV (průměr)", value: `${num(r.hrv)} ms`, accent: T.fitness });
   const mob = s.mobility;
-  items.push({ label: "Strečink a mobilita", value: `${mob.done}/${mob.target} dní`, accent: mob.done >= mob.target ? T.form : T.moderate });
+  items.push({ label: "Strečink a mobilita", value: `${mob.done}/${mob.target} dní`, accent: mob.done >= mob.target ? T.form : T.warning });
   const parts = [tiles(items)];
   if (r.avg === null) parts.push(`<p style="margin:10px 0 0;font-size:13px;color:${T.mutedForeground};">Tento týden bez ranního check-inu.</p>`);
   if (r.alerts.length) {
     parts.push(
       `<p style="margin:14px 0 4px;font-size:13px;color:${T.mutedForeground};">Upozornění</p>` +
-        list(r.alerts.map((a) => `<span style="color:${T.moderate};">⚠</span>&nbsp; ${escapeHtml(a)}`)),
+        list(r.alerts.map((a) => `<span style="color:${T.warning};">⚠</span>&nbsp; ${escapeHtml(a)}`)),
     );
   }
   return parts.join("\n");
@@ -317,7 +319,7 @@ export function renderWeeklyEmail(s: WeeklySummary, opts: { appUrl: string; name
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
 <tr><td style="padding:0 4px 20px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td style="font-size:15px;font-weight:700;letter-spacing:0.02em;color:${T.foreground};"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${T.primary};margin-right:8px;"></span>Training Hub</td>
+<td style="font-size:15px;font-weight:700;letter-spacing:0.02em;color:${T.foreground};"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${T.primary};margin-right:8px;"></span>TALON</td>
 <td align="right" style="font-size:13px;color:${T.mutedForeground};">${escapeHtml(range)}</td>
 </tr></table>
 <h1 style="margin:20px 0 4px;font-size:24px;line-height:30px;font-weight:600;color:${T.foreground};">Týdenní souhrn</h1>
@@ -325,8 +327,8 @@ export function renderWeeklyEmail(s: WeeklySummary, opts: { appUrl: string; name
 </td></tr>
 ${sections}
 <tr><td align="center" style="padding:8px 0 24px;">
-<a href="${escapeHtml(appUrl)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:${T.primary};color:${T.primaryForeground};font-size:14px;font-weight:600;text-decoration:none;">Otevřít Training Hub</a>
-<p style="margin:16px 0 0;font-size:12px;color:${T.mutedForeground};">Posílá Training Hub každé pondělí ráno.</p>
+<a href="${escapeHtml(appUrl)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:${T.primary};color:${T.primaryForeground};font-size:14px;font-weight:600;text-decoration:none;">Otevřít Talon</a>
+<p style="margin:16px 0 0;font-size:12px;color:${T.mutedForeground};">Posílá Talon každé pondělí ráno.</p>
 </td></tr>
 </table>
 </td></tr></table>

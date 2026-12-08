@@ -100,7 +100,7 @@ export function PhysiologyForm({ defaults }: { defaults: Defaults }) {
           ))}
         </ul>
       )}
-      {state.ok && <p className="text-sm text-green-600">Uloženo. Tréninky od tohoto data se vyhodnocují s novými zónami.</p>}
+      {state.ok && <p className="text-sm text-success">Uloženo. Tréninky od tohoto data se vyhodnocují s novými zónami.</p>}
 
       <div>
         <Button type="submit" disabled={pending}>

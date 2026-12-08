@@ -1,7 +1,9 @@
 /**
  * Small line chart in plain SVG (no chart library). Dashed reference lines for targets.
- * An optional second series (e.g. the right side next to the left) is drawn in amber with a small legend.
+ * One series in blue; an optional second one (e.g. the right side next to the left) in orange with a small legend.
  */
+
+import { SERIES } from "@/lib/design/palette";
 
 export type ChartPoint = { date: string; value: number; label?: string };
 export type ChartRef = { label: string; value: number };
@@ -69,7 +71,7 @@ export function LineChart({
       {[lo + (hi - lo) * 0.08, hi - (hi - lo) * 0.08].map((v, i) => (
         <g key={i}>
           <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} className="stroke-border" strokeWidth={1} />
-          <text x={PAD.l - 4} y={y(v) + 3} textAnchor="end" className="fill-muted-foreground text-[9px] tabular-nums">
+          <text x={PAD.l - 4} y={y(v) + 3} textAnchor="end" className="fill-muted-foreground text-[11px] tabular-nums">
             {fmt(v)}
           </text>
         </g>
@@ -77,26 +79,26 @@ export function LineChart({
       {refs.map((r) => (
         <g key={r.label}>
           <line x1={PAD.l} x2={W - PAD.r} y1={y(r.value)} y2={y(r.value)} className="stroke-muted-foreground" strokeWidth={1} strokeDasharray="3 3" />
-          <text x={W - PAD.r + 3} y={y(r.value) + 3} className="fill-muted-foreground text-[9px]">
+          <text x={W - PAD.r + 3} y={y(r.value) + 3} className="fill-muted-foreground text-[11px]">
             {r.label}
           </text>
         </g>
       ))}
-      <text x={PAD.l} y={H - 4} className="fill-muted-foreground text-[9px]">
+      <text x={PAD.l} y={H - 4} className="fill-muted-foreground text-[11px]">
         {short(first.date)}
       </text>
       {t1 !== t0 && (
-        <text x={W - PAD.r} y={H - 4} textAnchor="end" className="fill-muted-foreground text-[9px]">
+        <text x={W - PAD.r} y={H - 4} textAnchor="end" className="fill-muted-foreground text-[11px]">
           {short(latest.date)}
         </text>
       )}
       {extra && (
-        <g className="text-[9px]">
-          <circle cx={PAD.l + 4} cy={6} r={3} className="fill-primary" />
+        <g className="text-[11px]">
+          <circle cx={PAD.l + 4} cy={6} r={3} fill={SERIES.blue} />
           <text x={PAD.l + 10} y={9} className="fill-muted-foreground">
             {label}
           </text>
-          <circle cx={PAD.l + 44} cy={6} r={3} className="fill-amber-500" />
+          <circle cx={PAD.l + 44} cy={6} r={3} fill={SERIES.orange} />
           <text x={PAD.l + 50} y={9} className="fill-muted-foreground">
             {extra.label}
           </text>
@@ -104,25 +106,25 @@ export function LineChart({
       )}
       {extra && (
         <>
-          <path d={line(extra.points)} fill="none" className="stroke-amber-500" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={line(extra.points)} fill="none" stroke={SERIES.orange} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
           {extra.points.map((p, i) => (
-            <circle key={i} cx={x(p.date)} cy={y(p.value)} r={4} className="fill-amber-500 stroke-background" strokeWidth={2}>
+            <circle key={i} cx={x(p.date)} cy={y(p.value)} r={4} fill={SERIES.orange} className="stroke-background" strokeWidth={2}>
               <title>{`${extra.label} ${short(p.date)}: ${p.label ?? `${fmt(p.value)} ${unit}`.trim()}`}</title>
             </circle>
           ))}
         </>
       )}
-      <path d={path} fill="none" className="stroke-primary" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={path} fill="none" stroke={SERIES.blue} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       {points.map((p, i) => (
         <g key={i}>
-          {dots && <circle cx={x(p.date)} cy={y(p.value)} r={4} className="fill-primary stroke-background" strokeWidth={2} />}
+          {dots && <circle cx={x(p.date)} cy={y(p.value)} r={4} fill={SERIES.blue} className="stroke-background" strokeWidth={2} />}
           {/* bigger invisible hit target with a native tooltip */}
           <circle cx={x(p.date)} cy={y(p.value)} r={dots ? 10 : 4} fill="transparent">
             <title>{`${extra ? `${label} ` : ""}${short(p.date)}: ${p.label ?? `${fmt(p.value)} ${unit}`.trim()}`}</title>
           </circle>
         </g>
       ))}
-      <text x={x(last.date)} y={y(last.value) - 8} textAnchor="middle" className="fill-foreground text-[10px] font-medium tabular-nums">
+      <text x={x(last.date)} y={y(last.value) - 8} textAnchor="middle" className="fill-foreground text-[11px] font-medium tabular-nums">
         {fmt(last.value)}
       </text>
     </svg>

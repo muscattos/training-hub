@@ -1,4 +1,4 @@
-# Training Hub – produktová specifikace
+# Talon – produktová specifikace
 
 ## 1. Uživatelé a oprávnění
 | Role | Kdo | Co může |
@@ -66,7 +66,7 @@ Tabulka s filtry (sport, datum, vzdálenost, tag) a fulltextem v názvu a pozná
 ### 2.4b Ranní check-in (`/checkin`, jen owner)
 Vyplnění do ~20 s, hlavně na mobilu.
 - **Posuvníky 1–5:** spánek (kvalita), únava, svalová bolest, stres, motivace. Barva posuvníku jde od červené k zelené podle toho, jestli je odpověď dobrá. **Nálada:** 5 smajlíků.
-- **Mapa bolesti:** postava zepředu a zezadu (na mobilu přepínač, na počítači vedle sebe) rozdělená na 26 částí, párové části zvlášť vlevo a vpravo. Klepnutí část obarví tmavě zeleně (čím silnější bolest, tím sytější) a otevře panel: typ (sval / šlacha / kloub / kost, předvybraný podle místa), intenzita 1–10 a nepovinný komentář. Víc míst najednou, každé jde upravit nebo odebrat.
+- **Mapa bolesti:** postava zepředu a zezadu (na mobilu přepínač, na počítači vedle sebe) rozdělená na 26 částí, párové části zvlášť vlevo a vpravo. Klepnutí část obarví červeně (čím silnější bolest, tím sytější) a otevře panel: typ (sval / šlacha / kloub / kost, předvybraný podle místa), intenzita 1–10 a nepovinný komentář. Víc míst najednou, každé jde upravit nebo odebrat.
 - **Další údaje (nepovinné, sbalené):** hodiny spánku, klidový tep, ranní váha, poznámka.
 - **Z hodinek:** když Garmin poslal data za daný den, nový check-in má předvyplněné hodiny spánku, klidový tep, váhu a posuvník spánku podle skóre spánku (vše jde přepsat). Karta „Z hodinek“ ukazuje spánek (délka, skóre, čas, fáze), klidový tep, HRV (noc, týdenní průměr, stav), Body Battery, průměrný stres a dech.
 - **Skóre připravenosti 0–100** se počítá živě už při vyplňování. Kromě odpovědí započítá i HRV pod týdenním průměrem a nízkou Body Battery z hodinek. Semafor: ≥ 65 zelená „Připravený“, 45–64 oranžová „Opatrně“, < 45 červená „Spíš odpočinek“.

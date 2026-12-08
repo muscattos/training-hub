@@ -11,7 +11,7 @@ export default async function PerformancePage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Přehled tréninku</h1>
+        <h1 className="font-display text-[2rem] leading-tight font-semibold">Přehled tréninku</h1>
         {recent.length === 0 && (
           <p className="text-muted-foreground text-sm">Zatím tu nic není. Data přibudou po nahrání prvního tréninku.</p>
         )}

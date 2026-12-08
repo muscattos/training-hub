@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { TEXTAREA_CLASS } from "@/lib/design/fields";
 import { useRouter } from "next/navigation";
 import { Battery, Brain, ChevronDown, Flame, Moon, Trash2, X, Zap, type LucideIcon } from "lucide-react";
 import { deleteCheckin, saveCheckin, type CheckinActionState } from "@/app/(owner)/(today)/checkin/actions";
@@ -154,7 +155,7 @@ export function CheckinForm({
       <input type="hidden" name="pains" value={JSON.stringify(painList)} />
 
       {/* 1) How do you feel */}
-      <section className="bg-card flex flex-col gap-5 rounded-2xl border p-4 sm:p-5">
+      <section className="bg-card flex flex-col gap-5 rounded-lg border p-4 sm:p-5">
         {SLIDERS.map((key) => (
           <ScaleSlider key={key} scale={key} value={scales[key]} onChange={(v) => setScales((s) => ({ ...s, [key]: v }))} />
         ))}
@@ -162,13 +163,13 @@ export function CheckinForm({
       </section>
 
       {/* 2) Body map */}
-      <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4 sm:p-5">
+      <section className="bg-card flex flex-col gap-3 rounded-lg border p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-semibold">Co tě bolí?</h2>
             <p className="text-muted-foreground text-xs">Klepni na místo na postavě. Nic nebolí? Tuhle část přeskoč.</p>
           </div>
-          <div className="bg-muted flex shrink-0 rounded-full p-0.5 text-xs font-medium lg:hidden" role="tablist">
+          <div className="bg-muted flex shrink-0 rounded-md border p-0.5 text-xs font-medium lg:hidden" role="tablist">
             {(["front", "back"] as const).map((v) => {
               const count = painList.filter((p) => splitRegion(p.region)?.part.views.includes(v)).length;
               return (
@@ -179,7 +180,7 @@ export function CheckinForm({
                   aria-selected={view === v}
                   onClick={() => setView(v)}
                   className={cn(
-                    "rounded-full px-3 py-1.5 transition-colors",
+                    "rounded-sm px-3 py-1.5 transition-colors",
                     view === v ? "bg-background text-foreground shadow-sm" : "text-muted-foreground",
                   )}
                 >
@@ -208,7 +209,7 @@ export function CheckinForm({
                 onDone={() => setActive(null)}
               />
             ) : painList.length === 0 ? (
-              <p className="text-muted-foreground hidden rounded-xl border border-dashed p-4 text-sm lg:block">
+              <p className="text-muted-foreground hidden rounded-lg border border-dashed p-4 text-sm lg:block">
                 Vybrané místo se obarví zeleně a tady nastavíš, jestli jde o sval, šlachu, kloub nebo kost, jak moc to bolí a
                 případně krátkou poznámku.
               </p>
@@ -221,7 +222,7 @@ export function CheckinForm({
                       type="button"
                       onClick={() => openRegion(p.region)}
                       className={cn(
-                        "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors",
+                        "flex items-center gap-1.5 rounded-sm border px-3 py-1 text-xs transition-colors",
                         active === p.region ? "border-primary bg-primary/10" : "hover:bg-accent",
                       )}
                     >
@@ -240,7 +241,7 @@ export function CheckinForm({
       </section>
 
       {/* 3) Optional numbers */}
-      <section className="bg-card rounded-2xl border">
+      <section className="bg-card rounded-lg border">
         <button
           type="button"
           onClick={() => setMoreOpen((o) => !o)}
@@ -305,7 +306,7 @@ export function CheckinForm({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Cokoli k dnešku (nemoc, cesta, zkouška…)"
-              className="border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
+              className={TEXTAREA_CLASS}
             />
           </Field>
         </div>
@@ -321,10 +322,10 @@ export function CheckinForm({
       )}
 
       {/* Sticky save bar with the live score, above the phone tab bar */}
-      <div className="bg-background/90 sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 -mx-1 flex items-center gap-3 rounded-2xl border p-2 pl-3 shadow-lg backdrop-blur-lg sm:bottom-4">
+      <div className="bg-card sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 -mx-1 flex items-center gap-3 rounded-lg border p-2 pl-3 sm:bottom-4">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <span
-            className="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums"
+            className="font-display num flex size-10 shrink-0 items-center justify-center rounded-full text-base font-semibold"
             style={{ background: `color-mix(in oklch, ${LEVEL_COLOR[level]} 22%, transparent)`, color: LEVEL_COLOR[level] }}
           >
             {preview.score}
@@ -353,7 +354,7 @@ export function CheckinForm({
             <Trash2 />
           </Button>
         )}
-        <Button type="submit" size="lg" disabled={pending} className="rounded-xl">
+        <Button type="submit" size="lg" disabled={pending} className="rounded-lg">
           {pending ? "Ukládám…" : initial ? "Uložit změny" : "Uložit"}
         </Button>
       </div>
@@ -412,7 +413,7 @@ function ScaleSlider({ scale, value, onChange }: { scale: Exclude<ScaleKey, "moo
           } as React.CSSProperties
         }
       />
-      <div className="text-muted-foreground flex justify-between px-0.5 text-[10px]">
+      <div className="text-muted-foreground flex justify-between px-0.5 text-[11px]">
         <span>{text.answers[0]}</span>
         <span>{text.answers[4]}</span>
       </div>
@@ -432,7 +433,7 @@ function PainEditor({
   onDone: () => void;
 }) {
   return (
-    <div className="bg-background/50 border-primary/40 animate-in fade-in slide-in-from-bottom-2 flex flex-col gap-4 rounded-xl border p-4">
+    <div className="bg-background/50 border-primary/40 animate-in fade-in slide-in-from-bottom-2 flex flex-col gap-4 rounded-lg border p-4">
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-semibold">{regionLabel(pain.region)}</h3>
         <button type="button" onClick={onDone} className="text-muted-foreground hover:text-foreground -m-1 p-1" aria-label="Zavřít">

@@ -21,7 +21,7 @@ export function NameForm({ name, email }: { name: string | null; email: string |
         </Button>
       </div>
       {email && <p className="text-muted-foreground text-xs">Přihlašuješ se jako {email}.</p>}
-      {state && <p className={`text-sm ${state.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>{state.message}</p>}
+      {state && <p className={`text-sm ${state.ok ? "text-success" : "text-destructive"}`}>{state.message}</p>}
     </form>
   );
 }

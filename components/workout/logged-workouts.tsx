@@ -11,7 +11,7 @@ export function LoggedWorkouts({ workouts, title = "Odcvičeno" }: { workouts: L
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Dumbbell className="text-primary size-4" />
+          <Dumbbell className="text-muted-foreground size-4" aria-hidden />
           {title}
         </CardTitle>
         <CardDescription>Série, které byly zapsané v režimu tréninku.</CardDescription>

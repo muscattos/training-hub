@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sunrise } from "lucide-react";
+import { Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { regionLabel } from "@/lib/checkin/body";
@@ -21,7 +21,7 @@ export function ReadinessCard({ snapshot, checkinHref }: { snapshot: ReadinessSn
       <CardHeader className="flex-row items-start justify-between gap-2">
         <div className="flex flex-col gap-1.5">
           <CardTitle className="flex items-center gap-2">
-            <Sunrise className="text-primary size-4" /> Připravenost
+            <Activity className="text-muted-foreground size-4" aria-hidden /> Připravenost
           </CardTitle>
           <CardDescription>Ranní check-in a trend za 7 dní</CardDescription>
         </div>
@@ -36,7 +36,7 @@ export function ReadinessCard({ snapshot, checkinHref }: { snapshot: ReadinessSn
           <div className="flex items-center gap-4">
             <ScoreRing score={day.score} color={LEVEL_COLOR[day.level]} size={92} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="font-semibold" style={{ color: LEVEL_COLOR[day.level] }}>
+              <span className="font-display text-xl leading-none font-semibold" style={{ color: LEVEL_COLOR[day.level] }}>
                 {LEVEL_LABEL[day.level]}
               </span>
               {day.baseline != null && (
@@ -53,7 +53,7 @@ export function ReadinessCard({ snapshot, checkinHref }: { snapshot: ReadinessSn
             </div>
           </div>
         ) : checkinHref ? (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed p-3">
             <p className="text-muted-foreground text-sm">Dnešní check-in ještě chybí.</p>
             <Button asChild size="sm">
               <Link href={checkinHref}>Vyplnit (20 s)</Link>

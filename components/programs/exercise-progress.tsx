@@ -29,7 +29,8 @@ export function ExerciseProgress({ sets, exerciseId, name }: { sets: LoggedSet[]
           </div>
         )}
       </div>
-      <table className="w-full text-sm tabular-nums">
+      <div className="-mx-1 overflow-x-auto px-1">
+<table className="w-full text-sm tabular-nums">
         <thead className="text-muted-foreground text-xs">
           <tr className="text-left">
             <th className="font-normal">Den</th>
@@ -54,6 +55,7 @@ export function ExerciseProgress({ sets, exerciseId, name }: { sets: LoggedSet[]
             ))}
         </tbody>
       </table>
+</div>
       {!e1.length && <p className="text-muted-foreground text-xs">Odhad 1RM jen ze sérií s kilogramy a 1–12 opakováními.</p>}
     </div>
   );

@@ -1,4 +1,4 @@
-# Training Hub
+# Talon
 
 [![CI](https://github.com/muscattos/training-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/muscattos/training-hub/actions/workflows/ci.yml)
 

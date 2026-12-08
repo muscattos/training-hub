@@ -9,7 +9,7 @@ const fmt = (v: number, unit: string) => {
   return unit ? `${n} ${unit}` : n;
 };
 
-const TONE = { good: "text-emerald-500", bad: "text-red-500", flat: "text-muted-foreground" };
+const TONE = { good: "text-success", bad: "text-destructive", flat: "text-muted-foreground" };
 
 function MetricCard({ m }: { m: HealthMetric }) {
   const tone = trendTone(m);

@@ -33,7 +33,7 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Ranní check-in</h1>
+        <h1 className="font-display text-[2rem] leading-tight font-semibold">Ranní check-in</h1>
         <p className="text-muted-foreground text-sm first-letter:uppercase">
           {date === today ? "dnes, " : ""}
           {longDay(date)}
@@ -44,7 +44,7 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
           <ChevronLeft className="size-4" />
         </DayLink>
         {date !== today && (
-          <Link href="/checkin" className="hover:bg-accent rounded-full px-3 py-1.5 text-sm font-medium">
+          <Link href="/checkin" className="hover:bg-accent rounded-sm px-3 py-1.5 text-sm font-medium">
             Dnes
           </Link>
         )}
@@ -59,8 +59,8 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <div className="bg-card mx-auto max-w-md rounded-xl border p-6">
-          <h2 className="mb-2 text-lg font-semibold">Chybí tabulka pro check-in</h2>
+        <div className="bg-card mx-auto max-w-md rounded-lg border p-6">
+          <h2 className="font-display mb-2 text-xl font-semibold">Chybí tabulka pro check-in</h2>
           <p className="text-muted-foreground text-sm">
             Spusť v Supabase → SQL Editor migraci <code>supabase/migrations/20261201010000_daily_checkins.sql</code> a stránku
             obnov.
@@ -110,7 +110,7 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
           </Card>
           {watch && <WatchStrip watch={watch} />}
           <div className="flex flex-col gap-3">
-            <h2 className="text-lg font-semibold">Upravit check-in</h2>
+            <h2 className="font-display text-xl font-semibold">Upravit check-in</h2>
             {form}
           </div>
         </>

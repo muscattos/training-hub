@@ -17,7 +17,7 @@ export default async function EditSessionPage({ params }: PageProps<"/sessions/[
       <Link href={`/sessions/${session.id}`} className="text-muted-foreground text-sm">
         ← Zpět na jednotku
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Upravit jednotku</h1>
+      <h1 className="font-display text-[2rem] leading-tight font-semibold">Upravit jednotku</h1>
       <SessionEditor
         initial={{ title, kind, description, duration_min, items, visibility }}
         exercises={exercises}

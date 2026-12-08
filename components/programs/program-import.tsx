@@ -11,7 +11,7 @@ const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("cs-CZ"
 function IssueList({ issues, tone }: { issues: Issue[]; tone: "error" | "warning" }) {
   const shown = issues.slice(0, 100);
   return (
-    <ul className={tone === "error" ? "text-destructive flex flex-col gap-1 text-sm" : "flex flex-col gap-1 text-sm text-amber-600 dark:text-amber-400"}>
+    <ul className={tone === "error" ? "text-destructive flex flex-col gap-1 text-sm" : "flex flex-col gap-1 text-sm text-warning"}>
       {shown.map((i, k) => (
         <li key={k} className="break-words">
           <span className="font-medium">
@@ -74,7 +74,7 @@ export function ProgramImport() {
 
       {state?.stage === "error" && <p className="text-destructive text-sm">{state.message}</p>}
       {state?.stage === "done" && (
-        <p className="text-sm text-emerald-600 dark:text-emerald-400">
+        <p className="text-sm text-success">
           Uloženo: {state.title}, verze {state.versionNo}. Je teď aktivní
           {state.calendar !== null ? ` a ${state.calendar} jednotek je v kalendáři.` : "."}
           {state.calendarError && (
@@ -94,7 +94,7 @@ export function ProgramImport() {
               <IssueList issues={preview.errors} tone="error" />
             </>
           ) : (
-            <p className="text-sm text-emerald-600 dark:text-emerald-400">
+            <p className="text-sm text-success">
               <strong>{preview.fileName}</strong>: kontrola prošla bez chyb.
             </p>
           )}
@@ -108,7 +108,7 @@ export function ProgramImport() {
           )}
 
           {s && (
-            <div className="flex flex-col gap-3 rounded-xl border p-4">
+            <div className="flex flex-col gap-3 rounded-lg border p-4">
               <div>
                 <div className="font-semibold">{s.title}</div>
                 <div className="text-muted-foreground text-sm">
@@ -131,7 +131,7 @@ export function ProgramImport() {
               </ul>
               <div className="flex flex-wrap gap-1.5">
                 {s.kinds.map((k) => (
-                  <span key={k.kind} className="bg-secondary rounded-full px-2.5 py-0.5 text-xs">
+                  <span key={k.kind} className="bg-secondary rounded-sm px-2.5 py-0.5 text-xs">
                     {KIND_LABELS[k.kind] ?? k.kind} {k.count}
                   </span>
                 ))}

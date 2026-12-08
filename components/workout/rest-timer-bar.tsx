@@ -10,7 +10,7 @@ export function RestTimerBar({ timer }: { timer: RestTimer }) {
   if (!timer.rest) return null;
   return (
     <div
-      className="bg-card fixed inset-x-3 bottom-20 z-30 mx-auto flex max-w-xl items-center gap-2 rounded-2xl border p-3 shadow-lg sm:bottom-4"
+      className="bg-card fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-xl items-center gap-2 rounded-lg border p-3 shadow-lg sm:bottom-4"
       role="timer"
     >
       <Timer className="text-primary size-5 shrink-0" />

@@ -93,12 +93,13 @@ export function PlanView({ plan, activityBase, onClose }: { plan: CalendarPlan |
     <dialog
       ref={ref}
       onClose={onClose}
+      aria-labelledby="plan-view-title"
       className="bg-background text-foreground m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border p-0 shadow-xl backdrop:bg-black/50"
     >
       {plan && (
         <div className="flex flex-col gap-3 p-5">
           <div>
-            <h2 className="text-lg font-semibold">
+            <h2 id="plan-view-title" className="font-display text-xl font-semibold">
               {STATUS_ICON[plan.status]}
               {plan.title}
             </h2>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { SELECT_CLASS, TEXTAREA_CLASS } from "@/lib/design/fields";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import type { SessionFormState } from "@/app/(owner)/(training)/sessions/actions";
 import { Sheet } from "@/components/programs/sheet";
@@ -12,8 +13,8 @@ import { EQUIPMENT, MUSCLES, PATTERNS, label } from "@/lib/exercises/vocab";
 import type { PickerExercise } from "@/lib/sessions/db";
 import { labelItems, moveItem, newItem, SESSION_KINDS, sessionStats, type SessionInput, type SessionItem } from "@/lib/sessions/model";
 
-const selectCls = "border-input bg-background h-9 w-full rounded-md border px-2 text-sm";
-const areaCls = "border-input bg-background w-full rounded-md border px-3 py-2 text-sm leading-relaxed";
+const selectCls = `${SELECT_CLASS} w-full`;
+const areaCls = `${TEXTAREA_CLASS} leading-relaxed`;
 const small = "h-8 px-2 text-sm";
 
 /** Session editor: header fields plus a list of exercise lines that can be added, reordered, joined into supersets and removed. */
@@ -99,7 +100,7 @@ export function SessionEditor({
           const i = it.index;
           const e = (k: string) => err[`items.${i}.${k}`];
           return (
-            <div key={i} className="bg-card flex flex-col gap-2 rounded-xl border p-3">
+            <div key={i} className="bg-card flex flex-col gap-2 rounded-lg border p-3">
               <div className="flex items-start gap-2">
                 <span className="bg-primary/15 text-primary flex h-7 min-w-9 items-center justify-center rounded-md px-1.5 text-sm font-semibold">{it.label}</span>
                 <span className="min-w-0 flex-1 pt-0.5 font-medium break-words">{it.name}</span>
@@ -113,7 +114,7 @@ export function SessionEditor({
                   <Trash2 />
                 </Button>
               </div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <Field label="Série" error={e("sets")}>
                   <Input className={small} inputMode="numeric" value={it.sets || ""} onChange={(ev) => patchItem(i, { sets: Number(ev.target.value.replace(/\D/g, "")) })} />
                 </Field>

@@ -25,7 +25,7 @@ function Dot({ dot }: { dot: WeekDot }) {
   if (dot.status === "done") return <span className="size-3 rounded-full" style={{ background: color }} title={label} />;
   if (dot.status === "partial")
     return <span className="size-3 rounded-full border-2" style={{ borderColor: color, background: `${color}80` }} title={label} />;
-  if (dot.status === "skipped") return <span className="size-3 rounded-full border-2 border-red-500" title={label} />;
+  if (dot.status === "skipped") return <span className="size-3 rounded-full border-2 border-destructive" title={label} />;
   return <span className={cn("size-3 rounded-full border-2", dot.started && "animate-pulse")} style={{ borderColor: color }} title={label} />;
 }
 
@@ -94,10 +94,10 @@ export function WeekCard({ week, today }: { week: TodayWeek; today: string }) {
           />
           {hasRun && <Stat label="Běh" value={`${km(totals.runKm)} km`} sub={week.plannedRunKm ? `z ${km(week.plannedRunKm)} km` : undefined} />}
           {hasRuck && <Stat label="Rucking" value={`${km(totals.ruckKm)} km`} sub={totals.ruckKgKm ? `${Math.round(totals.ruckKgKm)} kg·km` : undefined} />}
-          <Stat label="Čas tréninku" value={totals.seconds ? hours(totals.seconds) : "–"} sub={`${totals.workouts}×`} />
+          <Stat label="Čas tréninku" value={totals.seconds ? hours(totals.seconds) : "–"} sub={totals.workouts ? `${totals.workouts}×` : undefined} />
         </div>
         {plans.skipped > 0 && (
-          <p className="text-sm text-red-600 dark:text-red-400">
+          <p className="text-sm text-destructive">
             Vynecháno: {plans.skipped} {plans.skipped === 1 ? "trénink" : plans.skipped < 5 ? "tréninky" : "tréninků"}
           </p>
         )}

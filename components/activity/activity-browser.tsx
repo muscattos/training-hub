@@ -86,7 +86,7 @@ export function ActivityBrowser({ activities }: { activities: ActivityListRow[] 
                 onClick={() => toggle(c)}
                 aria-pressed={on}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all",
+                  "flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors",
                   on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
                 style={on ? { borderColor: color, background: `color-mix(in oklch, ${color} 18%, transparent)` } : undefined}

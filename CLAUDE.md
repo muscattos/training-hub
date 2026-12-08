@@ -1,4 +1,4 @@
-# Training Hub – instrukce pro Clauda
+# Talon – instrukce pro Clauda
 
 > Tento soubor slouží dvakrát: jako **Instructions** v Claude projektu a jako `CLAUDE.md` v kořeni repozitáře pro Claude Code.
 > Podrobnosti jsou v `docs/SPEC.md`, `docs/ARCHITECTURE.md` a `docs/ROADMAP.md`, mapa kódu („co je kde“) v `docs/STRUCTURE.md`. Před každým větším krokem je přečti.

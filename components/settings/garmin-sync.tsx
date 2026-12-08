@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 function Result({ state }: { state: GarminActionState }) {
   if (!state) return null;
   return (
-    <p className={`text-sm whitespace-pre-line ${state.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+    <p className={`text-sm whitespace-pre-line ${state.ok ? "text-success" : "text-destructive"}`}>
       {state.message}
     </p>
   );

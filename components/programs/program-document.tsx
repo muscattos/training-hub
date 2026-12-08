@@ -11,11 +11,11 @@ import { BLOCK_LABELS, formatClock, groupItems } from "@/lib/programs/workout";
 import { cn } from "@/lib/utils";
 
 const EVIDENCE_TONE: Record<string, string> = {
-  Silné: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 print:text-emerald-700",
-  Střední: "bg-sky-500/15 text-sky-700 dark:text-sky-400 print:text-sky-700",
-  Slabé: "bg-amber-500/15 text-amber-700 dark:text-amber-400 print:text-amber-700",
-  Praxe: "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300 print:text-zinc-700",
-  Experimentální: "bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-400 print:text-fuchsia-700",
+  Silné: "bg-success/15 text-success",
+  Střední: "bg-info/15 text-info",
+  Slabé: "bg-warning/15 text-warning",
+  Praxe: "bg-muted text-muted-foreground",
+  Experimentální: "border border-dashed border-muted-foreground/50 text-muted-foreground",
 };
 
 const longDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric", year: "numeric" });
@@ -25,7 +25,7 @@ const exAnchor = (id: string) => `cvik-${id}`;
 const tap = "cursor-pointer underline decoration-dotted decoration-1 underline-offset-4 hover:decoration-solid";
 
 function Chip({ children, className, explain }: { children: React.ReactNode; className?: string; explain?: string }) {
-  const cls = cn("bg-secondary inline-block rounded-full px-2 py-0.5 text-xs whitespace-nowrap", className);
+  const cls = cn("bg-secondary inline-block rounded-sm px-2 py-0.5 text-xs whitespace-nowrap", className);
   return explain ? (
     <button type="button" data-explain={explain} className={cn(cls, "hover:ring-primary/50 cursor-pointer hover:ring-1")}>
       {children}
@@ -59,7 +59,7 @@ function WeekSection({ week, doc, exercises, shared }: { week: DocWeek; doc: Pro
         </div>
       )}
       {week.sessions.map((s) => (
-        <article key={s.session_id} id={`jednotka-${s.session_id}`} className="bg-card scroll-mt-20 rounded-2xl border p-4 break-inside-avoid">
+        <article key={s.session_id} id={`jednotka-${s.session_id}`} className="bg-card scroll-mt-20 rounded-lg border p-4 break-inside-avoid">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-muted-foreground text-xs">
@@ -94,7 +94,7 @@ function WeekSection({ week, doc, exercises, shared }: { week: DocWeek; doc: Pro
               <button
                 type="button"
                 data-explain={`block:${b.block}`}
-                className={cn("text-muted-foreground mb-1 block text-[11px] font-semibold tracking-wider uppercase", tap)}
+                className={cn("label-caps mb-1 block", tap)}
               >
                 {BLOCK_LABELS[b.block] ?? b.block}
               </button>
@@ -156,7 +156,7 @@ function ExerciseEntry({ ex, alternatives, exercises }: { ex: Exercise; alternat
     ) : null;
   const alts = alternatives.get(ex.exercise_id) ?? [];
   return (
-    <article id={exAnchor(ex.exercise_id)} className="bg-card scroll-mt-20 rounded-2xl border p-4 text-sm break-inside-avoid">
+    <article id={exAnchor(ex.exercise_id)} className="bg-card scroll-mt-20 rounded-lg border p-4 text-sm break-inside-avoid">
       <h4 className="font-semibold" data-explain-title={ex.name_cs}>
         {ex.name_cs}
         {ex.name_en && <span className="text-muted-foreground font-normal"> · {ex.name_en}</span>}
@@ -179,8 +179,8 @@ function ExerciseEntry({ ex, alternatives, exercises }: { ex: Exercise; alternat
         {row("Na co myslet", ex.cues)}
         {row("Časté chyby", ex.common_errors)}
         {ex.knee_notes && (
-          <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2">
-            <span className="font-medium text-amber-700 dark:text-amber-400 print:text-amber-700">Koleno: </span>
+          <p className="rounded-lg border border-warning/40 bg-warning/10 p-2">
+            <span className="font-medium text-warning">Koleno: </span>
             {ex.knee_notes}
           </p>
         )}
@@ -247,7 +247,7 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
           </a>
           <div className="flex flex-wrap gap-1 py-0.5 pl-2">
             {p.weeks.map((w) => (
-              <a key={w.week_no} href={`#tyden-${w.week_no}`} className="bg-secondary hover:bg-primary/20 rounded px-1.5 text-xs tabular-nums">
+              <a key={w.week_no} href={`#tyden-${w.week_no}`} className="bg-secondary hover:bg-accent rounded-sm px-1.5 text-xs tabular-nums">
                 {w.week_no}
               </a>
             ))}
@@ -270,7 +270,7 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
         )}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight break-words">{meta.title}</h1>
+            <h1 className="font-display text-[2rem] leading-tight font-semibold break-words">{meta.title}</h1>
             <p className="text-muted-foreground text-sm">
               {longDay(meta.start_date)}
               {meta.target_date ? ` → ${longDay(meta.target_date)}` : ""} · verze {doc.versionNo}
@@ -289,11 +289,11 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
         </div>
       </div>
 
-      <p className="bg-primary/10 rounded-xl px-3 py-2 text-sm print:hidden">
+      <p className="bg-primary/10 rounded-lg px-3 py-2 text-sm print:hidden">
         Klepni na cvik, opakování, zátěž, tempo, pauzu nebo štítek a zobrazí se vysvětlení. Tečkovaně podtržené věci jdou otevřít.
       </p>
 
-      <details className="rounded-2xl border p-3 lg:hidden print:hidden">
+      <details className="rounded-lg border p-3 lg:hidden print:hidden">
         <summary className="cursor-pointer font-medium">Obsah</summary>
         <div className="mt-2">{toc}</div>
       </details>
@@ -312,7 +312,7 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
             </p>
             <div className="flex flex-col gap-2 print:block print:space-y-2">
               {s.phases.map((p) => (
-                <div key={p.phase_id} className="rounded-xl border p-3 text-sm break-inside-avoid">
+                <div key={p.phase_id} className="rounded-lg border p-3 text-sm break-inside-avoid">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <a href={`#faze-${p.phase_id}`} className="font-medium underline-offset-2 hover:underline">
                       {p.name}
@@ -331,7 +331,7 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
           <section className="flex flex-col gap-3 print:block print:space-y-3">
             <H2 id="brany">Brány</H2>
             {doc.gates.map((g) => (
-              <div key={g.gate_id} id={`brana-${g.gate_id}`} className="scroll-mt-20 rounded-xl border p-3 text-sm break-inside-avoid">
+              <div key={g.gate_id} id={`brana-${g.gate_id}`} className="scroll-mt-20 rounded-lg border p-3 text-sm break-inside-avoid">
                 <div className="flex items-center gap-2" data-explain-title={`Brána ${g.gate_id}`}>
                   <Chip className="bg-primary/15 text-primary font-semibold">{g.gate_id}</Chip>
                   {g.evidence && <span className="text-muted-foreground text-xs">{g.evidence}</span>}
@@ -346,7 +346,7 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
             <H2 id="testy">Testy a cíle</H2>
             <div className="flex flex-col gap-2 print:block print:space-y-2">
               {doc.tests.map((t) => (
-                <div key={t.test_id} className="rounded-xl border p-3 text-sm break-inside-avoid">
+                <div key={t.test_id} className="rounded-lg border p-3 text-sm break-inside-avoid">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-medium">{t.name}</span>
                     <span className="text-muted-foreground text-xs">

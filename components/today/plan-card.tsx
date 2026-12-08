@@ -25,9 +25,9 @@ function PlanRow({ plan }: { plan: TodayPlan }) {
           {plan.title}
         </span>
         {plan.workout === "started" ? (
-          <span className="text-xs font-medium text-amber-600 dark:text-amber-400">Rozcvičeno, série jsou uložené</span>
+          <span className="text-xs font-medium text-warning">Rozcvičeno, série jsou uložené</span>
         ) : plan.workout === "finished" ? (
-          <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Odcvičeno</span>
+          <span className="text-xs font-medium text-success">Odcvičeno</span>
         ) : (
           (summary(plan) || plan.description) && (
             <span className="text-muted-foreground truncate text-xs">{summary(plan) || plan.description}</span>
@@ -60,7 +60,7 @@ export function TodayPlanCard({ today, tomorrow }: { today: TodayPlan[]; tomorro
             ))}
           </ul>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed p-3">
             <p className="text-muted-foreground text-sm">Dnes nic naplánováno.</p>
             <Button asChild size="sm" variant="outline">
               <Link href="/sessions">Vybrat jednotku</Link>
@@ -69,7 +69,7 @@ export function TodayPlanCard({ today, tomorrow }: { today: TodayPlan[]; tomorro
         )}
         {tomorrow.length > 0 && (
           <div className="flex flex-col gap-1">
-            <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Zítra</p>
+            <p className="label-caps">Zítra</p>
             <ul className="flex flex-col gap-1 text-sm">
               {tomorrow.map((p) => (
                 <li key={p.id} className="flex items-center gap-2">

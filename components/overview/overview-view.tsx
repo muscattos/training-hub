@@ -1,3 +1,4 @@
+import { SERIES, ZONE_COLORS } from "@/lib/design/palette";
 import Link from "next/link";
 import { Battery, Gauge, TrendingUp } from "lucide-react";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -24,7 +25,6 @@ function dayShort(d: string) {
 function pct(v: number) {
   return `${Math.round(v * 100)} %`;
 }
-const cssPct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 /** Overview cards. Used by the owner's home page and by the read-only shared view. */
 export function OverviewView({
@@ -58,7 +58,8 @@ export function OverviewView({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <table className="w-full text-sm tabular-nums">
+          <div className="-mx-1 overflow-x-auto px-1">
+<table className="w-full text-sm tabular-nums">
             <thead className="text-muted-foreground text-left text-xs">
               <tr>
                 <th className="py-1 pr-3 font-medium" />
@@ -84,6 +85,7 @@ export function OverviewView({
               </tr>
             </tbody>
           </table>
+</div>
           {week.plans.length > 0 ? (
             <ul className="flex flex-col gap-1 text-sm">
               {week.plans.map((p) => (
@@ -117,9 +119,9 @@ export function OverviewView({
           {hasLoad && last ? (
             <>
               <div className="grid grid-cols-3 gap-2">
-                <StatTile label="Fitness" value={String(Math.round(last.ctl))} icon={TrendingUp} accent="#3b82f6" size="lg" />
-                <StatTile label="Únava" value={String(Math.round(last.atl))} icon={Battery} accent="#ef4444" size="lg" />
-                <StatTile label="Forma" value={String(Math.round(last.tsb))} icon={Gauge} accent="#22c55e" size="lg" />
+                <StatTile label="Fitness" value={String(Math.round(last.ctl))} icon={TrendingUp} accent={SERIES.blue} size="lg" />
+                <StatTile label="Únava" value={String(Math.round(last.atl))} icon={Battery} accent={SERIES.orange} size="lg" />
+                <StatTile label="Forma" value={String(Math.round(last.tsb))} icon={Gauge} accent={SERIES.green} size="lg" />
               </div>
               <FitnessPanel data={fitness} />
               {data.missingLoad > 0 && (
@@ -155,10 +157,10 @@ export function OverviewView({
         <CardContent className="flex flex-col gap-3">
           {intensity.total > 0 ? (
             <>
-              <div className="flex h-6 overflow-hidden rounded-full">
-                <div style={{ width: cssPct(intensity.low), background: "#16a34a" }} />
-                <div style={{ width: cssPct(intensity.moderate), background: "#ca8a04" }} />
-                <div style={{ width: cssPct(intensity.high), background: "#dc2626" }} />
+              <div className="flex h-6 gap-0.5 overflow-hidden rounded-sm">
+                {intensity.low > 0 && <div style={{ flex: `${intensity.low} 1 0`, background: ZONE_COLORS[1] }} />}
+                {intensity.moderate > 0 && <div style={{ flex: `${intensity.moderate} 1 0`, background: ZONE_COLORS[3] }} />}
+                {intensity.high > 0 && <div style={{ flex: `${intensity.high} 1 0`, background: ZONE_COLORS[5] }} />}
               </div>
               <div className="grid grid-cols-3 gap-2 text-sm">
                 <div>

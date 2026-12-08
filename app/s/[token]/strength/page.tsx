@@ -12,7 +12,7 @@ export default async function SharedStrengthPage({ params, searchParams }: PageP
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Síla</h1>
+      <h1 className="font-display text-[2rem] leading-tight font-semibold">Síla</h1>
       <StrengthView sets={sets} names={names} today={today} selected={typeof cvik === "string" ? cvik : undefined} hrefBase={`${base}/strength`} />
     </div>
   );

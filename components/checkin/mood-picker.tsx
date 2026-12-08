@@ -57,7 +57,7 @@ export function MoodPicker({ value, onChange }: { value: number; onChange: (v: n
               aria-label={SCALE_TEXT.mood.answers[v - 1]}
               onClick={() => onChange(v)}
               className={cn(
-                "text-muted-foreground flex flex-1 justify-center rounded-xl py-1.5 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "text-muted-foreground flex flex-1 justify-center rounded-lg py-1.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 selected ? "bg-accent scale-110" : "opacity-60 hover:opacity-100",
               )}
             >
