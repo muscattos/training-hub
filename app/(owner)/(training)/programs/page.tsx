@@ -33,7 +33,7 @@ export default async function ProgramsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-[2rem] leading-tight font-semibold">Programy</h1>
+        <h1 className="page-title">Programy</h1>
         <p className="text-muted-foreground text-sm">Silové a mobilní programy importované z Excelu.</p>
       </div>
 

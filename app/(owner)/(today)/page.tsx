@@ -1,9 +1,8 @@
+import { PageHeader } from "@/components/layout/page-header";
+import { TodayBriefing } from "@/components/today/briefing";
 import { CoachComments } from "@/components/today/coach-comments";
 import { RecentActivities } from "@/components/today/recent-activities";
-import { MobilityWeekCard } from "@/components/today/mobility-week";
-import { TodayPlanCard } from "@/components/today/plan-card";
 import { WeekCard } from "@/components/today/week-card";
-import { ReadinessCard } from "@/components/checkin/readiness-card";
 import { listActivities } from "@/lib/activities/queries";
 import { addDays } from "@/lib/calendar/dates";
 import { loadReadinessSnapshot } from "@/lib/checkin/queries";
@@ -14,7 +13,7 @@ import { mondayOf } from "@/lib/today/mobility";
 import { loadActivitiesAround, loadMobilityWeek, loadPlansBetween } from "@/lib/today/queries";
 import { buildTodayWeek } from "@/lib/today/week";
 
-/** "Dnes": the morning screen. Check-in, what to do today, this week, news from the coach, last recordings. */
+/** "Dnes": the morning briefing (readiness + today's task), then the week, the coach's notes, last recordings. */
 export default async function TodayPage() {
   const supabase = await createClient();
   const today = pragueToday();
@@ -35,19 +34,19 @@ export default async function TodayPage() {
   const title = new Date(`${today}T12:00:00Z`).toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long" });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-[2rem] leading-tight font-semibold">Dnes</h1>
-        <p className="text-muted-foreground text-sm first-letter:uppercase">{title}</p>
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
-        <ReadinessCard snapshot={readiness} checkinHref="/checkin" />
-        <TodayPlanCard today={plans.filter((p) => p.date === today)} tomorrow={plans.filter((p) => p.date === tomorrow)} />
-        <WeekCard week={buildTodayWeek(today, plans, weekActivities)} today={today} />
-        <MobilityWeekCard week={mobility} today={today} />
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Dnes" meta={title} />
+      <TodayBriefing
+        snapshot={readiness}
+        today={plans.filter((p) => p.date === today)}
+        tomorrow={plans.filter((p) => p.date === tomorrow)}
+        checkinHref="/checkin"
+      />
+      <div className={comments.length ? "grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10" : "grid"}>
+        <WeekCard week={buildTodayWeek(today, plans, weekActivities)} today={today} mobility={mobility} />
         <CoachComments comments={comments} />
-        <RecentActivities activities={recent} />
       </div>
+      <RecentActivities activities={recent} />
     </div>
   );
 }

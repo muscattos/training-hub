@@ -10,7 +10,8 @@ import csLocale from "@fullcalendar/core/locales/cs";
 import type { EventClickArg } from "@fullcalendar/core";
 import { Button } from "@/components/ui/button";
 import { categoryLabel } from "@/lib/calendar/category";
-import { STATUS_ICON, type CalendarEvent, type CalendarPlan } from "@/lib/calendar/events";
+import type { CalendarEvent, CalendarPlan } from "@/lib/calendar/events";
+import { StatusMark } from "@/components/today/status-mark";
 import { useCheckinDots } from "./checkin-dots";
 import { formatDistance, formatDuration } from "@/lib/format";
 import { StructureView } from "./structure-view";
@@ -100,7 +101,7 @@ export function PlanView({ plan, activityBase, onClose }: { plan: CalendarPlan |
         <div className="flex flex-col gap-3 p-5">
           <div>
             <h2 id="plan-view-title" className="font-display text-xl font-semibold">
-              {STATUS_ICON[plan.status]}
+              <StatusMark status={plan.status} className="mr-1.5 size-5 align-[-0.15em]" />
               {plan.title}
             </h2>
             <p className="text-muted-foreground text-sm">

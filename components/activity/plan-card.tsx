@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StructureView } from "@/components/calendar/structure-view";
 import { categoryLabel } from "@/lib/calendar/category";
-import { STATUS_ICON, type CalendarPlan } from "@/lib/calendar/events";
+import type { CalendarPlan } from "@/lib/calendar/events";
+import { StatusMark } from "@/components/today/status-mark";
 import { formatDistance, formatDuration } from "@/lib/format";
 import { secondsInTarget } from "@/lib/plan/compare";
 import type { PlanStatus } from "@/lib/plan/pairing";
@@ -78,8 +79,8 @@ export function PlanCard({
             <>
               Plán: {plan.title}
               {status && (
-                <span className="text-muted-foreground ml-2 text-sm font-normal">
-                  {STATUS_ICON[status]}
+                <span className="text-muted-foreground ml-2 inline-flex items-center gap-1 text-sm font-normal">
+                  <StatusMark status={status} />
                   {STATUS_TEXT[status]}
                 </span>
               )}

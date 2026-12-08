@@ -11,7 +11,7 @@ export default async function ActivitiesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-[2rem] leading-tight font-semibold">Aktivity</h1>
+      <h1 className="page-title">Aktivity</h1>
       <FitUpload />
       {activities.length === 0 ? (
         <EmptyState title="Zatím žádné aktivity">Nahraj první FIT soubor výše.</EmptyState>

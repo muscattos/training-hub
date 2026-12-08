@@ -37,7 +37,7 @@ function Chip({ children, className, explain }: { children: React.ReactNode; cla
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="border-primary scroll-mt-20 border-l-4 pl-3 text-xl font-semibold tracking-tight break-after-avoid">
+    <h2 id={id} className="font-display scroll-mt-20 border-b pb-1.5 text-2xl leading-tight font-semibold break-after-avoid">
       {children}
     </h2>
   );
@@ -100,7 +100,7 @@ function WeekSection({ week, doc, exercises, shared }: { week: DocWeek; doc: Pro
               </button>
               <ol className="flex flex-col gap-1.5">
                 {b.groups.map((g, gi) => (
-                  <li key={gi} className={cn("flex flex-col gap-1.5", g.superset && "border-primary/60 border-l-2 pl-2")}>
+                  <li key={gi} className={cn("flex flex-col gap-1.5", g.superset && "border-muted-foreground/50 rounded-md border border-dashed p-2")}>
                     {g.items.map((it) => (
                       <div key={it.item_order} className="text-sm">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -270,7 +270,7 @@ export function ProgramDocumentView({ doc, progressHref, shared = false }: { doc
         )}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="font-display text-[2rem] leading-tight font-semibold break-words">{meta.title}</h1>
+            <h1 className="page-title break-words">{meta.title}</h1>
             <p className="text-muted-foreground text-sm">
               {longDay(meta.start_date)}
               {meta.target_date ? ` → ${longDay(meta.target_date)}` : ""} · verze {doc.versionNo}

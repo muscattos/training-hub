@@ -164,6 +164,14 @@ Požadavek z 8. 12. 2026: aplikace má působit hotově a dobře fungovat na tel
 - [x] Profil, sdílený pohled, přihlášení: odkaz „Přeskočit na obsah“, tabulka synchronizací posuvná, chybová a 404 stránka ve stylu Talonu
 - [x] Kontrola podle Web Interface Guidelines: `touch-action: manipulation`, `overscroll-behavior: contain` u dialogů, `translate="no"` u značky, žádné `transition-all`, žádný text menší než 11 px; ukázky obrazovek s vymyšlenými daty na `/design/today`, `/design/prehled`, `/design/kalendar`, `/design/sila`, `/design/zdravi`
 
+
+## Fáze 10f – UI overhaul: pocit prostředí
+Požadavek z 8. 12. 2026: nejen barvy, ale i pocit aplikace. Směr: klidný ranní briefing a přesný přístroj. Za 3 vteřiny vím, jestli jsem připravený a co dnes, a jedním klepnutím začnu.
+- [x] Dnes jako briefing: jeden hlavní blok (připravenost + úkol na dnes + zítra, `components/today/briefing.tsx`), pod ním plochý týden jako pravítko se stopou mobility a odečty, „Od trenéra“ a poslední tréninky jako sekce s linkou místo hromádky stejných karet (`components/layout/section.tsx`, `page-header.tsx`)
+- [x] Připravenost jako lineární stupnice s ryskami a ručičkou místo kroužku (`components/checkin/readiness-scale.tsx`), skóre jako velký přístrojový odečet
+- [x] Žádné textové glyfy jako ikony: stavy plánu kreslené ikony (`components/today/status-mark.tsx`, v kalendáři maskované SVG podle třídy `th-plan-*`), sport jako čtvereček v barvě sportu, žádné barevné pruhy po straně boxů (supersérie čárkovaně ohraničené)
+- [x] Pohyb jen jako zpráva o stavu: stisk tlačítka 3% stlačení, odezva v dolní navigaci, zacvaknutí odcvičené série (220 ms) s krátkou vibrací na Androidu, odpočet pauzy jako velké číslice s vybíjející se linkou; vše vypnuté při „omezit pohyb“
+- [x] Jednotný nadpis stránek (`page-title`), načítací kostra Dnes ve tvaru nové stránky, mobilita v plánu česky („Mobilita“)
 ## Fáze 11 – Komunita
 - [ ] Zveřejnit cvik nebo jednotku, procházet veřejné, „Kopírovat do mých“ s počítadlem, oblíbené, řazení podle oblíbenosti
 - [ ] Nahlášení nevhodného obsahu

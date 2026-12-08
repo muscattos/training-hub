@@ -9,7 +9,7 @@ import { VolumeChart } from "@/components/overview/volume-chart";
 import { EfChart, FitnessPanel } from "@/components/charts/fitness-chart";
 import type { ActivityListRow } from "@/lib/activities/queries";
 import { categoryColor } from "@/lib/calendar/category";
-import { STATUS_ICON } from "@/lib/calendar/events";
+import { StatusMark } from "@/components/today/status-mark";
 import { formatDistance } from "@/lib/format";
 import type { Overview } from "@/lib/overview/build";
 import { ReadinessCard } from "@/components/checkin/readiness-card";
@@ -91,9 +91,9 @@ export function OverviewView({
               {week.plans.map((p) => (
                 <li key={p.id} className="flex gap-2">
                   <span className="text-muted-foreground w-20 shrink-0">{dayShort(p.date)}</span>
-                  <span style={{ color: categoryColor(p.sport) }}>●</span>
-                  <span>
-                    {STATUS_ICON[p.status]}
+                  <span className="mt-1.5 size-2.5 shrink-0 rounded-xs" style={{ background: categoryColor(p.sport) }} aria-hidden />
+                  <span className="inline-flex items-center gap-1.5">
+                    <StatusMark status={p.status} />
                     {p.title}
                   </span>
                 </li>

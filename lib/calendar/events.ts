@@ -59,7 +59,8 @@ export type CalendarEvent = {
 /** Readiness of one day, shown as a coloured dot with the score. */
 export type CheckinDot = { date: string; score: number; level: "green" | "amber" | "red"; tooltip: string };
 
-export const STATUS_ICON: Record<PlanStatus, string> = { planned: "", done: "✔ ", partial: "◐ ", skipped: "✖ " };
+/** Status words, for titles and screen readers (the calendar draws the matching icon in CSS). */
+export const STATUS_TEXT: Record<PlanStatus, string> = { planned: "naplánováno", done: "splněno", partial: "částečně", skipped: "vynecháno" };
 
 function activitySummary(a: CalendarActivity): string {
   const parts: string[] = [];
@@ -91,7 +92,7 @@ export function planEvent(p: CalendarPlan): CalendarEvent {
   const color = categoryColor(p.sport);
   return {
     id: `p:${p.id}`,
-    title: `${STATUS_ICON[p.status] ?? ""}${p.title}`,
+    title: p.title, // the status icon is drawn by CSS from the th-plan-<status> class
     start: p.date,
     allDay: true,
     editable: true,

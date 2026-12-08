@@ -15,7 +15,7 @@ export default async function SharedOverviewPage({ params }: PageProps<"/s/[toke
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-[2rem] leading-tight font-semibold">Přehled tréninku</h1>
+      <h1 className="page-title">Přehled tréninku</h1>
       <OverviewView data={data} recent={recent} readiness={readiness} hrefBase={`${base}/activity/`} calendarHref={`${base}/calendar`} />
     </div>
   );

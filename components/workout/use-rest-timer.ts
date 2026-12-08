@@ -6,7 +6,7 @@ import { beep } from "./beep";
 
 export type RestTimer = {
   /** Running rest, or null. */
-  rest: { endAt: number; label: string } | null;
+  rest: { endAt: number; label: string; /** Full length (s), for the draining bar. */ total: number } | null;
   /** Seconds left. */
   left: number;
   start: (seconds: number, label: string) => void;
@@ -40,10 +40,12 @@ export function useRestTimer(): RestTimer {
     start(seconds, label) {
       const startedAt = Date.now();
       setNow(startedAt);
-      setRest({ endAt: startedAt + seconds * 1000, label });
+      setRest({ endAt: startedAt + seconds * 1000, label, total: seconds });
     },
     nudge(deltaS) {
-      if (rest) setRest({ ...rest, endAt: Date.now() + nudgeRest(left, deltaS) * 1000 });
+      if (!rest) return;
+      const next = nudgeRest(left, deltaS);
+      setRest({ ...rest, endAt: Date.now() + next * 1000, total: Math.max(rest.total, next) });
     },
     stop: () => setRest(null),
   };

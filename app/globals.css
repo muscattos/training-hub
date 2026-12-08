@@ -182,6 +182,17 @@
 }
 
 /* Instrument label: small condensed caps above a value (never above a heading). */
+/* Page title: one size and tracking on every screen (PageHeader and plain h1s). */
+@utility page-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  @media (width >= 40rem) {
+    font-size: 2.25rem;
+  }
+}
 @utility label-caps {
   font-family: var(--font-display);
   font-size: 0.75rem;
@@ -580,4 +591,41 @@
 /* Dialogs and sheets keep their scroll to themselves. */
 dialog {
   overscroll-behavior: contain;
+}
+
+/* Plan status in the calendar: a drawn icon (masked SVG in the text colour), not a text glyph. */
+.th-calendar :is(.th-plan-done, .th-plan-partial, .th-plan-skipped) :is(.fc-event-title, .fc-list-event-title a)::before {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.3em;
+  vertical-align: -0.1em;
+  background: currentColor;
+  mask: var(--th-status-icon) center / contain no-repeat;
+}
+.th-calendar .th-plan-done {
+  --th-status-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.th-calendar .th-plan-partial {
+  --th-status-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8' stroke-dasharray='4 3.4'/%3E%3C/svg%3E");
+}
+.th-calendar .th-plan-skipped {
+  --th-status-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
+
+/* The one authored motion moment: a set locks in. The check settles from 80 % with a fast ease-out. */
+@keyframes set-done {
+  from {
+    transform: scale(0.8);
+    opacity: 0.4;
+  }
+}
+.set-done {
+  animation: set-done 220ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .set-done {
+    animation: none;
+  }
 }

@@ -10,7 +10,7 @@ export default async function ExercisesPage() {
     <div className="flex flex-col gap-6">
       <div>
         <Link href="/exercises" className="text-muted-foreground text-sm">← Knihovna cviků</Link>
-        <h1 className="font-display text-[2rem] leading-tight font-semibold">Cviky programu</h1>
+        <h1 className="page-title">Cviky programu</h1>
         <p className="text-muted-foreground text-sm">
           {library ? library.title : "Cviky aktivního programu"} · popis, alternativy a progrese ze zapsaných sérií.
         </p>

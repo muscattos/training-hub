@@ -13,7 +13,7 @@ export default async function SharedHealthPage({ params }: PageProps<"/s/[token]
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-[2rem] leading-tight font-semibold">Zdraví</h1>
+      <h1 className="page-title">Zdraví</h1>
       <HealthView metrics={healthMetrics(rows, readiness, today, { includeWeight: false })} />
     </div>
   );

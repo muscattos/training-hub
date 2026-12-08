@@ -61,7 +61,7 @@ export function ProgressView({
           <ChevronLeft className="size-4" /> {backLabel}
         </Link>
         <div>
-          <h1 className="font-display text-[2rem] leading-tight font-semibold">Progrese a testy</h1>
+          <h1 className="page-title">Progrese a testy</h1>
           <p className="text-muted-foreground text-sm">{data.title}</p>
         </div>
       </div>

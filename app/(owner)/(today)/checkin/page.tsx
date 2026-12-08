@@ -33,7 +33,7 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-display text-[2rem] leading-tight font-semibold">Ranní check-in</h1>
+        <h1 className="page-title">Ranní check-in</h1>
         <p className="text-muted-foreground text-sm first-letter:uppercase">
           {date === today ? "dnes, " : ""}
           {longDay(date)}

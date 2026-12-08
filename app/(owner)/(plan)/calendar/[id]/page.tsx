@@ -130,7 +130,7 @@ export default async function PlannedTrainingPage({ params }: PageProps<"/calend
         <SessionView session={asSession({ id: plan.id, title: plan.title, description: plan.description, items })} hideKind />
       ) : (
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[2rem] leading-tight font-semibold break-words">{plan.title}</h1>
+          <h1 className="page-title break-words">{plan.title}</h1>
           <p className="text-muted-foreground text-sm">{facts.join(" · ")}</p>
           {plan.description && <p className="text-sm leading-relaxed whitespace-pre-line">{plan.description}</p>}
           {plan.structure?.steps ? (
