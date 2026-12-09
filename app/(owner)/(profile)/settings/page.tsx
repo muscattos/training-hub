@@ -2,6 +2,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { PhysiologyForm } from "@/components/settings/physiology-form";
 import { GarminSync } from "@/components/settings/garmin-sync";
 import { GarminConnect } from "@/components/settings/garmin-connect";
+import { WorkCalendarConnect } from "@/components/settings/work-calendar";
+import { loadWorkCalendar } from "@/lib/work-calendar/db";
 import { loadGarminKey } from "@/lib/garmin/connections-db";
 import { pragueToday } from "@/lib/overview/queries";
 import { MetricsRecompute } from "@/components/settings/metrics-recompute";
@@ -34,7 +36,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const isOwner = access.status === "ok" && access.isOwner;
   const { welcome } = await searchParams;
   // Independent queries: one round trip instead of several in a row
-  const [versions, { data: syncRuns }, { count: activityCount }, { count: metricsCount }, { data: shareLinks }, { data: invites }, garmin] =
+  const [versions, { data: syncRuns }, { count: activityCount }, { count: metricsCount }, { data: shareLinks }, { data: invites }, garmin, work] =
     await Promise.all([
       listSettings(supabase),
       supabase
@@ -50,6 +52,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         ? supabase.from("invites").select("code, note, uses, max_uses, expires_at, created_at").order("created_at", { ascending: false }).limit(20)
         : Promise.resolve({ data: null }),
       loadGarminKey(supabase, isOwner),
+      loadWorkCalendar(supabase),
     ]);
   const current = versions[0];
   const missingMetrics = Math.max(0, (activityCount ?? 0) - (metricsCount ?? 0));
@@ -198,6 +201,19 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
                 </tbody>
               </table></div>
             )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Pracovní kalendář</CardTitle>
+          <CardDescription>
+            Směny z Google kalendáře se ukážou v kalendáři tréninků, u tréninku a na stránce Dnes. Načítají se pokaždé znovu, takže
+            změna směny se projeví sama (nejpozději do 2 minut).
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <WorkCalendarConnect calendar={work.calendar} tableMissing={work.tableMissing} />
         </CardContent>
       </Card>
 

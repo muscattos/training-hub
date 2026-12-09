@@ -68,3 +68,27 @@ describe("check-in dots", () => {
     });
   });
 });
+
+describe("shiftEvent", () => {
+  const shift = {
+    id: "u|1",
+    title: "Ranní",
+    date: "2026-12-10",
+    endDate: "2026-12-10",
+    startTime: "06:00",
+    endTime: "14:00",
+    allDay: false,
+    location: null,
+  };
+
+  it("puts the work shift first in the day, read-only", () => {
+    const events = buildCalendarEvents([], [], [], [shift]);
+    expect(events[0]).toMatchObject({ title: "06:00–14:00 · Ranní", start: "2026-12-10", order: 0, editable: false, classNames: ["th-shift"] });
+    expect(events[0].end).toBeUndefined();
+  });
+
+  it("spans a holiday over several days with an exclusive end", () => {
+    const [e] = buildCalendarEvents([], [], [], [{ ...shift, title: "Dovolená", allDay: true, startTime: null, endTime: null, endDate: "2026-12-12" }]);
+    expect(e).toMatchObject({ start: "2026-12-10", end: "2026-12-13", title: "více dní · Dovolená" });
+  });
+});

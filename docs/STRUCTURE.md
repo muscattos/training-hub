@@ -9,7 +9,7 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 | Sekce | Podzáložky | URL | Stránky (`app/(owner)/…`) | Komponenty | Logika (`lib/…`) |
 |---|---|---|---|---|---|
 | **Dnes** | – | `/`, `/checkin` | `(today)/` | `today/`, `checkin/` | `today/`, `checkin/`, `comments/` |
-| **Kalendář** | – | `/calendar`, `/calendar/<id>` (trénink z kalendáře) | `(plan)/calendar/` | `calendar/` | `calendar/`, `plan/` |
+| **Kalendář** | – | `/calendar`, `/calendar/<id>` (trénink z kalendáře) | `(plan)/calendar/` | `calendar/` | `calendar/`, `plan/`, `work-calendar/` |
 | **Trénink** | Programy · Jednotky · Cviky | `/programs`, `/sessions`, `/exercises` | `(training)/` | `programs/`, `sessions/`, `exercises/` | `programs/`, `sessions/`, `exercises/` |
 | **Výkon** | Přehled · Aktivity · Síla · Zdraví | `/performance`, `/activities`, `/activity/<id>`, `/performance/strength`, `/performance/health` | `(performance)/` | `overview/`, `activity/`, `strength/`, `health/`, `charts/`, `map/` | `overview/`, `activities/`, `strength/`, `health/`, `analytics/`, `fit/` |
 | **Profil** | – | `/settings` | `(profile)/settings/` | `settings/` | `settings/`, `garmin/`, `share/`, `invites/` |
@@ -29,6 +29,8 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 **Jednotky z plánu**: `lib/sessions/from-program.ts` (jedna jednotka na název, převod řádků programu) a `lib/sessions/program-db.ts`, stránka `/sessions/program/<program>/<session>`.
 
 **Bez signálu a chyby**: service worker (`lib/pwa/service-worker.ts`, servírovaný z `app/sw.js/route.ts`, registruje `components/pwa/register-sw.tsx`) nic necachuje, jen když se stránka nenačte, ukáže českou obrazovku „Jsi bez připojení“ a sám ji po návratu signálu znovu načte. Chyby stránek ukazují `app/(owner)/error.tsx`, `app/s/[token]/error.tsx`, `app/global-error.tsx` (společné `components/layout/error-view.tsx`), neznámá adresa `app/not-found.tsx`. Tlačítka obyčejných server-action formulářů: `components/ui/submit-button.tsx`.
+
+**Směny z pracovního kalendáře**: čtečka iCal `lib/work-calendar/ics.ts` (čisté funkce + testy), kontrola adresy `lib/work-calendar/url.ts`, uložení a stažení `lib/work-calendar/db.ts` (`loadShifts` nikdy nespadne, bez kalendáře vrátí prázdno). V kalendáři přes `loadCalendarEvents` (`shiftEvent` v `lib/calendar/events.ts`), jinde řádek `components/calendar/shift-line.tsx` (stránka tréninku, briefing Dnes), nastavení `components/settings/work-calendar.tsx`.
 
 **Pásmo v grafech**: `lib/analytics/band.ts` (čas pod / v / nad, zóny) a `components/charts/band-control.tsx` pod každým grafem v `stream-charts.tsx`.
 

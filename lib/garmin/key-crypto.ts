@@ -9,23 +9,26 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:cr
 
 const VERSION = "v1";
 
-function aesKey(secret: string): Buffer {
-  return Buffer.from(hkdfSync("sha256", secret, "training-hub", "garmin-personal-api-key/v1", 32));
+/** What is encrypted; each purpose gets its own derived key. */
+export type SecretPurpose = "garmin-personal-api-key/v1" | "work-calendar-url/v1";
+
+function aesKey(secret: string, purpose: SecretPurpose): Buffer {
+  return Buffer.from(hkdfSync("sha256", secret, "training-hub", purpose, 32));
 }
 
-export function encryptGarminKey(plain: string, secret: string): string {
+export function encryptGarminKey(plain: string, secret: string, purpose: SecretPurpose = "garmin-personal-api-key/v1"): string {
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", aesKey(secret), iv);
+  const cipher = createCipheriv("aes-256-gcm", aesKey(secret, purpose), iv);
   const data = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
   return [VERSION, iv.toString("base64"), cipher.getAuthTag().toString("base64"), data.toString("base64")].join(":");
 }
 
 /** The plain key, or null when the blob is damaged or was encrypted with another secret. */
-export function decryptGarminKey(blob: string, secret: string): string | null {
+export function decryptGarminKey(blob: string, secret: string, purpose: SecretPurpose = "garmin-personal-api-key/v1"): string | null {
   const [version, iv, tag, data] = blob.split(":");
   if (version !== VERSION || !iv || !tag || !data) return null;
   try {
-    const decipher = createDecipheriv("aes-256-gcm", aesKey(secret), Buffer.from(iv, "base64"));
+    const decipher = createDecipheriv("aes-256-gcm", aesKey(secret, purpose), Buffer.from(iv, "base64"));
     decipher.setAuthTag(Buffer.from(tag, "base64"));
     return Buffer.concat([decipher.update(Buffer.from(data, "base64")), decipher.final()]).toString("utf8");
   } catch {

@@ -15,6 +15,7 @@ import type { RecentComment } from "@/lib/comments/queries";
 import { mobilityWeek, type MobilityWeek } from "@/lib/today/mobility";
 import type { TodayPlan } from "@/lib/today/plan";
 import { buildTodayWeek, type TodayWeek, type WeekActivity } from "@/lib/today/week";
+import type { Shift } from "@/lib/work-calendar/ics";
 
 export const SAMPLE_TODAY = "2026-12-09";
 
@@ -270,7 +271,30 @@ export function sampleCalendarEvents(start: string, end: string): CalendarEvent[
   const dots: CheckinDot[] = readinessSeries(sampleCheckins())
     .filter((s) => inRange(s.date))
     .map((s) => ({ date: s.date, score: s.score, level: s.level, tooltip: `Připravenost ${s.score}` }));
-  return buildCalendarEvents(acts, plans, dots);
+  return buildCalendarEvents(acts, plans, dots, sampleShifts(start, end));
+}
+
+/** Made-up work shifts: weekdays, morning and afternoon weeks taking turns. */
+function sampleShifts(start: string, end: string): Shift[] {
+  const shifts: Shift[] = [];
+  for (let d = start; d < end; d = addDays(d, 1)) {
+    const date = new Date(`${d}T12:00:00Z`);
+    const wd = date.getUTCDay();
+    if (wd === 0 || wd === 6) continue;
+    const week = Math.floor((date.getTime() + 3 * 86_400_000) / (7 * 86_400_000)); // weeks from Monday
+    const morning = week % 2 === 0;
+    shifts.push({
+      id: `shift-${d}`,
+      title: morning ? "Ranní" : "Odpolední",
+      date: d,
+      endDate: d,
+      startTime: morning ? "06:00" : "14:00",
+      endTime: morning ? "14:00" : "22:00",
+      allDay: false,
+      location: null,
+    });
+  }
+  return shifts;
 }
 
 /* ---- Strength and health specimens ---- */

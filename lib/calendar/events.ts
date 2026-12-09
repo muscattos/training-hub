@@ -5,6 +5,7 @@ import { formatDistance, formatDuration } from "@/lib/format";
 import { activityCategory, categoryColor } from "./category";
 import { localDay } from "./dates";
 import type { WorkoutStructure } from "@/lib/plan/structure";
+import { shiftTimeText, type Shift } from "@/lib/work-calendar/ics";
 
 export type PlanStatus = "planned" | "done" | "partial" | "skipped";
 
@@ -43,7 +44,11 @@ export type CalendarEvent = {
   id: string;
   title: string;
   start: string;
+  /** Exclusive end day, only for entries over several days (a holiday in the work calendar). */
+  end?: string;
   allDay: true;
+  /** Order within a day (calendar `eventOrder="order,title"`): the work shift first, then the rest. */
+  order: number;
   editable: boolean;
   backgroundColor: string;
   borderColor: string;
@@ -53,7 +58,8 @@ export type CalendarEvent = {
   extendedProps:
     | { kind: "activity"; activityId: string; plannedId: string | null }
     | { kind: "plan"; plan: CalendarPlan }
-    | { kind: "checkin"; score: number; level: CheckinDot["level"]; tooltip: string };
+    | { kind: "checkin"; score: number; level: CheckinDot["level"]; tooltip: string }
+    | { kind: "shift"; shift: Shift };
 };
 
 /** Readiness of one day, shown as a coloured dot with the score. */
@@ -79,6 +85,7 @@ export function activityEvent(a: CalendarActivity): CalendarEvent {
     title: `${summary ? `${label} · ${summary}` : label}${comments}`,
     start: localDay(a.start_time, a.timezone),
     allDay: true,
+    order: 1,
     editable: false,
     backgroundColor: color,
     borderColor: color,
@@ -95,6 +102,7 @@ export function planEvent(p: CalendarPlan): CalendarEvent {
     title: p.title, // the status icon is drawn by CSS from the th-plan-<status> class
     start: p.date,
     allDay: true,
+    order: 1,
     editable: true,
     backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`,
     borderColor: color,
@@ -110,6 +118,7 @@ export function checkinEvent(c: CheckinDot): CalendarEvent {
     title: String(c.score),
     start: c.date,
     allDay: true,
+    order: 1,
     editable: false,
     display: "background",
     backgroundColor: "transparent",
@@ -120,11 +129,40 @@ export function checkinEvent(c: CheckinDot): CalendarEvent {
   };
 }
 
-/** Plans first within a day, so the plan sits above what was actually done. */
+/** "Směna 06:00–14:00 · Ranní" style line for a shift from the work calendar. */
+export function shiftLabel(s: Shift): string {
+  return `${shiftTimeText(s)} · ${s.title}`;
+}
+
+export function shiftEvent(s: Shift): CalendarEvent {
+  return {
+    id: `s:${s.id}`,
+    title: shiftLabel(s),
+    start: s.date,
+    ...(s.allDay && s.endDate > s.date ? { end: addDay(s.endDate) } : {}),
+    allDay: true,
+    order: 0,
+    editable: false,
+    backgroundColor: "transparent",
+    borderColor: "transparent",
+    textColor: "inherit",
+    classNames: ["th-shift"],
+    extendedProps: { kind: "shift", shift: s },
+  };
+}
+
+function addDay(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Work shift first (it frames the day), then plans above what was actually done. */
 export function buildCalendarEvents(
   activities: CalendarActivity[],
   plans: CalendarPlan[],
   checkins: CheckinDot[] = [],
+  shifts: Shift[] = [],
 ): CalendarEvent[] {
-  return [...plans.map(planEvent), ...activities.map(activityEvent), ...checkins.map(checkinEvent)];
+  return [...shifts.map(shiftEvent), ...plans.map(planEvent), ...activities.map(activityEvent), ...checkins.map(checkinEvent)];
 }

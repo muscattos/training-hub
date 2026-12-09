@@ -12,6 +12,8 @@ import { createClient } from "@/lib/supabase/server";
 import { mondayOf } from "@/lib/today/mobility";
 import { loadActivitiesAround, loadMobilityWeek, loadPlansBetween } from "@/lib/today/queries";
 import { buildTodayWeek } from "@/lib/today/week";
+import { loadShifts } from "@/lib/work-calendar/db";
+import { shiftsOn } from "@/lib/work-calendar/ics";
 
 /** "Dnes": the morning briefing (readiness + today's task), then the week, the coach's notes, last recordings. */
 export default async function TodayPage() {
@@ -23,13 +25,14 @@ export default async function TodayPage() {
   const sunday = addDays(monday, 6);
   // This week's plans; on Sunday also tomorrow (next Monday) for the peek.
   const planTo = tomorrow > sunday ? tomorrow : sunday;
-  const [readiness, plans, weekActivities, comments, recent, mobility] = await Promise.all([
+  const [readiness, plans, weekActivities, comments, recent, mobility, work] = await Promise.all([
     loadReadinessSnapshot(supabase, today),
     loadPlansBetween(supabase, monday, planTo, today),
     loadActivitiesAround(supabase, monday, sunday),
     recentCoachComments(supabase, weekAgo),
     listActivities(supabase, 3),
     loadMobilityWeek(supabase, today),
+    loadShifts(supabase, today, addDays(today, 2)),
   ]);
   const title = new Date(`${today}T12:00:00Z`).toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long" });
 
@@ -41,6 +44,8 @@ export default async function TodayPage() {
         today={plans.filter((p) => p.date === today)}
         tomorrow={plans.filter((p) => p.date === tomorrow)}
         checkinHref="/checkin"
+        shiftsToday={shiftsOn(work.shifts, today)}
+        shiftsTomorrow={shiftsOn(work.shifts, tomorrow).filter((s) => s.date === tomorrow)}
       />
       <div className={comments.length ? "grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10" : "grid"}>
         <WeekCard week={buildTodayWeek(today, plans, weekActivities)} today={today} mobility={mobility} />
