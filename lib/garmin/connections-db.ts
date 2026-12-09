@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { decryptGarminKey, encryptGarminKey, encryptionSecret, keyHint } from "./key-crypto";
+import { decryptStoredSecret, encryptGarminKey, encryptionSecret, keyHint } from "./key-crypto";
 
 /** What Profil shows about the user's Garmin connection (never the key itself). */
 export type GarminConnection = {
@@ -33,6 +33,32 @@ const missingTable = (e: { code?: string; message: string } | null) =>
   !!e && (e.code === "42P01" || e.code === "PGRST205" || /garmin_connections/.test(e.message));
 
 /**
+ * Decrypt a saved key. A key readable only with a legacy secret (written before GARMIN_KEY_SECRET was set) is
+ * re-encrypted with the current secret and saved back. Best effort: a failed save only logs (never the key).
+ * Returns null when the key can't be read or no server secret is configured (preview deployment).
+ */
+async function readSavedKey(supabase: SupabaseClient, userId: string, blob: string): Promise<string | null> {
+  let res: ReturnType<typeof decryptStoredSecret>;
+  try {
+    res = decryptStoredSecret(blob);
+  } catch {
+    return null; // no server secret (preview deployment): treat the saved key as unreadable rather than crash
+  }
+  if (!res) return null;
+  if (res.reencrypted) {
+    try {
+      const { error } = await supabase.from("garmin_connections").update({ key_encrypted: res.reencrypted })
+        .eq("user_id", userId)
+        .eq("key_encrypted", blob); // compare-and-swap: never overwrite a key saved in the meantime
+      if (error) console.error(`garmin_connections: re-encrypting the saved key for user ${userId} failed: ${error.message}`);
+    } catch (e) {
+      console.error(`garmin_connections: re-encrypting the saved key for user ${userId} failed: ${e instanceof Error ? e.message : "unknown error"}`);
+    }
+  }
+  return res.plain;
+}
+
+/**
  * The signed-in user's Garmin key: their saved key, or for the owner the key in Vercel env (GARMIN_API_KEY).
  * `supabase` is the user's own client, RLS returns only their row.
  */
@@ -44,12 +70,7 @@ export async function loadGarminKey(
   if (error && !missingTable(error)) throw new Error(`garmin_connections: ${error.message}`);
   const row = (data ?? null) as Row | null;
   if (row) {
-    let key: string | null = null;
-    try {
-      key = decryptGarminKey(row.key_encrypted, encryptionSecret());
-    } catch {
-      // no server secret (preview deployment): treat the saved key as unreadable rather than crash
-    }
+    const key = await readSavedKey(supabase, row.user_id, row.key_encrypted);
     return {
       key,
       connection: {
@@ -110,11 +131,13 @@ export async function listSyncTargets(admin: SupabaseClient): Promise<{ userId: 
     admin.from("app_owner").select("user_id").maybeSingle(),
   ]);
   if (error && !missingTable(error)) throw new Error(`garmin_connections: ${error.message}`);
-  const secret = encryptionSecret();
-  const targets = ((rows ?? []) as Pick<Row, "user_id" | "key_encrypted">[]).map((r) => ({
-    userId: r.user_id,
-    key: decryptGarminKey(r.key_encrypted, secret),
-  }));
+  encryptionSecret(); // throws early when no server secret is configured, like before
+  const targets = await Promise.all(
+    ((rows ?? []) as Pick<Row, "user_id" | "key_encrypted">[]).map(async (r) => ({
+      userId: r.user_id,
+      key: await readSavedKey(admin, r.user_id, r.key_encrypted),
+    })),
+  );
   const ownerId = owner?.user_id as string | undefined;
   const env = ownerEnvKey();
   if (ownerId && env && !targets.some((t) => t.userId === ownerId)) targets.unshift({ userId: ownerId, key: env });

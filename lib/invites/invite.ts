@@ -62,5 +62,5 @@ export function signupErrorMessage(error: { code?: string; message: string }): s
     return "Účet s tímto e-mailem už existuje. Přihlas se, nebo si nech poslat odkaz.";
   }
   if (error.code === "weak_password") return "Heslo je příliš slabé, zkus delší.";
-  return `Účet se nepodařilo založit: ${error.message}`;
+  return "Účet se nepodařilo založit. Zkus to za chvíli znovu.";
 }

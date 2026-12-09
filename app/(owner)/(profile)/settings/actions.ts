@@ -18,6 +18,9 @@ import { recomputeMetrics } from "@/lib/analytics/metrics-db";
 import { generateShareToken } from "@/lib/share/generate";
 import { isShareTokenFormat, parsePrivacyZone } from "@/lib/share/token";
 import { newPasswordError, passwordUpdateErrorMessage } from "@/lib/login/password";
+import { recoveryErrorMessage, recoveryLink } from "@/lib/login/recovery";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { headers } from "next/headers";
 import { generateInviteCode, INVITE_VALID_DAYS, parseDisplayName } from "@/lib/invites/invite";
 import { deleteWorkCalendar, fetchCalendar, saveWorkCalendar, setWorkCalendarCoach } from "@/lib/work-calendar/db";
 import { shiftsInRange } from "@/lib/work-calendar/ics";
@@ -270,6 +273,31 @@ export async function deleteInvite(code: string): Promise<InviteState> {
   if (error) return { ok: false, message: `Smazání selhalo: ${error.message}` };
   revalidatePath("/settings");
   return { ok: true, message: "Pozvánka smazána." };
+}
+
+export type RecoveryLinkState = { ok: true; link: string; email: string } | { ok: false; message: string } | null;
+
+/**
+ * Owner only: a one-time sign-in link for a friend who forgot the password (Supabase e-mail does not reach
+ * friends). generateLink sends no e-mail; the owner copies the link and passes it on. The friend then sets
+ * a new password in Profil.
+ */
+export async function createRecoveryLink(_prev: RecoveryLinkState, form: FormData): Promise<RecoveryLinkState> {
+  const m = await getMember();
+  if (!m?.isOwner) return { ok: false, message: "Odkaz pro obnovu hesla vytváří jen vlastník." };
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!email.includes("@") || email.length > 200) return { ok: false, message: "Zadej e-mail, se kterým se kamarád registroval." };
+
+  const { data, error } = await createAdminClient().auth.admin.generateLink({ type: "recovery", email });
+  if (error || !data?.properties?.hashed_token) {
+    if (error) console.error("recovery link:", error.status, error.code);
+    return { ok: false, message: error ? recoveryErrorMessage(error) : "Odkaz se nepodařilo vytvořit. Zkus to znovu." };
+  }
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host) return { ok: false, message: "Odkaz se nepodařilo vytvořit. Zkus to znovu." };
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return { ok: true, email, link: recoveryLink(`${proto}://${host}`, data.properties.hashed_token) };
 }
 
 export type WorkCalendarState = { ok: boolean; message: string } | null;

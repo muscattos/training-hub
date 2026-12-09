@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { decryptGarminKey, encryptGarminKey, encryptionSecret } from "@/lib/garmin/key-crypto";
+import { decryptStoredSecret, encryptGarminKey, encryptionSecret } from "@/lib/garmin/key-crypto";
 import { shiftsInRange, type Shift } from "./ics";
 import { calendarHint } from "./url";
 
@@ -17,9 +17,10 @@ type Row = { url_encrypted: string; url_hint: string | null; show_to_coach: bool
 const missingTable = (e: { code?: string; message: string } | null) =>
   !!e && (e.code === "42P01" || e.code === "PGRST205" || /work_calendars/.test(e.message));
 
+/** Reads with GARMIN_KEY_SECRET first, then the legacy Supabase secrets (addresses saved before it was set). */
 function decrypt(blob: string): string | null {
   try {
-    return decryptGarminKey(blob, encryptionSecret(), PURPOSE);
+    return decryptStoredSecret(blob, PURPOSE)?.plain ?? null;
   } catch {
     return null; // no server secret (preview deployment)
   }
