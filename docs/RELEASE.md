@@ -11,11 +11,11 @@ Body se ověřují proti kódu skillem `/vydani`. Hotové odškrtni s odkazem na
 - CI (testy, typy, lint, build) na každém PR, chybové stránky, PWA manifest.
 
 ## A. Uzavřená beta
-- [x] **Zapomenuté heslo**: e-mail Supabase kamarádům nedojde, proto jednorázový odkaz od vlastníka v Profilu (#61).
-- [x] **Bezpečnostní hlavičky**: HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, bezpečná část CSP (#61). Plné CSP se skripty (nonce) později.
-- [ ] **Vlastní `GARMIN_KEY_SECRET`** ve Vercelu. Kód je připravený (#61): staré klíče se dál přečtou a Garmin klíče se samy přešifrují. Zbývá nastavit proměnnou (Production) a znovu nasadit. Adresa pracovního kalendáře se čte starým klíčem dál, při rotaci Supabase klíče by ji bylo třeba zadat znovu.
+- [x] **Zapomenuté heslo**: e-mail Supabase kamarádům nedojde, proto jednorázový odkaz od vlastníka v Profilu (#65).
+- [x] **Bezpečnostní hlavičky**: HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, bezpečná část CSP (#65). Plné CSP se skripty (nonce) později.
+- [ ] **Vlastní `GARMIN_KEY_SECRET`** ve Vercelu. Kód je připravený (#65): staré klíče se dál přečtou a Garmin klíče se samy přešifrují. Zbývá nastavit proměnnou (Production) a znovu nasadit. Adresa pracovního kalendáře se čte starým klíčem dál, při rotaci Supabase klíče by ji bylo třeba zadat znovu.
 - [ ] **Smazat schéma `backup_20261204`** (kopie osobních dat z migrace multi-user, bez RLS). Nevratné, SQL spouští Jakub.
-- [x] **Žádné syrové chyby DB v UI** u registrace a kalendáře (#61). Další server actions v Profilu ještě občas ukazují `error.message`, projít postupně.
+- [x] **Žádné syrové chyby DB v UI** u registrace a kalendáře (#65). Další server actions v Profilu ještě občas ukazují `error.message`, projít postupně.
 - [ ] **Hlídání chyb**: monitoring (zdarma) a upozornění, když selže cron (Garmin sync, týdenní e-mail).
 - [x] **URL v cron workflowech** přes repo proměnnou `APP_URL` (výchozí stará adresa).
 - [ ] **Přehled migrací**: kontrola, které SQL už běželo (`sql/kontrola_stavu.sql` v project files rozšířit o všechny migrace), postup zálohy a obnovy.
