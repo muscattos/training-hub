@@ -629,3 +629,29 @@ dialog {
     animation: none;
   }
 }
+
+/* Work shift from the user's Google Calendar: quiet context for the day, not a training. */
+.th-calendar .th-shift {
+  cursor: default;
+  font-size: 0.75rem;
+  background: var(--muted) !important;
+}
+.th-calendar .th-shift,
+.th-calendar .th-shift .fc-event-main,
+.th-calendar .th-shift .fc-event-title,
+.th-calendar .th-shift .fc-list-event-title a {
+  color: var(--muted-foreground);
+}
+.th-calendar .th-shift :is(.fc-event-title, .fc-list-event-title a)::before {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.3em;
+  vertical-align: -0.1em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'/%3E%3Crect width='20' height='14' x='2' y='6' rx='2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.th-calendar .fc-list-event.th-shift:hover td {
+  background: transparent;
+}

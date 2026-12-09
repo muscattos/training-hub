@@ -19,6 +19,9 @@ import { generateShareToken } from "@/lib/share/generate";
 import { isShareTokenFormat, parsePrivacyZone } from "@/lib/share/token";
 import { newPasswordError, passwordUpdateErrorMessage } from "@/lib/login/password";
 import { generateInviteCode, INVITE_VALID_DAYS, parseDisplayName } from "@/lib/invites/invite";
+import { deleteWorkCalendar, fetchCalendar, saveWorkCalendar, setWorkCalendarCoach } from "@/lib/work-calendar/db";
+import { shiftsInRange } from "@/lib/work-calendar/ics";
+import { isSecretAddress, normalizeCalendarUrl } from "@/lib/work-calendar/url";
 
 const HEALTH_BACKFILL_DAYS = 28;
 
@@ -267,4 +270,48 @@ export async function deleteInvite(code: string): Promise<InviteState> {
   if (error) return { ok: false, message: `Smazání selhalo: ${error.message}` };
   revalidatePath("/settings");
   return { ok: true, message: "Pozvánka smazána." };
+}
+
+export type WorkCalendarState = { ok: boolean; message: string } | null;
+
+/** Connect the work calendar: check that Google returns a calendar, then store the address encrypted. */
+export async function connectWorkCalendar(_prev: WorkCalendarState, form: FormData): Promise<WorkCalendarState> {
+  const m = await getMember();
+  if (!m) return { ok: false, message: "Nejsi přihlášený." };
+  const url = normalizeCalendarUrl(form.get("url"));
+  if (!url) {
+    return {
+      ok: false,
+      message: "Tohle není adresa Google kalendáře ve formátu iCal. Zkopíruj „Tajnou adresu ve formátu iCal“ (končí na .ics).",
+    };
+  }
+  const test = await fetchCalendar(url, { fresh: true });
+  if (!test.ok) return { ok: false, message: test.message };
+  const err = await saveWorkCalendar(m.supabase, url, form.get("show_to_coach") === "on");
+  if (err) return { ok: false, message: err };
+  const today = pragueToday();
+  const upcoming = shiftsInRange(test.ics, today, addDays(today, 30)).length;
+  revalidatePath("/settings");
+  revalidatePath("/");
+  const hint = isSecretAddress(url) ? "" : " Pozor: je to veřejná adresa, funguje jen u kalendáře sdíleného veřejně.";
+  return { ok: true, message: `Pracovní kalendář je propojený. V příštích 30 dnech v něm je ${upcoming} ${upcoming === 1 ? "záznam" : upcoming >= 2 && upcoming <= 4 ? "záznamy" : "záznamů"}.${hint}` };
+}
+
+export async function setWorkCalendarCoachAction(showToCoach: boolean): Promise<WorkCalendarState> {
+  const m = await getMember();
+  if (!m) return { ok: false, message: "Nejsi přihlášený." };
+  const err = await setWorkCalendarCoach(m.supabase, m.userId, showToCoach);
+  if (err) return { ok: false, message: err };
+  revalidatePath("/settings");
+  return { ok: true, message: showToCoach ? "Trenér uvidí směny v kalendáři." : "Trenér směny neuvidí." };
+}
+
+export async function disconnectWorkCalendar(): Promise<WorkCalendarState> {
+  const m = await getMember();
+  if (!m) return { ok: false, message: "Nejsi přihlášený." };
+  const err = await deleteWorkCalendar(m.supabase, m.userId);
+  if (err) return { ok: false, message: err };
+  revalidatePath("/settings");
+  revalidatePath("/");
+  return { ok: true, message: "Pracovní kalendář je odpojený. Adresa se smazala." };
 }

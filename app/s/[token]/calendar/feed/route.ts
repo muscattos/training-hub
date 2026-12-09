@@ -18,7 +18,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/s/[to
     return NextResponse.json({ error: "invalid range" }, { status: 400 });
   }
   try {
-    const events = await loadCalendarEvents(share.supabase, start, end);
+    const events = await loadCalendarEvents(share.supabase, start, end, { forCoach: true });
     return NextResponse.json(events.map((e) => ({
         ...e,
         editable: share.canEditPlan && e.extendedProps.kind === "plan" && coachCanEditPlan(e.extendedProps.plan),

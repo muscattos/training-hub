@@ -67,7 +67,7 @@ export function ReadonlyCalendar({
           noEventsText="Žádné tréninky"
           events={eventSource}
           eventDataTransform={(e) => ({ ...e, editable: false })}
-          eventOrder="title"
+          eventOrder="order,title"
           dayMaxEvents={4}
           editable={false}
           eventClick={onEventClick}

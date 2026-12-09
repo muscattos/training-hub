@@ -4,6 +4,7 @@ import { planStatus } from "@/lib/plan/pairing";
 import { commentCounts } from "@/lib/comments/queries";
 import { loadReadiness } from "@/lib/checkin/queries";
 import { checkinTooltip } from "@/lib/checkin/score";
+import { loadShifts } from "@/lib/work-calendar/db";
 import { addDays } from "./dates";
 import { buildCalendarEvents, type CalendarActivity, type CalendarEvent, type CalendarPlan, type CheckinDot } from "./events";
 
@@ -12,10 +13,18 @@ const ACTIVITY_COLUMNS =
 const PLAN_COLUMNS =
   "id, date, sport, title, description, planned_duration_s, planned_distance_m, target_zone, structure, status, source" as const;
 
-/** Events for days in [start, end). RLS limits rows to the owner. */
-export async function loadCalendarEvents(supabase: SupabaseClient, start: string, end: string): Promise<CalendarEvent[]> {
+/**
+ * Events for days in [start, end). RLS limits rows to the owner.
+ * `forCoach`: the share view, which gets work shifts only when the athlete allowed it.
+ */
+export async function loadCalendarEvents(
+  supabase: SupabaseClient,
+  start: string,
+  end: string,
+  opts: { forCoach?: boolean } = {},
+): Promise<CalendarEvent[]> {
   // Activities are stored in UTC; widen by a day on both sides and let localDay() place them.
-  const [acts, plans, readiness] = await Promise.all([
+  const [acts, plans, readiness, work] = await Promise.all([
     supabase
       .from("activities")
       .select(ACTIVITY_COLUMNS)
@@ -25,6 +34,8 @@ export async function loadCalendarEvents(supabase: SupabaseClient, start: string
     supabase.from("planned_workouts").select(PLAN_COLUMNS).gte("date", start).lt("date", end).order("date"),
     // Before the check-in SQL is run this is { ready: false } and the calendar just has no dots.
     loadReadiness(supabase, start, addDays(end, -1)),
+    // Read live from Google on every load, so a changed shift shows up; no calendar = no shifts.
+    loadShifts(supabase, start, end, { forCoach: opts.forCoach }),
   ]);
   if (acts.error) throw new Error(`Failed to load activities: ${acts.error.message}`);
   if (plans.error) throw new Error(`Failed to load plan: ${plans.error.message}`);
@@ -39,7 +50,9 @@ export async function loadCalendarEvents(supabase: SupabaseClient, start: string
   const dots: CheckinDot[] = readiness.ready
     ? readiness.series.map((d) => ({ date: d.date, score: d.score, level: d.level, tooltip: checkinTooltip(d) }))
     : [];
-  return buildCalendarEvents(activities, withStatus, dots).filter(
-    (e) => e.start >= start && e.start < end,
-  );
+  return [
+    // shifts already touch the range (a holiday over several days may start before it)
+    ...buildCalendarEvents([], [], [], work.shifts),
+    ...buildCalendarEvents(activities, withStatus, dots).filter((e) => e.start >= start && e.start < end),
+  ];
 }

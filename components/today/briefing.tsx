@@ -2,12 +2,14 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, ClipboardCheck, Play } from "lucide-react";
 import { ReadinessReadout } from "@/components/checkin/readiness-card";
 import { AlertList, TrendLine, WeekBars } from "@/components/checkin/readiness-view";
+import { ShiftLine } from "@/components/calendar/shift-line";
 import { StatusMark } from "@/components/today/status-mark";
 import { Button } from "@/components/ui/button";
 import { categoryColor, categoryLabel } from "@/lib/calendar/category";
 import type { ReadinessSnapshot } from "@/lib/checkin/queries";
 import { formatDistance, formatDuration } from "@/lib/format";
 import { planAction, type TodayPlan } from "@/lib/today/plan";
+import type { Shift } from "@/lib/work-calendar/ics";
 import { cn } from "@/lib/utils";
 
 function summary(p: TodayPlan): string {
@@ -67,11 +69,16 @@ export function TodayBriefing({
   today,
   tomorrow,
   checkinHref,
+  shiftsToday = [],
+  shiftsTomorrow = [],
 }: {
   snapshot: ReadinessSnapshot;
   today: TodayPlan[];
   tomorrow: TodayPlan[];
   checkinHref: string;
+  /** Work shifts from the user's Google Calendar (none when not connected). */
+  shiftsToday?: Shift[];
+  shiftsTomorrow?: Shift[];
 }) {
   const day = snapshot.ready ? snapshot.day : null;
   const alerts = snapshot.ready && day ? snapshot.alerts.slice(0, 2) : [];
@@ -118,6 +125,7 @@ export function TodayBriefing({
         <h2 id="briefing-plan" className="label-caps">
           Úkol na dnes
         </h2>
+        <ShiftLine shifts={shiftsToday} className="-mt-2" />
         {ordered.length > 0 ? (
           <ul className="divide-y">
             {ordered.map((p, i) => (
@@ -132,9 +140,10 @@ export function TodayBriefing({
             </Button>
           </div>
         )}
-        {tomorrow.length > 0 && (
+        {(tomorrow.length > 0 || shiftsTomorrow.length > 0) && (
           <div className="mt-auto flex flex-col gap-1.5 border-t border-dashed pt-3">
             <h3 className="label-caps">Zítra</h3>
+            <ShiftLine shifts={shiftsTomorrow} />
             <ul className="flex flex-col gap-1 text-sm">
               {tomorrow.map((p) => (
                 <li key={p.id} className="flex min-w-0 items-center gap-2">

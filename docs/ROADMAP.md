@@ -172,6 +172,13 @@ Požadavek z 8. 12. 2026: nejen barvy, ale i pocit aplikace. Směr: klidný rann
 - [x] Žádné textové glyfy jako ikony: stavy plánu kreslené ikony (`components/today/status-mark.tsx`, v kalendáři maskované SVG podle třídy `th-plan-*`), sport jako čtvereček v barvě sportu, žádné barevné pruhy po straně boxů (supersérie čárkovaně ohraničené)
 - [x] Pohyb jen jako zpráva o stavu: stisk tlačítka 3% stlačení, odezva v dolní navigaci, zacvaknutí odcvičené série (220 ms) s krátkou vibrací na Androidu, odpočet pauzy jako velké číslice s vybíjející se linkou; vše vypnuté při „omezit pohyb“
 - [x] Jednotný nadpis stránek (`page-title`), načítací kostra Dnes ve tvaru nové stránky, mobilita v plánu česky („Mobilita“)
+
+## Fáze 10g – Směny z pracovního kalendáře
+Požadavek z 9. 12. 2026: u tréninku vždy vidět aktuální směnu z pracovního Google kalendáře, i když se směny mění.
+- [x] Profil → Pracovní kalendář: vložení tajné adresy iCal (ověří se a uloží zašifrovaně), přepínač „Trenér vidí směny“, odpojení (migrace `20261209000000_work_calendars.sql`)
+- [x] Směny v kalendáři (první v dni, šedě s kufříkem), u tréninku z kalendáře a na stránce Dnes (dnes i zítra); čtou se živě z Googlu, změna se projeví do 2 minut
+- [x] Vlastní čtečka iCal s testy (časová pásma a letní čas, noční směny, opakování, výjimky, zrušené výskyty)
+
 ## Fáze 11 – Komunita
 - [ ] Zveřejnit cvik nebo jednotku, procházet veřejné, „Kopírovat do mých“ s počítadlem, oblíbené, řazení podle oblíbenosti
 - [ ] Nahlášení nevhodného obsahu

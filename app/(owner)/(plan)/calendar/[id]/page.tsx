@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, ChevronRight, Pencil, Play } from "lucide-react";
 import { PlanningButton } from "@/components/calendar/planning-button";
+import { ShiftLine } from "@/components/calendar/shift-line";
 import { StructureView } from "@/components/calendar/structure-view";
 import { SessionView } from "@/components/sessions/session-view";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,9 @@ import type { SessionItem, SessionRow } from "@/lib/sessions/model";
 import { loadProgramSessionCopy } from "@/lib/sessions/program-db";
 import { createClient } from "@/lib/supabase/server";
 import { loadWorkoutsForPlan } from "@/lib/workout/logged-db";
+import { addDays } from "@/lib/calendar/dates";
+import { loadShifts } from "@/lib/work-calendar/db";
+import { shiftsOn } from "@/lib/work-calendar/ics";
 
 const STATUS_TEXT: Record<PlanStatus, string> = { planned: "naplánováno", done: "splněno", partial: "částečně splněno", skipped: "vynecháno" };
 const STATUS_TONE: Record<PlanStatus, string> = {
@@ -92,9 +96,10 @@ export default async function PlannedTrainingPage({ params }: PageProps<"/calend
     const { data: v } = await supabase.from("program_versions").select("program_id").eq("id", plan.program_version_id).maybeSingle();
     programId = (v?.program_id as string | undefined) ?? null;
   }
-  const [programCopy, logged] = await Promise.all([
+  const [programCopy, logged, work] = await Promise.all([
     programId && plan.program_session_id ? loadProgramSessionCopy(supabase, programId, plan.program_session_id) : Promise.resolve(null),
     loadWorkoutsForPlan(supabase, plan),
+    loadShifts(supabase, plan.date, addDays(plan.date, 1)),
   ]);
 
   const isSession = plan.source === "template" && !!plan.session_items;
@@ -125,6 +130,7 @@ export default async function PlannedTrainingPage({ params }: PageProps<"/calend
         <span className={`rounded-sm px-2 py-0.5 text-xs font-medium ${STATUS_TONE[status]}`}>{STATUS_TEXT[status]}</span>
         {plan.source === "program" && programCopy && <span className="text-muted-foreground text-xs">· {programCopy.programTitle}</span>}
       </div>
+      <ShiftLine shifts={shiftsOn(work.shifts, plan.date)} className="-mt-3" />
 
       {items ? (
         <SessionView session={asSession({ id: plan.id, title: plan.title, description: plan.description, items })} hideKind />

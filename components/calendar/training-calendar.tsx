@@ -95,7 +95,7 @@ export function TrainingCalendar({ initialDate }: { initialDate?: string }) {
           buttonText={{ today: "Dnes", month: "Měsíc", week: "Týden", list: "Seznam" }}
           noEventsText="Žádné tréninky"
           events={eventSource}
-          eventOrder="title"
+          eventOrder="order,title"
           dayMaxEvents={4}
           editable
           eventStartEditable

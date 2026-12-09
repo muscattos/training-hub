@@ -113,7 +113,7 @@ export function CoachCalendar({
           buttonText={{ today: "Dnes", month: "Měsíc", week: "Týden", list: "Seznam" }}
           noEventsText="Žádné tréninky"
           events={eventSource}
-          eventOrder="title"
+          eventOrder="order,title"
           dayMaxEvents={4}
           eventStartEditable
           eventDurationEditable={false}
