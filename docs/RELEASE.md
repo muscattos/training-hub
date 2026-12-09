@@ -14,7 +14,7 @@ Body se ověřují proti kódu skillem `/vydani`. Hotové odškrtni s odkazem na
 - [x] **Zapomenuté heslo**: e-mail Supabase kamarádům nedojde, proto jednorázový odkaz od vlastníka v Profilu (#65).
 - [x] **Bezpečnostní hlavičky**: HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, bezpečná část CSP (#65). Plné CSP se skripty (nonce) později.
 - [ ] **Vlastní `GARMIN_KEY_SECRET`** ve Vercelu. Kód je připravený (#65): staré klíče se dál přečtou a Garmin klíče se samy přešifrují. Zbývá nastavit proměnnou (Production) a znovu nasadit. Adresa pracovního kalendáře se čte starým klíčem dál, při rotaci Supabase klíče by ji bylo třeba zadat znovu.
-- [ ] **Smazat schéma `backup_20261204`** (kopie osobních dat z migrace multi-user, bez RLS). Nevratné, SQL spouští Jakub.
+- [x] **Smazat schéma `backup_20261204`**: Jakub spustil `drop schema` 9. 12. 2026.
 - [x] **Žádné syrové chyby DB v UI** u registrace a kalendáře (#65). Další server actions v Profilu ještě občas ukazují `error.message`, projít postupně.
 - [ ] **Hlídání chyb**: monitoring (zdarma) a upozornění, když selže cron (Garmin sync, týdenní e-mail).
 - [x] **URL v cron workflowech** přes repo proměnnou `APP_URL`, výchozí `talon-training.vercel.app`. Stará adresa po přejmenování zmizela a hodinový Garmin sync od 8. 12. dopoledne padal (opraveno #66).
