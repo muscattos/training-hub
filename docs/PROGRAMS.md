@@ -17,7 +17,7 @@ Importovat tréninkový program z Excelu a zobrazit ho **interaktivně** ve styl
    - Superserie jsou vizuálně spojené. Štítek důkazů (barevný chip) a varování brány kolene.
 5. **Knihovna cviků** (`/exercises`): filtr podle kategorie, vybavení a štítku, fulltext.
 6. **Log a progrese:** zapsané série → graf progrese cviku (e1RM, objem), plnění plánu za týden. **Testy a brány:** zadání výsledku testu → tabulka a graf proti cílům C1–C4, stav bran G0–G3.
-7. **Sdílený pohled pro strýce** (read-only): program, plnění a testy. Bez editace.
+7. **Sdílený pohled pro strýce:** program, plnění a testy jen ke čtení, Programy přes odkaz upravit nejde. Zápis přes tajný odkaz umí jen komentáře k tréninkům (autor „Trenér“) a s právem `share_links.can_edit_plan` běhy v kalendáři (`planned_workouts` se zdrojem `manual`/`excel`).
 
 ## Datový model (doplněk k ARCHITECTURE.md)
 `programs`, `program_versions`, `phases`, `program_weeks`, `program_sessions`, `session_items`, `exercises`, `exercise_alternatives`, `tests`, `test_results`, `gates`, `gate_status`, `sources`, `workout_logs` (session instance), `set_logs` (session_item_id, set_no, exercise_id_actual, reps, load, rir, done_at). Tabulky odpovídají listům Excelu 1:1. Logy patří k instanci tréninku, ne k plánu.

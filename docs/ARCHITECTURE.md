@@ -153,8 +153,12 @@ Navigace má 5 sekcí (Dnes, Kalendář, Trénink, Výkon, Profil), definovanýc
   /db           Supabase klient, typy
 /supabase/migrations   SQL migrace
 /fixtures       ukázkové FIT soubory (bez osobních tras, nebo v .gitignore)
-/docs           SPEC, ARCHITECTURE, ROADMAP
+/docs           SPEC, ARCHITECTURE, ROADMAP, STRUCTURE, RELEASE, WORKFLOW
+/.claude        harness pro Claude Code: settings.json (oprávnění, hooky), hooks/, agents/, skills/
+/.github        CI, cron workflowy (Garmin sync, týdenní e-mail), PR šablona, dependabot
 ```
+
+Harness a postup práce popisuje [`WORKFLOW.md`](WORKFLOW.md), připravenost k vydání [`RELEASE.md`](RELEASE.md).
 
 ## Rucking a ruční typ aktivity
 - `activities.activity_type` přepisuje sport z hodinek jen v UI (rucking, karate…). Původní `sport`/`sub_sport` zůstávají kvůli analytice.
@@ -175,7 +179,7 @@ Navigace má 5 sekcí (Dnes, Kalendář, Trénink, Výkon, Profil), definovanýc
 
 ## Kalendář a plán (fáze 4)
 - `/calendar` načítá události z `GET /api/calendar?start&end` (běží jako přihlášený uživatel, RLS). Aktivity se řadí na místní den podle uloženého UTC offsetu (`lib/calendar/dates.ts`).
-- `planned_workouts.sport` používá stejné klíče jako ruční typ aktivity (`ACTIVITY_TYPES`: running, karate, strength…). Aktivita se na tento klíč převede přes `activityCategory()` (ruční typ, jinak sport z hodinek). Na tomhle společném slovníku stojí párování plánu se skutečností.
+- `planned_workouts.sport` používá stejné klíče jako ruční typ aktivity (`ACTIVITY_TYPES`: running, strength, rucking…; `karate` zůstává jen kvůli starším aktivitám). Aktivita se na tento klíč převede přes `activityCategory()` (ruční typ, jinak sport z hodinek). Na tomhle společném slovníku stojí párování plánu se skutečností.
 - Plán: obrys v barvě sportu (přetahovatelný), odjeté: plná barva (klik otevře detail). Stav plánu: ✔ splněno, ◐ částečně, ✖ vynecháno.
 - Import plánu: server action `importPlan` přečte .xlsx (list „Plan“, jinak první) nebo .csv (`;` i `,`), `mapImportRows` ověří řádky (datum ISO, `7.12.2026` i Excel číslo; český název sportu; minuty i `1:30`) a vrátí náhled s chybami podle čísla řádku. Potvrzení pošle stejný soubor znovu a vloží jen nové řádky; stejné datum + název se přeskočí, takže opakovaný import nic nezdvojí.
 - `planned_workouts.structure` = `{ text, steps }`, kde `steps` je pole kroků (`warmup`/`steady`/`interval`/`recovery`/`cooldown` s `duration_s`/`distance_m`/`zone`, nebo `repeat` s `count` a vnořenými kroky). Když se zápis nedá rozparsovat, `steps` je `null` a zůstane jen text.
