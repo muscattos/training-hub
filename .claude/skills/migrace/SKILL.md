@@ -21,5 +21,6 @@ Vzor (podle `supabase/migrations/`, nejnovější soubory jsou nejlepší přík
 5. Indexy na sloupce, podle kterých se filtruje (`user_id`, datum).
 6. Kód musí fungovat i **před** spuštěním migrace (fallback na chybějící tabulku/sloupec), protože Jakub SQL pouští ručně, často až u PC.
 7. Zkopíruj SQL do `/mnt/project-files/sql/<stejný název>.sql` (pokud ta složka existuje) a v odpovědi ho přilož s pokynem: Supabase → SQL Editor → vložit → Run. U `drop … if exists` napiš, že varování „destructive operation“ je v pořádku.
-8. Aktualizuj schéma v `docs/ARCHITECTURE.md` a `sql/kontrola_stavu.sql` v project files, pokud existuje.
-9. Po napsání pusť agenta `security-reviewer` na migraci.
+8. Přidej řádek do `lib/db-status/migrations.ts` (`MIGRATION_CHECKS`: soubor, český popis, `select … limit 0` na tabulku/sloupec, který migrace vytváří). Test `migrations.test.ts` jinak selže. Díky tomu Jakub v Profilu → Stav databáze uvidí, jestli SQL už běželo.
+9. Aktualizuj schéma v `docs/ARCHITECTURE.md` a `sql/kontrola_stavu.sql` v project files, pokud existuje.
+10. Po napsání pusť agenta `security-reviewer` na migraci.

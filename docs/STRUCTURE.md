@@ -38,7 +38,7 @@ svou složku stránek a své komponenty. Navigaci (sekce, podzáložky, co patř
 
 Složky v závorkách jsou *route groups* Next.js: v URL se neobjeví, jen třídí stránky podle sekce.
 
-**Registrace s pozvánkou** je `app/signup/` (veřejná stránka), pozvánky a jméno se spravují v Profilu. **Zapomenuté heslo kamaráda**: vlastník vytvoří odkaz v Profilu (`components/settings/recovery-link.tsx`, `lib/login/recovery.ts`), přistane na `app/auth/callback`. HTTP hlavičky: `lib/security/headers.ts`.
+**Registrace s pozvánkou** je `app/signup/` (veřejná stránka), pozvánky a jméno se spravují v Profilu. **Zapomenuté heslo kamaráda**: vlastník vytvoří odkaz v Profilu (`components/settings/recovery-link.tsx`, `lib/login/recovery.ts`), přistane na `app/auth/callback`. HTTP hlavičky: `lib/security/headers.ts`. **Stav databáze** (vlastník, Profil): `components/settings/db-status.tsx`, `lib/db-status/` (kontrola každé migrace).
 
 **Týdenní souhrn e-mailem**: výpočet `lib/weekly/build.ts`, HTML `lib/weekly/email.ts`, data `lib/weekly/queries.ts`, odeslání `lib/email/resend.ts`. Spouští ho `app/api/cron/weekly-summary/` (GitHub Actions v pondělí), náhled je `app/api/weekly-summary/preview/` (odkaz v Profilu).
 

@@ -113,6 +113,8 @@ Navigace má 5 sekcí (Dnes, Kalendář, Trénink, Výkon, Profil), definovanýc
 - **Zapomenuté heslo** (`lib/login/recovery.ts`): e-mail od Supabase kamarádům nedojde, takže vlastník v Profilu vytvoří jednorázový odkaz (`auth.admin.generateLink` typu `recovery`, nic se neposílá) a pošle ho sám. Odkaz vede na `/auth/callback?token_hash=…&type=recovery`, `verifyOtp` přihlásí a přesměruje na `/settings?reset=1`, kde si uživatel nastaví heslo.
 - **HTTP hlavičky** (`lib/security/headers.ts`, `next.config.ts`): HSTS, `nosniff`, `X-Frame-Options: DENY`, Permissions-Policy (povolené jen wake lock a schránka) a bezpečná podmnožina CSP (`frame-ancestors`, `base-uri`, `object-src`, `form-action`; skripty a styly by potřebovaly nonce). `/s/*` má `Referrer-Policy: no-referrer`, `/design/*` smí být v iframu na stejné doméně.
 - **Šifrovaná tajemství uživatelů** (Garmin klíč, adresa pracovního kalendáře) používají `GARMIN_KEY_SECRET`; dokud není nastavené, Supabase tajný klíč. Čtení zkouší i starší klíče a Garmin klíč se po přečtení starým klíčem sám přešifruje (`lib/garmin/connections-db.ts`).
+- **Stav migrací** (`lib/db-status/`): migrace se pouští ručně, proto Profil vlastníka u každé zkusí `select … limit 0` na tabulku/sloupec, který vytváří (u práv pro server tajným klíčem), a ukáže, co chybí.
+- **Hlídání cronu** (`.github/workflows/cron-alert.yml`): po doběhnutí Garmin syncu nebo týdenního e-mailu otevře při selhání GitHub issue se štítkem `cron-alert` (sync až po 2 selháních po sobě) a po úspěchu ho zavře.
 - Chyby z databáze se do prohlížeče neposílají, jen obecná česká hláška; detail jde do `console.error`.
 - `GARMIN_*` tokeny a `SUPABASE_SERVICE_ROLE_KEY` jsou jen ve Vercel env a `.env.local`, nikdy v gitu.
 

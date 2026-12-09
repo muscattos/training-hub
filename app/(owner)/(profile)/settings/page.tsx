@@ -11,6 +11,8 @@ import { ShareLinks, type ShareLinkRow } from "@/components/settings/share-links
 import { PasswordForm } from "@/components/settings/password-form";
 import { Invites, type InviteRow } from "@/components/settings/invites";
 import { RecoveryLink } from "@/components/settings/recovery-link";
+import { DbStatus } from "@/components/settings/db-status";
+import { Suspense } from "react";
 import { NameForm } from "@/components/settings/name-form";
 import Link from "next/link";
 import { getAccess } from "@/lib/auth";
@@ -247,6 +249,20 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           </CardHeader>
           <CardContent>
             <RecoveryLink />
+          </CardContent>
+        </Card>
+      )}
+
+      {isOwner && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Stav databáze</CardTitle>
+            <CardDescription>Které SQL migrace už v Supabase běžely. Jen čte, nic nemění.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Suspense fallback={<p className="text-muted-foreground text-sm">Ověřuji…</p>}>
+              <DbStatus supabase={supabase} />
+            </Suspense>
           </CardContent>
         </Card>
       )}

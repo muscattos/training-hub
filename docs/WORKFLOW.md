@@ -20,6 +20,8 @@ Drobnosti (oprava textu, barvy) piš normálně, bez skillu: šetří to limit.
   - když Claude končí a má rozpracovaný TypeScript, spustí `npm run typecheck` a testy k změněným souborům; při chybě pokračuje opravou;
   - v novém cloudovém kontejneru nainstaluje závislosti (`npm ci`).
 - **CI** (`.github/workflows/ci.yml`): testy, typy, lint, build na každém PR.
+- **Hlídání cronu** (`.github/workflows/cron-alert.yml`): když přestane fungovat Garmin sync nebo týdenní e-mail, založí se GitHub issue a přijde ti e-mail; po opravě se samo zavře.
+- **Stav databáze** v Profilu: ukáže, které SQL migrace ještě nejsou spuštěné.
 - **Dependabot** (`.github/dependabot.yml`): jednou měsíčně sloučené PR s aktualizacemi (velké verze ne, ty se dělají jako samostatný krok).
 - **PR šablona**: každý PR má „Jak to vyzkoušet na mobilu“ a „SQL ke spuštění“.
 
