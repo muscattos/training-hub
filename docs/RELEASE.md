@@ -17,7 +17,7 @@ Body se ověřují proti kódu skillem `/vydani`. Hotové odškrtni s odkazem na
 - [ ] **Smazat schéma `backup_20261204`** (kopie osobních dat z migrace multi-user, bez RLS). Nevratné, SQL spouští Jakub.
 - [x] **Žádné syrové chyby DB v UI** u registrace a kalendáře (#65). Další server actions v Profilu ještě občas ukazují `error.message`, projít postupně.
 - [ ] **Hlídání chyb**: monitoring (zdarma) a upozornění, když selže cron (Garmin sync, týdenní e-mail).
-- [x] **URL v cron workflowech** přes repo proměnnou `APP_URL` (výchozí stará adresa).
+- [x] **URL v cron workflowech** přes repo proměnnou `APP_URL`, výchozí `talon-training.vercel.app`. Stará adresa po přejmenování zmizela a hodinový Garmin sync od 8. 12. dopoledne padal (opraveno #66).
 - [ ] **Přehled migrací**: kontrola, které SQL už běželo (`sql/kontrola_stavu.sql` v project files rozšířit o všechny migrace), postup zálohy a obnovy.
 
 ## B. Veřejné spuštění
