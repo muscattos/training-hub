@@ -59,7 +59,7 @@ Fixed order, never cycled; a sport has the same colour in the calendar, lists an
 
 | blue `#338ced` | orange `#e76624` | aqua `#00a888` | yellow `#d28e05` | magenta `#e24d8b` | green `#0aac23` | violet `#9887ef` | red `#eb6263` | gray `#8a8b80` |
 |---|---|---|---|---|---|---|---|---|
-| running, CTL | cycling, ATL | trail | rucking | walking | hiking, TSB | strength | karate | other |
+| running, CTL | cycling, ATL | trail | rucking | walking | hiking, TSB | strength | karate (legacy) | other |
 
 Canvas libraries (uPlot, Leaflet) and the e-mail cannot read CSS variables, so they import the hex values from
 `lib/design/palette.ts`. A test (`lib/design/palette.test.ts`) keeps the CSS and TS zone values in sync.

@@ -20,7 +20,7 @@ jobs:
       - name: Call the weekly summary endpoint
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          APP_URL: https://training-hub-sigma-rose.vercel.app
+          APP_URL: ${{ vars.APP_URL || 'https://training-hub-sigma-rose.vercel.app' }} # repo variable APP_URL overrides (e.g. after a domain change)
           WEEK: ${{ github.event.inputs.week }}
         run: |
           curl --fail-with-body --silent --show-error --max-time 60 \

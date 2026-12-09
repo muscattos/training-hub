@@ -10,6 +10,8 @@ Osobní webový dashboard pro tréninková data z hodinek Garmin Fenix 6X Pro a 
 
 **Hlavní čtenář:** Jakubův strýc. Je zkušený kondiční trenér zaměřený na běh a sestavuje Jakubovi běžecký plán na přípravu na výběr. Dostane tajný odkaz: uvidí přehled, kalendář a libovolný trénink do detailu, píše komentáře a s právem úprav plánuje běhy v kalendáři.
 
+**Další uživatelé:** Kamarádi se registrují přes pozvánku (vlastní účet, data oddělená přes `user_id` + RLS). Cíl vydání: nejdřív **uzavřená beta přes pozvánky**, pak veřejné spuštění; co chybí, je v `docs/RELEASE.md`.
+
 **Cíl:** Všechno se dá spravovat přímo na webu (nahrávání, úpravy, plán, import z Excelu). Žádné ruční hrabání v souborech, databázích ani serverech. Projekt má mít i hodnotu do IT portfolia.
 
 **Rozpočet:** Žádné placené služby třetích stran. Využíváme free tiery (Vercel, Supabase) a oficiální Garmin Personal API.
@@ -31,6 +33,14 @@ Osobní webový dashboard pro tréninková data z hodinek Garmin Fenix 6X Pro a 
 - Fenix 6X Pro nativně neměří běžecký výkon (power). Výkon zobraz jen tehdy, když je ve FIT souboru.
 - Jakub nosí hodinky i do posilovny a na další tréninky bez GPS (mobilita, kruhový trénink). Aktivity bez GPS musí fungovat stejně dobře, jen bez mapy. Ruční typ „karate“ v kódu zůstává kvůli starým aktivitám.
 - Pro výběr je klíčový běh a pochod se zátěží (rucking: zátěž, % tělesné váhy, kg·km, Pandolf). Silovou a mobilní přípravu vede Projekt 102 v modulu Programy.
+
+## Harness (jak se na projektu pracuje)
+Návod pro Jakuba je v `docs/WORKFLOW.md`. Pro Clauda:
+- **Skills** v `.claude/skills/`: `/krok <úkol>` (celý postup se subagenty), `/migrace` (změna schématu), `/stranka` (nová stránka), `/kontrola` (3 kontroloři paralelně), `/docs-sync` (dokumentace), `/vydani` (připravenost k vydání). Když úkol odpovídá skillu, použij ho.
+- **Agenti** v `.claude/agents/`: `security-reviewer`, `logic-reviewer`, `test-reviewer` (jen čtou, vrací krátký verdikt).
+- **Hooky** (`.claude/settings.json`): blokují úpravu `.env*` a migrací, které už jsou na `main`; na konci tahu s rozpracovanými `.ts` změnami spustí typecheck a související testy (`vitest related`); v novém cloudovém kontejneru `npm ci`.
+- **Git:** jeden krok = jedna větev = jeden PR do `main`, popis podle `.github/pull_request_template.md` (česky: co se změnilo, jak vyzkoušet na mobilu, SQL ke spuštění). CI musí být zelené. Commity anglicky.
+- **Migrace** pouští Jakub ručně v Supabase SQL Editoru (často z iPhonu, až později). Nový kód proto musí fungovat i bez nové migrace; SQL přilož do odpovědi.
 
 ## Technické poznámky
 - Next.js 16: místo `middleware.ts` se používá `proxy.ts`. `cacheComponents` je záměrně vypnuté (stránky jsou per-uživatel a dynamické, jednodušší model).

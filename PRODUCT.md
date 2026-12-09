@@ -26,7 +26,7 @@ One place that joins the coach's running plan, the Projekt 102 strength/mobility
 ## Capabilities and Constraints
 - Stack: Next.js 16 (App Router, `proxy.ts`), Supabase (RLS on every table), Tailwind 4, shadcn/ui, FullCalendar, Vercel. Free tiers only, no paid services.
 - UI text is Czech; code and commits are English.
-- Shared view is read-only except adding a comment; GPS start/end trimmed by a privacy zone.
+- Shared view is read-only except adding a comment (author always „Trenér“) and, with a link that has `share_links.can_edit_plan`, adding/editing/moving/deleting/importing runs in the calendar (only `planned_workouts` with source `manual`/`excel`; the server checks the token on every write); GPS start/end trimmed by a privacy zone.
 - Activities without GPS (gym, mobility) must work as well as runs, just without a map. Running power only when present in the FIT file.
 - Default theme is dark and sporty, with a light/dark switch.
 

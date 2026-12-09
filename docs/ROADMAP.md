@@ -2,7 +2,7 @@
 
 Každá fáze končí **funkční nasazenou verzí**. Hotové body zaškrtávej `[x]`.
 
-> **Stav k 8. 12. 2026:** na `main` je 55 PR (#1–#55), poslední #55. Body níže jsou ověřené proti kódu (soubory, routy, testy), ne podle čísla fáze. Otevřené body a priority jsou v sekci [Backlog](#backlog-priority).
+> **Stav k 9. 12. 2026:** na `main` je 58 PR (#1–#58), poslední #58. Body níže jsou ověřené proti kódu (soubory, routy, testy), ne podle čísla fáze. Otevřené body a priority jsou v sekci [Backlog](#backlog-priority).
 
 ## Fáze 0 – Základ (1 večer)
 - [x] Next.js + TS + Tailwind + shadcn/ui, GitHub repozitář
@@ -190,6 +190,7 @@ Seřazeno podle přínosu pro přípravu na výběr (stav 7. 12. 2026). Karate s
 - ~~CI na PR~~ hotovo (#47).
 
 Zbývá:
+0. **Vydání jako uzavřená beta** (rozhodnutí 9. 12. 2026): body v [`RELEASE.md`](RELEASE.md), sekce A. Harness pro další práci (`.claude/`, skills `/krok`, `/migrace`…) je popsaný v [`WORKFLOW.md`](WORKFLOW.md).
 1. ~~Účet pro trenéra: úpravy plánu~~ hotovo 7. 12. 2026 jako odkaz s právem úprav (bez vlastního účtu).
 2. Menší: volitelný import free-exercise-db (9a), Garmin Starter program (10), Komunita (Fáze 11).
 

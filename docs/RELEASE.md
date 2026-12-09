@@ -1,0 +1,38 @@
+# Talon – vydání
+
+**Cíl (rozhodnuto 9. 12. 2026):** nejdřív **uzavřená beta přes pozvánky** (kamarádi), veřejné spuštění až potom.
+Body se ověřují proti kódu skillem `/vydani`. Hotové odškrtni s odkazem na PR.
+
+## Už splněno (audit 9. 12. 2026)
+- RLS na všech tabulkách, `anon` bez přístupu, explicitní granty.
+- Sdílený odkaz: token se ověřuje při každém zápisu, trenér mění jen běhy `manual`/`excel`, limit komentářů, `noindex` na `/s/…`.
+- Ořez GPS 300 m na serveru, Garmin klíče šifrované (AES-256-GCM), žádná tajemství v gitu.
+- Registrace jen přes pozvánku, cron routy chrání `CRON_SECRET`.
+- CI (testy, typy, lint, build) na každém PR, chybové stránky, PWA manifest.
+
+## A. Uzavřená beta
+- [ ] **Zapomenuté heslo**: obnova hesla e-mailem (`resetPasswordForEmail` + stránka pro nové heslo).
+- [ ] **Bezpečnostní hlavičky**: CSP, HSTS, `X-Frame-Options`/`frame-ancestors`, `Referrer-Policy`, `Permissions-Policy` (`next.config.ts` `headers()`).
+- [ ] **Vlastní `GARMIN_KEY_SECRET`** ve Vercelu (teď fallback na Supabase klíč, jeho rotace by rozbila uložené Garmin klíče). Pozor: změna tajemství = přešifrovat uložené klíče, nebo se uživatelé připojí znovu.
+- [ ] **Smazat schéma `backup_20261204`** (kopie osobních dat z migrace multi-user, bez RLS). Nevratné, SQL spouští Jakub.
+- [ ] **Žádné syrové chyby DB v UI** (`app/api/calendar/route.ts`, `app/signup/actions.ts`).
+- [ ] **Hlídání chyb**: monitoring (zdarma) a upozornění, když selže cron (Garmin sync, týdenní e-mail).
+- [x] **URL v cron workflowech** přes repo proměnnou `APP_URL` (výchozí stará adresa).
+- [ ] **Přehled migrací**: kontrola, které SQL už běželo (`sql/kontrola_stavu.sql` v project files rozšířit o všechny migrace), postup zálohy a obnovy.
+
+## B. Veřejné spuštění
+- [ ] Zásady ochrany osobních údajů, podmínky, souhlas se zpracováním zdravotních dat (GDPR čl. 9), seznam zpracovatelů (Supabase Irsko, Vercel, Garmin, Resend).
+- [ ] Smazání účtu (auth uživatel, soubory ve Storage, sdílené odkazy) a export dat.
+- [ ] Garmin Starter program místo Personal API klíčů (Personal API je jen pro vlastní data).
+- [ ] `programs.id` unikátní pro každého uživatele (změna schématu).
+- [ ] Rate limiting přihlášení, registrace a sdílených odkazů.
+- [ ] Týdenní e-mail: přihlášení/odhlášení pro každého uživatele (teď jeden natvrdo).
+- [ ] Doména (talon.fit), `robots.ts`, Open Graph náhledy.
+- [ ] Komunita (fáze 11): publikování a hlášení obsahu, pokud bude ve v1.
+
+## C. Kvalita a portfolio
+- [ ] Anonymizovaný/syntetický FIT soubor v repu, aby testy parseru běžely i v CI (teď se přeskočí).
+- [ ] Testy DB/queries vrstvy, Garmin sync, importu a `lib/share/resolve.ts`.
+- [ ] README pro portfolio, LICENSE.
+- [x] `.env.example` doplněné o `GARMIN_KEY_SECRET` a `SUPABASE_SERVICE_ROLE_KEY`.
+- [x] Rozpory v dokumentaci (práva sdíleného odkazu, stav ROADMAP).

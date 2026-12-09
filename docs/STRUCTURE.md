@@ -55,6 +55,9 @@ Jeho navigace je `sharedSections()` v `lib/navigation.ts`: Přehled (s podzálo�
 - **Nová stránka v existující sekci:** přidej složku do route group sekce. Má-li být podzáložkou, doplň ji do `tabs` v `lib/navigation.ts`.
 - **Nová sekce:** záměrně ne. Spodní lišta na mobilu unese 5 položek. Nové věci patří jako podzáložka do existující sekce.
 
+## Harness pro Claude Code
+`.claude/settings.json` (oprávnění a hooky), `.claude/hooks/` (ochrana `.env` a nasazených migrací, typecheck + testy na konci tahu, `npm ci` v cloudu), `.claude/agents/` (kontroloři bezpečnost, logika, testy), `.claude/skills/` (`/krok`, `/migrace`, `/stranka`, `/kontrola`, `/docs-sync`, `/vydani`). Návod: [`WORKFLOW.md`](WORKFLOW.md).
+
 ## Výhled
 - **Později (trenér a svěřenci):** trenér dostane místo „Dnes“ sekci *Svěřenci*. Kalendář a Výkon svěřence uvidí se stejnými komponentami.
 - **Fáze 11 (komunita):** podzáložka Trénink → *Objevit*, žádná nová sekce.

@@ -3,7 +3,8 @@
 [![CI](https://github.com/muscattos/training-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/muscattos/training-hub/actions/workflows/ci.yml)
 
 Personal training dashboard for Garmin data (Fenix 6X Pro + HRM-Pro Plus): FIT import, heart-rate zone analytics,
-training plan calendar and a read-only share link for a coach.
+training plan calendar and a secret share link for a coach (read access plus comments; a link with plan-edit rights
+can also add, edit, move, delete and import runs in the calendar).
 
 **Stack:** Next.js (App Router, TypeScript) · Tailwind CSS + shadcn/ui · Supabase (Postgres, Auth, Storage, RLS) · Vercel · Vitest
 
