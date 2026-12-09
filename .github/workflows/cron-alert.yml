@@ -1,0 +1,57 @@
+name: Cron alert
+
+# Watches the scheduled jobs. When one fails it opens a GitHub issue (GitHub e-mails the repo owner),
+# and when it works again it closes the issue. Garmin sync runs hourly and Garmin sometimes answers 504,
+# so it alerts only after 2 failed runs in a row; the weekly e-mail alerts on the first failure.
+on:
+  workflow_run:
+    workflows: ["Garmin sync", "Weekly summary"]
+    types: [completed]
+
+permissions:
+  issues: write
+  actions: read
+
+concurrency:
+  group: cron-alert-${{ github.event.workflow_run.name }}
+  cancel-in-progress: false
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Open or close the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NAME: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+        run: |
+          set -euo pipefail
+          label="cron-alert"
+          title="Cron selhal: ${NAME}"
+          gh label create "$label" --repo "$REPO" --color B60205 --description "Scheduled job failing" --force >/dev/null
+          open=$(gh issue list --repo "$REPO" --label "$label" --state open --search "\"${title}\" in:title" --json number --jq '.[0].number // empty')
+
+          if [ "$CONCLUSION" = "success" ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --repo "$REPO" --comment "Zase funguje: ${RUN_URL}"
+            fi
+            exit 0
+          fi
+          case "$CONCLUSION" in failure|timed_out|startup_failure) ;; *) exit 0 ;; esac   # cancelled / skipped: ignore
+
+          # Hourly job: alert only when the previous finished run failed too.
+          need=1
+          [ "$NAME" = "Garmin sync" ] && need=2
+          failed=$(gh api "repos/${REPO}/actions/workflows/${WORKFLOW_ID}/runs?status=completed&per_page=${need}" \
+            --jq '[.workflow_runs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure")] | length')
+          [ "$failed" -ge "$need" ] || exit 0
+
+          if [ -z "$open" ]; then
+            body=$(printf 'Naplánovaná úloha **%s** selhala (%s× po sobě).\n\nPoslední běh: %s\n\nCo zkontrolovat: výstup kroku `curl` v logu běhu (adresa aplikace v repo proměnné `APP_URL`, `CRON_SECRET`, odpověď Garminu). Issue se samo zavře, až úloha znovu projde.' "$NAME" "$need" "$RUN_URL")
+            gh issue create --repo "$REPO" --title "$title" --label "$label" --body "$body"
+          fi
