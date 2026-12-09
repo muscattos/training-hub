@@ -14,6 +14,7 @@ export async function GET(request: NextRequest) {
   try {
     return NextResponse.json(await loadCalendarEvents(supabase, start, end));
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "error" }, { status: 500 });
+    console.error("calendar feed:", e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: "Kalendář se nepodařilo načíst." }, { status: 500 });
   }
 }

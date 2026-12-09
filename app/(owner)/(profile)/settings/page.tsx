@@ -10,6 +10,7 @@ import { MetricsRecompute } from "@/components/settings/metrics-recompute";
 import { ShareLinks, type ShareLinkRow } from "@/components/settings/share-links";
 import { PasswordForm } from "@/components/settings/password-form";
 import { Invites, type InviteRow } from "@/components/settings/invites";
+import { RecoveryLink } from "@/components/settings/recovery-link";
 import { NameForm } from "@/components/settings/name-form";
 import Link from "next/link";
 import { getAccess } from "@/lib/auth";
@@ -34,7 +35,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const supabase = await createClient();
   const access = await getAccess();
   const isOwner = access.status === "ok" && access.isOwner;
-  const { welcome } = await searchParams;
+  const { welcome, reset } = await searchParams;
   // Independent queries: one round trip instead of several in a row
   const [versions, { data: syncRuns }, { count: activityCount }, { count: metricsCount }, { data: shareLinks }, { data: invites }, garmin, work] =
     await Promise.all([
@@ -63,6 +64,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   return (
     <div className="flex flex-col gap-6">
       <h1 className="page-title">Profil a nastavení</h1>
+
+      {reset && (
+        <Card className="border-primary/40 bg-primary/5">
+          <CardHeader>
+            <CardTitle>Nastav si nové heslo</CardTitle>
+            <CardDescription>Jsi přihlášený přes jednorázový odkaz. Níže v kartě Přihlášení si zadej nové heslo.</CardDescription>
+          </CardHeader>
+        </Card>
+      )}
 
       {welcome && (
         <Card className="border-primary/40 bg-primary/5">
@@ -225,6 +235,18 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           </CardHeader>
           <CardContent>
             <Invites invites={(invites ?? []) as InviteRow[]} origin={origin} now={new Date().toISOString()} />
+          </CardContent>
+        </Card>
+      )}
+
+      {isOwner && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Zapomenuté heslo kamaráda</CardTitle>
+            <CardDescription>Jednorázový odkaz, přes který se kamarád přihlásí a nastaví si nové heslo.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RecoveryLink />
           </CardContent>
         </Card>
       )}

@@ -52,6 +52,9 @@ function PasswordForm({ onUseLink }: { onUseLink: () => void }) {
       >
         Nemám heslo, pošlete mi odkaz na e-mail
       </button>
+      <p className="text-muted-foreground text-center text-xs">
+        Zapomenuté heslo? Napiš tomu, kdo ti poslal pozvánku: vytvoří ti odkaz pro nastavení nového hesla.
+      </p>
       <Link
         href="/signup"
         className="text-muted-foreground hover:text-foreground text-center text-sm underline-offset-4 hover:underline"

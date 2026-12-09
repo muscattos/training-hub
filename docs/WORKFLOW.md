@@ -20,7 +20,7 @@ Drobnosti (oprava textu, barvy) piš normálně, bez skillu: šetří to limit.
   - když Claude končí a má rozpracovaný TypeScript, spustí `npm run typecheck` a testy k změněným souborům; při chybě pokračuje opravou;
   - v novém cloudovém kontejneru nainstaluje závislosti (`npm ci`).
 - **CI** (`.github/workflows/ci.yml`): testy, typy, lint, build na každém PR.
-- **Dependabot** (`.github/dependabot.yml`): jednou měsíčně sloučené PR s aktualizacemi (velké verze Next/React ne).
+- **Dependabot** (`.github/dependabot.yml`): jednou měsíčně sloučené PR s aktualizacemi (velké verze ne, ty se dělají jako samostatný krok).
 - **PR šablona**: každý PR má „Jak to vyzkoušet na mobilu“ a „SQL ke spuštění“.
 
 ## Kde je co

@@ -1,5 +1,5 @@
-# Monthly, grouped update PRs so they don't flood the phone. Major versions of Next/React are
-# ignored here on purpose: they need reading the upgrade guide first (see AGENTS.md).
+# Monthly, grouped update PRs so they don't flood the phone. Major versions are ignored on purpose:
+# they need reading the upgrade guide first (see AGENTS.md) and are done as a deliberate step.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -11,11 +11,7 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      - dependency-name: next
-        update-types: [version-update:semver-major]
-      - dependency-name: react
-        update-types: [version-update:semver-major]
-      - dependency-name: react-dom
+      - dependency-name: "*"
         update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
@@ -24,3 +20,6 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]

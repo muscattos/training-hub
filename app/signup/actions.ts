@@ -25,7 +25,10 @@ export async function signUp(_prev: SignupState, form: FormData): Promise<Signup
 
   const admin = createAdminClient();
   const { data: claimed, error: claimError } = await admin.rpc("claim_invite", { p_code: code });
-  if (claimError) return { errors: {}, message: `Pozvánku se nepodařilo ověřit: ${claimError.message}`, values };
+  if (claimError) {
+    console.error("claim_invite:", claimError.code, claimError.message);
+    return { errors: {}, message: "Pozvánku se teď nepodařilo ověřit. Zkus to za chvíli znovu.", values };
+  }
   if (!claimed) return { errors: { code: "Kód neplatí: je překlepnutý, už použitý, nebo vypršel." }, values };
 
   const { error } = await admin.auth.admin.createUser({
