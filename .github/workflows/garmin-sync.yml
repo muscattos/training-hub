@@ -16,7 +16,7 @@ jobs:
       - name: Call the sync endpoint
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          APP_URL: ${{ vars.APP_URL || 'https://training-hub-sigma-rose.vercel.app' }} # repo variable APP_URL overrides (e.g. after a domain change)
+          APP_URL: ${{ vars.APP_URL || 'https://talon-training.vercel.app' }} # repo variable APP_URL overrides (e.g. after a domain change)
         run: |
           curl --fail-with-body --silent --show-error --max-time 90 \
             -X POST -H "Authorization: Bearer ${CRON_SECRET}" \
