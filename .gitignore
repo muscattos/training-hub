@@ -50,3 +50,7 @@ fixtures/*.FIT
 
 # Real program workbook: personal health notes, kept out of the public repo
 fixtures/program-102-*.xlsx
+
+# Impeccable and Claude Code local hook settings (per-machine)
+.claude/settings.local.json
+.impeccable/config.local.json
